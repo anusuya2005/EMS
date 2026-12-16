@@ -1,226 +1,399 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
+
+const API_URL = "http://localhost:5000/employees";
+
+const formatSalary = (salary) => {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0
+    }).format(Number(salary) || 0);
+};
+
+const avatarColors = [
+    "#2563eb",
+    "#7c3aed",
+    "#0891b2",
+    "#059669",
+    "#d97706",
+    "#db2777"
+];
 
 function EmployeeList() {
-
     const [employees, setEmployees] = useState([]);
-    const [editingEmployee, setEditingEmployee] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
+    const [department, setDepartment] = useState("All");
+    const [sortField, setSortField] = useState("");
+    const [sortDirection, setSortDirection] = useState("asc");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(5);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    // Get all employees
     useEffect(() => {
         fetchEmployees();
     }, []);
 
     const fetchEmployees = async () => {
         try {
-            const response = await fetch(
-                "http://localhost:5000/employees"
-            );
+            setLoading(true);
+            setError("");
 
-            const data = await response.json();
+            const response = await fetch(API_URL);
 
             if (!response.ok) {
-                throw new Error(data.message || "Failed to fetch employees");
+                throw new Error("Unable to fetch employees");
             }
 
+            const data = await response.json();
             setEmployees(data);
-
         } catch (error) {
-            console.log("Error fetching employees:", error);
+            setError(error.message);
+        } finally {
+            setLoading(false);
         }
+    };
+
+    const departments = [
+        "All",
+        ...new Set(
+            employees
+                .map((employee) => employee.department)
+                .filter(Boolean)
+        )
+    ];
+
+    // Search and department filter
+    const filteredEmployees = useMemo(() => {
+        return employees.filter((employee) => {
+            const search = searchTerm.toLowerCase();
+
+            const matchesSearch =
+                employee.name?.toLowerCase().includes(search) ||
+                employee.email?.toLowerCase().includes(search) ||
+                employee.department?.toLowerCase().includes(search);
+
+            const matchesDepartment =
+                department === "All" ||
+                employee.department === department;
+
+            return matchesSearch && matchesDepartment;
+        });
+    }, [employees, searchTerm, department]);
+
+    // Sorting
+    const sortedEmployees = useMemo(() => {
+        const result = [...filteredEmployees];
+
+        if (sortField) {
+            result.sort((a, b) => {
+                let valueA = a[sortField];
+                let valueB = b[sortField];
+
+                if (sortField === "age" || sortField === "salary") {
+                    valueA = Number(valueA) || 0;
+                    valueB = Number(valueB) || 0;
+                } else {
+                    valueA = String(valueA || "").toLowerCase();
+                    valueB = String(valueB || "").toLowerCase();
+                }
+
+                if (valueA < valueB) {
+                    return sortDirection === "asc" ? -1 : 1;
+                }
+
+                if (valueA > valueB) {
+                    return sortDirection === "asc" ? 1 : -1;
+                }
+
+                return 0;
+            });
+        }
+
+        return result;
+    }, [filteredEmployees, sortField, sortDirection]);
+
+    // Pagination
+    const totalPages = Math.ceil(sortedEmployees.length / pageSize);
+
+    const startIndex = (currentPage - 1) * pageSize;
+
+    const currentEmployees = sortedEmployees.slice(
+        startIndex,
+        startIndex + pageSize
+    );
+
+    const handleSort = (field) => {
+        if (sortField === field) {
+            setSortDirection(
+                sortDirection === "asc" ? "desc" : "asc"
+            );
+        } else {
+            setSortField(field);
+            setSortDirection("asc");
+        }
+
+        setCurrentPage(1);
+    };
+
+    const handleSearch = (value) => {
+        setSearchTerm(value);
+        setCurrentPage(1);
+    };
+
+    const handleDepartment = (value) => {
+        setDepartment(value);
+        setCurrentPage(1);
+    };
+
+    // Highlight matching search text
+    const highlightText = (text) => {
+        if (!searchTerm.trim() || !text) {
+            return text;
+        }
+
+        const value = String(text);
+        const index = value.toLowerCase().indexOf(
+            searchTerm.toLowerCase()
+        );
+
+        if (index === -1) return value;
+
+        return (
+            <>
+                {value.substring(0, index)}
+                <mark>
+                    {value.substring(index, index + searchTerm.length)}
+                </mark>
+                {value.substring(index + searchTerm.length)}
+            </>
+        );
     };
 
     // Delete employee
     const deleteEmployee = async (id) => {
-        try {
-            const response = await fetch(
-                `http://localhost:5000/employees/${id}`,
-                {
-                    method: "DELETE"
-                }
-            );
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this employee?"
+        );
 
-            const data = await response.json();
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: "DELETE"
+            });
 
             if (!response.ok) {
-                throw new Error(data.message);
+                throw new Error("Failed to delete employee");
             }
 
-            alert("Employee deleted successfully!");
-
-            fetchEmployees();
-
+            setEmployees((previous) =>
+                previous.filter((employee) => employee._id !== id)
+            );
         } catch (error) {
             alert(error.message);
         }
     };
 
-    // Select employee for editing
-    const editEmployee = (employee) => {
-        setEditingEmployee({ ...employee });
-    };
+    if (loading) {
+        return (
+            <div className="employee-loading">
+                <div className="spinner"></div>
+                <p>Loading employees...</p>
+            </div>
+        );
+    }
 
-    // Update employee
-    const updateEmployee = async (e) => {
-        e.preventDefault();
-
-        try {
-            const response = await fetch(
-                `http://localhost:5000/employees/${editingEmployee._id}`,
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(editingEmployee)
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message);
-            }
-
-            alert("Employee updated successfully!");
-
-            setEditingEmployee(null);
-
-            fetchEmployees();
-
-        } catch (error) {
-            alert(error.message);
-        }
-    };
-
-    // Search employees by name
-    const filteredEmployees = employees.filter((employee) =>
-        employee.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    if (error) {
+        return (
+            <div className="employee-empty">
+                <h2>Unable to load employees</h2>
+                <p>{error}</p>
+                <button onClick={fetchEmployees}>Try Again</button>
+            </div>
+        );
+    }
 
     return (
-        <div>
-            <h2>Employee List</h2>
+        <div className="employee-list-page">
 
-            {/* Search Employee */}
-            <input
-                type="text"
-                placeholder="Search employee by name"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-            />
-
-            {/* Edit Employee Form */}
-            {editingEmployee && (
+            <div className="employee-page-header">
                 <div>
-                    <h2>Edit Employee</h2>
+                    <h2>Employees</h2>
+                    <p>Manage and organize your employees.</p>
+                </div>
 
-                    <form onSubmit={updateEmployee}>
+                <Link to="/add-employee" className="add-employee-btn">
+                    + Add Employee
+                </Link>
+            </div>
 
-                        <input
-                            placeholder="Name"
-                            value={editingEmployee.name}
-                            onChange={(e) =>
-                                setEditingEmployee({
-                                    ...editingEmployee,
-                                    name: e.target.value
-                                })
-                            }
-                            required
-                        />
+            <div className="employee-toolbar">
 
-                        <input
-                            type="number"
-                            placeholder="Age"
-                            value={editingEmployee.age}
-                            onChange={(e) =>
-                                setEditingEmployee({
-                                    ...editingEmployee,
-                                    age: Number(e.target.value)
-                                })
-                            }
-                            required
-                        />
+                <input
+                    type="text"
+                    placeholder="Search name, email or department..."
+                    value={searchTerm}
+                    onChange={(e) => handleSearch(e.target.value)}
+                />
 
-                        <input
-                            type="email"
-                            placeholder="Email"
-                            value={editingEmployee.email}
-                            onChange={(e) =>
-                                setEditingEmployee({
-                                    ...editingEmployee,
-                                    email: e.target.value
-                                })
-                            }
-                            required
-                        />
+                <select
+                    value={department}
+                    onChange={(e) => handleDepartment(e.target.value)}
+                >
+                    {departments.map((item) => (
+                        <option key={item} value={item}>
+                            {item === "All" ? "All Departments" : item}
+                        </option>
+                    ))}
+                </select>
 
-                        <input
-                            placeholder="Department"
-                            value={editingEmployee.department}
-                            onChange={(e) =>
-                                setEditingEmployee({
-                                    ...editingEmployee,
-                                    department: e.target.value
-                                })
-                            }
-                            required
-                        />
+            </div>
 
-                        <input
-                            type="number"
-                            placeholder="Salary"
-                            value={editingEmployee.salary}
-                            onChange={(e) =>
-                                setEditingEmployee({
-                                    ...editingEmployee,
-                                    salary: Number(e.target.value)
-                                })
-                            }
-                            required
-                        />
+            <div className="employee-count">
+                Showing {currentEmployees.length} of {sortedEmployees.length} employees
+            </div>
 
-                        <button type="submit">
-                            Update Employee
-                        </button>
+            {currentEmployees.length === 0 ? (
 
-                        <button
-                            type="button"
-                            onClick={() => setEditingEmployee(null)}
-                        >
-                            Cancel
-                        </button>
+                <div className="employee-empty">
+                    <div className="empty-icon">👥</div>
+                    <h3>No employees found</h3>
+                    <p>Try changing your search or department filter.</p>
+                </div>
 
-                    </form>
+            ) : (
+
+                <div className="employee-table-container">
+                    <table className="employee-table">
+
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th onClick={() => handleSort("name")} className="sortable">
+                                    Name {sortField === "name" ? (sortDirection === "asc" ? "↑" : "↓") : "↕"}
+                                </th>
+                                <th>Email</th>
+                                <th onClick={() => handleSort("age")} className="sortable">
+                                    Age {sortField === "age" ? (sortDirection === "asc" ? "↑" : "↓") : "↕"}
+                                </th>
+                                <th>Department</th>
+                                <th onClick={() => handleSort("salary")} className="sortable">
+                                    Salary {sortField === "salary" ? (sortDirection === "asc" ? "↑" : "↓") : "↕"}
+                                </th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {currentEmployees.map((employee) => {
+                                const initials = employee.name
+                                    ?.trim()
+                                    .split(/\s+/)
+                                    .map((part) => part[0])
+                                    .join("")
+                                    .slice(0, 2)
+                                    .toUpperCase();
+
+                                const colorIndex =
+                                    (employee.name?.charCodeAt(0) || 0) %
+                                    avatarColors.length;
+
+                                return (
+                                    <tr key={employee._id}>
+
+                                        <td>
+                                            <div
+                                                className="employee-avatar-small"
+                                                style={{
+                                                    backgroundColor: avatarColors[colorIndex]
+                                                }}
+                                            >
+                                                {initials}
+                                            </div>
+                                        </td>
+
+                                        <td>{highlightText(employee.name)}</td>
+
+                                        <td>{highlightText(employee.email)}</td>
+
+                                        <td>{employee.age}</td>
+
+                                        <td>{highlightText(employee.department)}</td>
+
+                                        <td>{formatSalary(employee.salary)}</td>
+
+                                        <td>
+                                            <div className="employee-actions">
+
+                                                <Link
+                                                    to={`/employees/${employee._id}`}
+                                                    className="view-action"
+                                                >
+                                                    View
+                                                </Link>
+
+                                                <button
+                                                    onClick={() => deleteEmployee(employee._id)}
+                                                    className="delete-action"
+                                                >
+                                                    Delete
+                                                </button>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+
+                    </table>
                 </div>
             )}
 
-            {/* Display Employees */}
-            {filteredEmployees.length > 0 ? (
-                filteredEmployees.map((employee) => (
-                    <div key={employee._id}>
-                        <h3>{employee.name}</h3>
+            <div className="pagination">
 
-                        <p>Age: {employee.age}</p>
-                        <p>Email: {employee.email}</p>
-                        <p>Department: {employee.department}</p>
-                        <p>Salary: {employee.salary}</p>
+                <div>
+                    <label>Rows per page: </label>
 
-                        <button onClick={() => editEmployee(employee)}>
-                            Edit
-                        </button>
+                    <select
+                        value={pageSize}
+                        onChange={(e) => {
+                            setPageSize(Number(e.target.value));
+                            setCurrentPage(1);
+                        }}
+                    >
+                        <option value={5}>5</option>
+                        <option value={10}>10</option>
+                    </select>
+                </div>
 
-                        <button onClick={() => deleteEmployee(employee._id)}>
-                            Delete
-                        </button>
+                <div className="pagination-buttons">
 
-                        <hr />
-                    </div>
-                ))
-            ) : (
-                <p>No employees found.</p>
-            )}
+                    <button
+                        disabled={currentPage <= 1}
+                        onClick={() => setCurrentPage((page) => page - 1)}
+                    >
+                        Previous
+                    </button>
+
+                    <span>
+                        Page {totalPages === 0 ? 0 : currentPage} of {totalPages}
+                    </span>
+
+                    <button
+                        disabled={currentPage >= totalPages}
+                        onClick={() => setCurrentPage((page) => page + 1)}
+                    >
+                        Next
+                    </button>
+
+                </div>
+
+            </div>
 
         </div>
     );
