@@ -1,0 +1,74 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f6f7;
+    color: #333333;
+}
+
+.navbar {
+    background: #ffffff;
+    padding: 22px 40px;
+    border-bottom: 1px solid #e2e5e8;
+}
+
+.navbar h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #263238;
+}
+
+.employee-form-card {
+    background: #ffffff;
+    max-width: 700px;
+    margin: 35px auto;
+    padding: 30px;
+    border: 1px solid #e1e5e8;
+    border-radius: 5px;
+}
+
+.employee-form-card h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    color: #263238;
+}
+
+.employee-form-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.employee-form-card input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d5dadd;
+    border-radius: 4px;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+.employee-form-card input:focus {
+    outline: none;
+    border-color: #668b83;
+}
+
+.employee-form-card button {
+    padding: 12px;
+    background: #557c72;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.employee-form-card button:hover {
+    background: #42665d;
+}
