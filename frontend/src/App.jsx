@@ -25,6 +25,8 @@ import ChangePassword from "./pages/ChangePassword";
 import EmployeeOnboarding from "./pages/EmployeeOnboarding";
 import AdminOnboarding from "./pages/AdminOnboarding";
 import MyProfile from "./pages/MyProfile";
+import EmployeeTimesheet from "./pages/EmployeeTimesheet";
+import AdminTimesheets from "./pages/AdminTimesheets";
 
 const getStoredUser = () => {
     try {
@@ -308,6 +310,16 @@ function App() {
                                             <MyProfile />
                                         </ProtectedRoute>
                                     }
+                                />
+
+                                {/* TIMESHEETS */}
+                                <Route
+                                    path="/my-timesheet"
+                                    element={<ProtectedRoute token={token} user={user} role="employee"><EmployeeTimesheet /></ProtectedRoute>}
+                                />
+                                <Route
+                                    path="/admin-timesheets"
+                                    element={<ProtectedRoute token={token} user={user} role="admin"><AdminTimesheets /></ProtectedRoute>}
                                 />
 
                                 {/* LEAVE MANAGEMENT */}

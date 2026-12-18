@@ -1,0 +1,140 @@
+import { useEffect, useState, useCallback } from "react";
+import "./Onboarding.css";
+import "./Timesheet.css";
+
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+// today as YYYY-MM-DD in the user's own time zone
+const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+const emptyForm = () => ({ date: today(), project: "", task: "", hours: "", notes: "" });
+
+function EmployeeTimesheet() {
+    const token = localStorage.getItem("token");
+    const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+    const [month, setMonth] = useState(today().slice(0, 7));
+    const [entries, setEntries] = useState([]);
+    const [form, setForm] = useState(emptyForm());
+    const [editingId, setEditingId] = useState(null);
+    const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
+    const [saving, setSaving] = useState(false);
+
+    const load = useCallback(async () => {
+        try {
+            const response = await fetch(`${API}/timesheets/my?from=${month}-01&to=${month}-31`, { headers: { Authorization: `Bearer ${token}` } });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "Unable to load timesheet.");
+            setEntries(data.entries);
+        } catch (err) {
+            setError(err.message);
+        }
+    }, [month, token]);
+
+    useEffect(() => { load(); }, [load]);
+
+    const update = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
+
+    const save = async (event) => {
+        event.preventDefault();
+        setError(""); setMessage("");
+        try {
+            setSaving(true);
+            const response = await fetch(`${API}/timesheets${editingId ? `/${editingId}` : ""}`, {
+                method: editingId ? "PUT" : "POST", headers, body: JSON.stringify(form)
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "Unable to save.");
+            setMessage(data.message);
+            setForm(emptyForm());
+            setEditingId(null);
+            await load();
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const edit = (entry) => {
+        setEditingId(entry._id);
+        setForm({ date: entry.date, project: entry.project, task: entry.task, hours: entry.hours, notes: entry.notes });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const remove = async (entry) => {
+        if (!window.confirm("Delete this timesheet entry?")) return;
+        setError(""); setMessage("");
+        try {
+            const response = await fetch(`${API}/timesheets/${entry._id}`, { method: "DELETE", headers });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "Unable to delete.");
+            setMessage(data.message);
+            await load();
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
+    const total = entries.reduce((sum, entry) => sum + entry.hours, 0);
+
+    return (
+        <div className="onboarding-page">
+            <div className="onboarding-header">
+                <div>
+                    <span className="onboarding-eyebrow">TIMESHEET</span>
+                    <h1>My timesheet</h1>
+                    <p>Add each task you worked on, with the hours spent.</p>
+                </div>
+            </div>
+
+            {error && <div className="onboarding-alert error">{error}</div>}
+            {message && <div className="onboarding-alert success">{message}</div>}
+
+            <form className="onboarding-card" onSubmit={save}>
+                <div className="onboarding-section-title"><div><h2>{editingId ? "Edit entry" : "Add a task"}</h2></div></div>
+                <div className="onboarding-grid">
+                    <label>Date<input type="date" max={today()} value={form.date} onChange={(e) => update("date", e.target.value)} required /></label>
+                    <label>Hours<input type="number" step="0.25" min="0.25" max="24" value={form.hours} onChange={(e) => update("hours", e.target.value)} required /></label>
+                    <label>Project (optional)<input value={form.project} maxLength="100" onChange={(e) => update("project", e.target.value)} /></label>
+                    <label>Task<input value={form.task} maxLength="200" onChange={(e) => update("task", e.target.value)} required /></label>
+                    <label className="wide">Notes (optional)<textarea rows="2" maxLength="500" value={form.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+                </div>
+                <div className="onboarding-actions">
+                    {editingId && <button type="button" className="secondary-action" onClick={() => { setEditingId(null); setForm(emptyForm()); }}>Cancel edit</button>}
+                    <button type="submit" className="primary-action" disabled={saving}>{saving ? "Saving..." : editingId ? "Update entry" : "Add entry"}</button>
+                </div>
+            </form>
+
+            <section className="onboarding-card">
+                <div className="ts-filters" style={{ marginBottom: 14 }}>
+                    <label>Month<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>
+                </div>
+                {entries.length === 0 ? <p className="ts-empty">No entries for this month.</p> : (
+                    <div className="ts-table-wrap">
+                        <table className="ts-table">
+                            <thead><tr><th>Date</th><th>Project</th><th>Task</th><th className="num">Hours</th><th /></tr></thead>
+                            <tbody>
+                                {entries.map((entry) => (
+                                    <tr key={entry._id}>
+                                        <td>{entry.date}</td>
+                                        <td>{entry.project || "—"}</td>
+                                        <td>{entry.task}{entry.notes && <div style={{ color: "#738096", fontSize: 12 }}>{entry.notes}</div>}</td>
+                                        <td className="num">{entry.hours}</td>
+                                        <td><div className="ts-row-actions"><button type="button" onClick={() => edit(entry)}>Edit</button><button type="button" className="danger" onClick={() => remove(entry)}>Delete</button></div></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+                <div className="ts-total"><span>Total hours this month</span><span>{total}</span></div>
+            </section>
+        </div>
+    );
+}
+
+export default EmployeeTimesheet;

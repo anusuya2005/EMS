@@ -39,6 +39,7 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
         { to: "/add-employee", label: "Add Employee", icon: "add" },
         { to: "/admin-onboarding", label: "Onboarding Review", icon: "employees" },
         { to: "/admin-leaves", label: "Leave Administration", icon: "leave" },
+        { to: "/admin-timesheets", label: "Timesheets", icon: "attendance" },
         { to: "/admin-attendance", label: "Attendance Records", icon: "attendance" },
         { to: "/admin-attendance-calendar", label: "Attendance Calendar", icon: "calendar" },
         { to: "/company-holidays", label: "Holiday Calendar", icon: "holidays" }
@@ -49,6 +50,7 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
             { to: "/employee-dashboard", label: "My Overview", icon: "dashboard" },
             { to: "/my-profile", label: "My Profile", icon: "employees" },
             { to: "/my-leave", label: "Leave Requests", icon: "leave" },
+            { to: "/my-timesheet", label: "My Timesheet", icon: "attendance" },
             { to: "/attendance-calendar", label: "My Attendance", icon: "calendar" }
         ]
         : [

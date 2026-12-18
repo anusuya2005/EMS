@@ -31,6 +31,7 @@ app.use("/attendance", attendanceRoutes);
 app.use("/leave", leaveRoutes);
 app.use("/company-holidays", companyHolidayRoutes);
 app.use("/users", onboardingRoutes);
+app.use("/timesheets", require("./routes/timesheetRoutes"));
 
 // Test route
 app.get("/", (req, res) => {

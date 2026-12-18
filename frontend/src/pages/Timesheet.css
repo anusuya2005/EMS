@@ -1,0 +1,13 @@
+.ts-table-wrap { overflow-x: auto; }
+.ts-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ts-table th { text-align: left; color: #738096; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; padding: 10px 12px; border-bottom: 1px solid #e5eaf1; white-space: nowrap; }
+.ts-table td { padding: 11px 12px; border-bottom: 1px solid #eef1f6; color: #1d2939; vertical-align: top; }
+.ts-table td.num, .ts-table th.num { text-align: right; }
+.ts-total { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-weight: 700; color: #1d2939; flex-wrap: wrap; gap: 10px; }
+.ts-row-actions { display: flex; gap: 8px; white-space: nowrap; }
+.ts-row-actions button { border: 1px solid #d5dcea; background: #fff; color: #2f4a8a; border-radius: 8px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+.ts-row-actions button.danger { color: #b33a2b; }
+.ts-filters { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.ts-filters label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 650; color: #344054; }
+.ts-filters input, .ts-filters select { padding: 9px 11px; border: 1px solid #d5dcea; border-radius: 8px; font-size: 14px; }
+.ts-empty { color: #738096; padding: 18px 4px; margin: 0; }
