@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 function EmployeeForm() {
     const navigate = useNavigate();
     const [formData, setFormData] = useState({ name: "", email: "" });
@@ -19,7 +21,7 @@ function EmployeeForm() {
 
         try {
             setLoading(true);
-            const response = await fetch("http://localhost:5000/employees", {
+            const response = await fetch(`${API}/employees`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

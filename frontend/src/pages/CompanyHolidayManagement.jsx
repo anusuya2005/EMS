@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./CompanyHolidayManagement.css";
 function CompanyHolidayManagement() {
     const [holidays, setHolidays] = useState([]);
@@ -19,7 +21,7 @@ function CompanyHolidayManagement() {
             setError("");
 
             const response = await fetch(
-                "http://localhost:5000/company-holidays",
+                `${API}/company-holidays`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -54,7 +56,7 @@ function CompanyHolidayManagement() {
             setMessage("");
 
             const response = await fetch(
-                "http://localhost:5000/company-holidays",
+                `${API}/company-holidays`,
                 {
                     method: "POST",
                     headers: {
@@ -101,7 +103,7 @@ function CompanyHolidayManagement() {
             setMessage("");
 
             const response = await fetch(
-                `http://localhost:5000/company-holidays/${id}`,
+                `${API}/company-holidays/${id}`,
                 {
                     method: "DELETE",
                     headers: {

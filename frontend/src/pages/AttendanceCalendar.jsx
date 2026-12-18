@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./AttendanceCalendar.css";
 
 function AttendanceCalendar() {
@@ -47,15 +49,15 @@ function AttendanceCalendar() {
                 const [attendanceResponse, leaveResponse, holidayResponse] =
                     await Promise.all([
                         fetch(
-                            `http://localhost:5000/attendance/my-attendance?month=${monthValue}`,
+                            `${API}/attendance/my-attendance?month=${monthValue}`,
                             { headers }
                         ),
                         fetch(
-                            "http://localhost:5000/leave/my-requests",
+                            `${API}/leave/my-requests`,
                             { headers }
                         ),
                         fetch(
-                            "http://localhost:5000/company-holidays",
+                            `${API}/company-holidays`,
                             { headers }
                         )
                     ]);

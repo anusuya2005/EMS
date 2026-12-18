@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./LeaveManagement.css";
 
 function AdminLeaveManagement() {
@@ -14,7 +16,7 @@ function AdminLeaveManagement() {
     const token = localStorage.getItem("token");
 
     async function fetchLeaves() {
-        const response = await fetch("http://localhost:5000/leave/admin", {
+        const response = await fetch(`${API}/leave/admin`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -37,7 +39,7 @@ function AdminLeaveManagement() {
                 setLoading(true);
                 setError("");
 
-                const response = await fetch("http://localhost:5000/leave/admin", {
+                const response = await fetch(`${API}/leave/admin`, {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
@@ -81,7 +83,7 @@ function AdminLeaveManagement() {
             setMessage("");
 
             const response = await fetch(
-                `http://localhost:5000/leave/${id}/status`,
+                `${API}/leave/${id}/status`,
                 {
                     method: "PATCH",
                     headers: {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import ProfileView from "../components/ProfileView";
 
-const API = "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 // Employee page: shows the logged-in employee's OWN profile.
 // The server decides who "me" is from the login token,

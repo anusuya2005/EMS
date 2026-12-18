@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
 
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 function AdminAttendance() {
     const [employees, setEmployees] = useState([]);
     const [attendance, setAttendance] = useState([]);
@@ -39,15 +41,15 @@ function AdminAttendance() {
                 const currentMonth = getToday().slice(0, 7);
 
                 const requests = [
-                    fetch("http://localhost:5000/employees", { headers }),
-                    fetch(`http://localhost:5000/attendance/admin?month=${month}`, { headers }),
-                    fetch("http://localhost:5000/leave/admin", { headers }),
-                    fetch("http://localhost:5000/company-holidays", { headers })
+                    fetch(`${API}/employees`, { headers }),
+                    fetch(`${API}/attendance/admin?month=${month}`, { headers }),
+                    fetch(`${API}/leave/admin`, { headers }),
+                    fetch(`${API}/company-holidays`, { headers })
                 ];
 
                 if (month !== currentMonth) {
                     requests.push(
-                        fetch(`http://localhost:5000/attendance/admin?month=${currentMonth}`, { headers })
+                        fetch(`${API}/attendance/admin?month=${currentMonth}`, { headers })
                     );
                 }
 

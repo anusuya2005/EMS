@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./AttendanceCalendar.css";
 import "./AdminAttendanceCalendar.css";
 
@@ -40,10 +42,10 @@ function AdminAttendanceCalendar() {
                 const headers = { Authorization: `Bearer ${token}` };
 
                 const responses = await Promise.all([
-                    fetch("http://localhost:5000/users", { headers }),
-                    fetch(`http://localhost:5000/attendance/admin?month=${currentMonth}`, { headers }),
-                    fetch("http://localhost:5000/leave/admin", { headers }),
-                    fetch("http://localhost:5000/company-holidays", { headers })
+                    fetch(`${API}/users`, { headers }),
+                    fetch(`${API}/attendance/admin?month=${currentMonth}`, { headers }),
+                    fetch(`${API}/leave/admin`, { headers }),
+                    fetch(`${API}/company-holidays`, { headers })
                 ]);
 
                 for (const response of responses) {

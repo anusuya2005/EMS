@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 function Dashboard() {
     const [employees, setEmployees] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -20,7 +22,7 @@ const fetchEmployees = async () => {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:5000/employees", {
+        const response = await fetch(`${API}/employees`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./Onboarding.css";
 
-const API = "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 // Which documents to show. These rules MUST match backend/utils/documentRules.js
 // (the backend re-checks them, so they cannot be skipped).
 const getDocumentFields = (experienceType) => {

@@ -1,6 +1,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 const DAILY_TARGET_MINUTES = 480;
 
 function EmployeeDashboard() {
@@ -116,9 +118,9 @@ function EmployeeDashboard() {
             attendanceResponse,
             holidayResponse
         ] = await Promise.all([
-            fetch("http://localhost:5000/users/my-profile", { headers }),
-            fetch(`http://localhost:5000/attendance/my-attendance?month=${month}`, { headers }),
-            fetch("http://localhost:5000/company-holidays", { headers })
+            fetch(`${API}/users/my-profile`, { headers }),
+            fetch(`${API}/attendance/my-attendance?month=${month}`, { headers }),
+            fetch(`${API}/company-holidays`, { headers })
         ]);
 
         if (
@@ -269,7 +271,7 @@ function EmployeeDashboard() {
             setMessage("");
 
             const response = await fetch(
-                `http://localhost:5000/attendance/${action}`,
+                `${API}/attendance/${action}`,
                 {
                     method: "POST",
                     headers: {

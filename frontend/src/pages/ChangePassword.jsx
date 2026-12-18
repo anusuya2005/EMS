@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 function ChangePassword({ onPasswordChanged }) {
     const navigate = useNavigate();
 
@@ -41,7 +43,7 @@ function ChangePassword({ onPasswordChanged }) {
             const token = localStorage.getItem("token");
 
             const response = await fetch(
-                "http://localhost:5000/auth/change-password",
+                `${API}/auth/change-password`,
                 {
                     method: "POST",
                     headers: {

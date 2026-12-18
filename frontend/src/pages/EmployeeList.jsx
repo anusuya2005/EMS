@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 // Highlight matching search text
 function HighlightText({ text, search }) {
     if (!search || !text) return text;
@@ -64,7 +66,7 @@ function EmployeeList() {
             const token = localStorage.getItem("token");
 
             const response = await fetch(
-                "http://localhost:5000/employees",
+                `${API}/employees`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -115,7 +117,7 @@ function EmployeeList() {
             const token = localStorage.getItem("token");
 
             const response = await fetch(
-                `http://localhost:5000/employees/${id}`,
+                `${API}/employees/${id}`,
                 {
                     method: "DELETE",
                     headers: {
@@ -187,7 +189,7 @@ function EmployeeList() {
             const token = localStorage.getItem("token");
 
             const response = await fetch(
-                `http://localhost:5000/employees/${editingEmployee._id}`,
+                `${API}/employees/${editingEmployee._id}`,
                 {
                     method: "PUT",
                     headers: {

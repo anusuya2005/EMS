@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import "./Onboarding.css";
 import DocumentList from "../components/DocumentList";
 
-const API = "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function AdminOnboarding() {
     const token = localStorage.getItem("token");

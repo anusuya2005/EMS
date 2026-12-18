@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./LeaveManagement.css";
 
 function EmployeeLeave() {
@@ -19,7 +21,7 @@ function EmployeeLeave() {
 
     async function fetchLeaves() {
         const response = await fetch(
-            "http://localhost:5000/leave/my-requests",
+            `${API}/leave/my-requests`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -45,7 +47,7 @@ function EmployeeLeave() {
                 setError("");
 
                 const response = await fetch(
-                    "http://localhost:5000/leave/my-requests",
+                    `${API}/leave/my-requests`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`
@@ -104,7 +106,7 @@ function EmployeeLeave() {
         try {
             setSaving(true);
 
-            const response = await fetch("http://localhost:5000/leave", {
+            const response = await fetch(`${API}/leave`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
