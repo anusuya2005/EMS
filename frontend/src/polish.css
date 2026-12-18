@@ -1,0 +1,78 @@
+/* =========================================
+   UI POLISH – loaded last, so it refines the older pages
+   without rewriting them.
+========================================= */
+
+/* 1. Same page width and spacing on every page */
+.app-content > .leave-page,
+.app-content > .company-holiday-page,
+.app-content > .attendance-page {
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 28px;
+}
+
+/* 2. Same page title style as the newer pages */
+.leave-page > h1,
+.company-holiday-page > h1,
+.attendance-page > h1,
+.company-holiday-page h1:first-child {
+    margin: 0 0 18px;
+    font-size: 27px;
+    color: #172033;
+}
+
+/* 3. Keyboard focus is always visible */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #3568d4;
+    outline-offset: 2px;
+}
+
+/* 4. Smooth hover feel on buttons */
+button { transition: background-color .15s, box-shadow .15s, opacity .15s; }
+button:not(:disabled) { cursor: pointer; }
+
+/* 5. Leave requests: tidy cards instead of plain text lines */
+.leave-list { display: grid; gap: 14px; }
+.leave-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 6px 22px;
+    padding: 18px 20px;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+}
+.leave-card > h3 { grid-column: 1 / -1; margin: 0 0 6px; font-size: 17px; color: #1d2939; }
+.leave-card > p { margin: 0; font-size: 14px; color: #475467; overflow-wrap: anywhere; }
+.leave-card > p strong { display: block; color: #738096; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+.leave-card > .leave-actions { grid-column: 1 / -1; margin-top: 10px; }
+
+/* Softer, consistent approve / reject buttons */
+.leave-actions { display: flex; gap: 10px; }
+.leave-actions button { border: none; border-radius: 8px; padding: 9px 18px; font-weight: 650; color: #fff; }
+.leave-actions button:first-child { background: #187342; }
+.leave-actions button:first-child:hover:not(:disabled) { background: #12602f; }
+.leave-actions button:last-child { background: #b33a2b; }
+.leave-actions button:last-child:hover:not(:disabled) { background: #96301f; }
+
+/* Summary cards line up evenly */
+.leave-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+
+/* 6. Forms: forms on wide screens don't stretch edge to edge */
+.leave-form-container, .company-holiday-page form { max-width: 760px; }
+
+/* 7. Phones: a little less padding */
+@media (max-width: 650px) {
+    .app-content > .leave-page,
+    .app-content > .company-holiday-page,
+    .app-content > .attendance-page { padding: 16px; }
+    .leave-card { grid-template-columns: 1fr; }
+}
+
+/* 8. Employee dashboard: same side spacing as the other pages */
+.app-content > .employee-dashboard { padding: 28px 28px 30px; }
+@media (max-width: 650px) { .app-content > .employee-dashboard { padding: 16px; } }

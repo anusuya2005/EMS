@@ -103,7 +103,7 @@ function AdminTimesheets() {
                         </table>
                     </div>
                 )}
-                <div className="ts-total"><span>{entries.length} entries</span><span>Total hours: {totalHours}</span></div>
+                <div className="ts-total"><span>{entries.length} {entries.length === 1 ? "entry" : "entries"}</span><span>Total hours: {totalHours}</span></div>
             </section>
         </div>
     );
