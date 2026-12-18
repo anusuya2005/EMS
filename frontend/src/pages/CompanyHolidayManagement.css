@@ -1,0 +1,119 @@
+
+.company-holiday-page {
+    padding: 24px;
+}
+
+.company-holiday-page > p {
+    color: #6b7280;
+}
+
+.holiday-form-card,
+.holiday-list-card {
+    background: #fff;
+    padding: 22px;
+    margin-top: 24px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.holiday-form-card h2,
+.holiday-list-card h2 {
+    margin-top: 0;
+}
+
+.holiday-form-card form {
+    display: grid;
+    gap: 16px;
+    max-width: 550px;
+}
+
+.holiday-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.holiday-form-group label {
+    font-weight: 600;
+}
+
+.holiday-form-group input,
+.holiday-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.holiday-form-card button,
+.holiday-delete-button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.holiday-form-card button {
+    background: #2563eb;
+    color: white;
+    justify-self: start;
+}
+
+.holiday-form-card button:disabled,
+.holiday-delete-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.holiday-list {
+    display: grid;
+    gap: 12px;
+}
+
+.holiday-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+}
+
+.holiday-item h3 {
+    margin: 0 0 8px;
+}
+
+.holiday-item p {
+    margin: 5px 0;
+    color: #6b7280;
+}
+
+.holiday-delete-button {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.holiday-error {
+    color: #b91c1c;
+    margin-top: 14px;
+}
+
+.holiday-success {
+    color: #15803d;
+    margin-top: 14px;
+}
+
+@media (max-width: 600px) {
+    .company-holiday-page {
+        padding: 14px;
+    }
+
+    .holiday-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

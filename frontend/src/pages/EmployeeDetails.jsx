@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 
 function EmployeeDetails() {
-
     const { id } = useParams();
 
     const [employee, setEmployee] = useState(null);
@@ -15,20 +14,27 @@ function EmployeeDetails() {
     }, [id]);
 
     const fetchEmployee = async () => {
-
         try {
             setLoading(true);
             setError("");
 
+            const token = localStorage.getItem("token");
+
             const response = await fetch(
-                `http://localhost:5000/employees/${id}`
+                `http://localhost:5000/employees/${id}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
             );
 
+            const data = await response.json();
+
             if (!response.ok) {
-                throw new Error("Employee not found");
+                throw new Error(data.message || "Employee not found");
             }
 
-            const data = await response.json();
             setEmployee(data);
 
         } catch (error) {
@@ -56,11 +62,9 @@ function EmployeeDetails() {
     }
 
     return (
-
         <div className="employee-details">
 
             <div className="details-header">
-
                 <div>
                     <h2>Employee Details</h2>
                     <p>View complete employee information.</p>
@@ -69,7 +73,6 @@ function EmployeeDetails() {
                 <Link to="/employees" className="back-button">
                     Back to Employees
                 </Link>
-
             </div>
 
             <div className="employee-profile">
@@ -120,9 +123,7 @@ function EmployeeDetails() {
             </div>
 
         </div>
-
     );
-
 }
 
 export default EmployeeDetails;

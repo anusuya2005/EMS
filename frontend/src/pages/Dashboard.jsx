@@ -12,25 +12,34 @@ function Dashboard() {
     }, []);
 
     // Fetch employees from backend
-    const fetchEmployees = async () => {
-        try {
-            setLoading(true);
+  
+const fetchEmployees = async () => {
+    try {
+        setLoading(true);
+        setError("");
 
-            const response = await fetch("http://localhost:5000/employees");
+        const token = localStorage.getItem("token");
 
-            if (!response.ok) {
-                throw new Error("Failed to fetch employees");
+        const response = await fetch("http://localhost:5000/employees", {
+            headers: {
+                Authorization: `Bearer ${token}`
             }
+        });
 
-            const data = await response.json();
-            setEmployees(data);
-
-        } catch (error) {
-            setError(error.message);
-        } finally {
-            setLoading(false);
+        if (!response.ok) {
+            throw new Error("Failed to fetch employees");
         }
-    };
+
+        const data = await response.json();
+        setEmployees(data);
+
+    } catch (error) {
+        setError(error.message);
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     // Dashboard statistics
     const totalEmployees = employees.length;

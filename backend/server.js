@@ -1,117 +1,157 @@
 
+require("dotenv").config();
+
+const companyHolidayRoutes = require("./routes/companyHolidayRoutes");
+const leaveRoutes = require("./routes/leaveRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
+const {
+    createEmployeeWithAccount
+} = require("./controllers/userController");
+const userRoutes = require("./routes/userRoutes");
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./db");
 const Employee = require("./models/Employee");
+const authRoutes = require("./routes/authRoutes");
+const {
+    verifyToken,
+    authorizeRole
+} = require("./middleware/authMiddleware");
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use("/auth", authRoutes);
+app.use("/users", userRoutes);
+app.use("/attendance", attendanceRoutes);
+app.use("/leave", leaveRoutes);
+app.use("/company-holidays", companyHolidayRoutes);
 
 // Test route
 app.get("/", (req, res) => {
     res.send("Employee Management System Backend is running!");
 });
 
-// Add Employee
-app.post("/employees", async (req, res) => {
-    try {
-        const employee = new Employee(req.body);
+// Add Employee - Admin Only
+// Add Employee and Create Login Account - Admin Only
+app.post(
+    "/employees",
+    verifyToken,
+    authorizeRole("admin"),
+    createEmployeeWithAccount
+);
 
-        const savedEmployee = await employee.save();
+// Get All Employees - Admin Only
+app.get(
+    "/employees",
+    verifyToken,
+    authorizeRole("admin"),
+    async (req, res) => {
+        try {
+            const employees = await Employee.find();
 
-        res.status(201).json(savedEmployee);
+            res.status(200).json(employees);
 
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+        } catch (error) {
+            res.status(500).json({ message: error.message });
+        }
     }
-});
+);
 
-// Get All Employees
-app.get("/employees", async (req, res) => {
-    try {
-        const employees = await Employee.find();
+// Get Single Employee by ID - Admin Only
+app.get(
+    "/employees/:id",
+    verifyToken,
+    authorizeRole("admin"),
+    async (req, res) => {
+        try {
+            const employee = await Employee.findById(req.params.id);
 
-        res.status(200).json(employees);
+            if (!employee) {
+                return res.status(404).json({
+                    message: "Employee not found"
+                });
+            }
 
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-});
+            res.status(200).json(employee);
 
-// Get Single Employee by ID
-app.get("/employees/:id", async (req, res) => {
-    try {
-        const employee = await Employee.findById(req.params.id);
-
-        if (!employee) {
-            return res.status(404).json({
-                message: "Employee not found"
+        } catch (error) {
+            res.status(400).json({
+                message: "Invalid employee ID"
             });
         }
-
-        res.status(200).json(employee);
-
-    } catch (error) {
-        res.status(400).json({
-            message: "Invalid employee ID"
-        });
     }
-});
+);
 
-// Update Employee
-app.put("/employees/:id", async (req, res) => {
-    try {
-        const employee = await Employee.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
+// Update Employee - Admin Only
+app.put(
+    "/employees/:id",
+    verifyToken,
+    authorizeRole("admin"),
+    async (req, res) => {
+        try {
+            const employee = await Employee.findByIdAndUpdate(
+                req.params.id,
+                req.body,
+                { new: true, runValidators: true }
+            );
 
-        if (!employee) {
-            return res.status(404).json({
-                message: "Employee not found"
-            });
+            if (!employee) {
+                return res.status(404).json({
+                    message: "Employee not found"
+                });
+            }
+
+            res.status(200).json(employee);
+
+        } catch (error) {
+            res.status(500).json({ message: error.message });
         }
-
-        res.status(200).json(employee);
-
-    } catch (error) {
-        res.status(500).json({ message: error.message });
     }
-});
+);
 
-// Delete Employee
-app.delete("/employees/:id", async (req, res) => {
-    try {
-        const employee = await Employee.findByIdAndDelete(
-            req.params.id
-        );
+// Delete Employee - Admin Only
+app.delete(
+    "/employees/:id",
+    verifyToken,
+    authorizeRole("admin"),
+    async (req, res) => {
+        try {
+            const employee = await Employee.findByIdAndDelete(
+                req.params.id
+            );
 
-        if (!employee) {
-            return res.status(404).json({
-                message: "Employee not found"
+            if (!employee) {
+                return res.status(404).json({
+                    message: "Employee not found"
+                });
+            }
+
+            res.status(200).json({
+                message: "Employee deleted successfully"
             });
+
+        } catch (error) {
+            res.status(500).json({ message: error.message });
         }
-
-        res.status(200).json({
-            message: "Employee deleted successfully"
-        });
-
-    } catch (error) {
-        res.status(500).json({ message: error.message });
     }
-});
+);
 
 // Start server after connecting to MongoDB
 const startServer = async () => {
-    await connectDB();
+    try {
+        await connectDB();
 
-    app.listen(5000, () => {
-        console.log("Server running on port 5000");
-    });
+        app.listen(5000, () => {
+            console.log("Server running on port 5000");
+        });
+
+    } catch (error) {
+        console.error("Failed to start server:", error);
+        process.exit(1);
+    }
 };
 
 startServer();

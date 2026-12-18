@@ -1,0 +1,178 @@
+
+.attendance-page {
+    padding: 25px;
+    max-width: 900px;
+    margin: auto;
+}
+
+.attendance-page h2 {
+    margin-bottom: 20px;
+}
+
+.attendance-calendar,
+.attendance-details {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.calendar-header h3 {
+    margin: 0;
+}
+
+.calendar-header button {
+    border: none;
+    background: #f0f0f0;
+    padding: 9px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+}
+
+.calendar-weekday {
+    text-align: center;
+    font-weight: bold;
+    padding: 10px 0;
+    color: #555;
+}
+
+.calendar-day,
+.calendar-empty {
+    min-height: 55px;
+}
+
+.calendar-day {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.calendar-day:hover {
+    border-color: #555;
+}
+
+.calendar-day.present {
+    background: #d7f5df;
+    color: #176b32;
+}
+
+.calendar-day.absent {
+    background: #ffe0e0;
+    color: #b42318;
+}
+
+.calendar-day.leave {
+    background: #fff0bd;
+    color: #805b00;
+}
+
+.calendar-day.holiday {
+    background: #dcecff;
+    color: #1857a4;
+}
+
+.calendar-day.today {
+    outline: 2px solid #333;
+    outline-offset: -2px;
+    font-weight: bold;
+}
+
+.calendar-day.selected {
+    border: 2px solid #333;
+}
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 22px;
+    font-size: 13px;
+}
+
+.calendar-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.calendar-legend i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.present-dot {
+    background: #36a852;
+}
+
+.absent-dot {
+    background: #e04444;
+}
+
+.leave-dot {
+    background: #e8b832;
+}
+
+.holiday-dot {
+    background: #4285d4;
+}
+
+.attendance-details h3 {
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.details-grid p {
+    margin: 5px 0;
+}
+
+.attendance-error {
+    color: #b42318;
+}
+
+@media (max-width: 600px) {
+    .attendance-page {
+        padding: 12px;
+    }
+
+    .calendar-grid {
+        gap: 4px;
+    }
+
+    .calendar-day,
+    .calendar-empty {
+        min-height: 42px;
+    }
+
+    .calendar-legend {
+        gap: 10px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+}

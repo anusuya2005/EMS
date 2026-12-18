@@ -15,6 +15,7 @@ function EmployeeForm() {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [createdAccount, setCreatedAccount] = useState(null);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -67,12 +68,15 @@ function EmployeeForm() {
         try {
             setLoading(true);
 
+            const token = localStorage.getItem("token");
+
             const response = await fetch(
                 "http://localhost:5000/employees",
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify({
                         ...formData,
@@ -88,14 +92,13 @@ function EmployeeForm() {
 
             if (!response.ok) {
                 throw new Error(
-                    data.message || "Failed to add employee."
+                    data.message || "Failed to create employee."
                 );
             }
 
-            navigate("/employees", {
-                state: {
-                    message: "Employee added successfully!"
-                }
+            setCreatedAccount({
+                email: data.employee.email,
+                temporaryPassword: data.temporaryPassword
             });
 
         } catch (err) {
@@ -104,6 +107,72 @@ function EmployeeForm() {
             setLoading(false);
         }
     };
+
+    const handleCopyPassword = async () => {
+        try {
+            await navigator.clipboard.writeText(
+                createdAccount.temporaryPassword
+            );
+        } catch (error) {
+            setError("Unable to copy password. Please copy it manually.");
+        }
+    };
+
+    if (createdAccount) {
+        return (
+            <div className="employee-form-page">
+                <div className="employee-form-card">
+
+                    <div className="form-heading">
+                        <div className="form-heading-icon">✓</div>
+
+                        <div>
+                            <h2>Employee Created Successfully!</h2>
+                            <p className="form-description">
+                                The employee login account is ready.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="employee-account-success">
+                        <p>
+                            <strong>Email Address:</strong>
+                        </p>
+                        <p>{createdAccount.email}</p>
+
+                        <p>
+                            <strong>Temporary Password:</strong>
+                        </p>
+
+                        <p>{createdAccount.temporaryPassword}</p>
+
+                        <p>
+                            The employee must change this password
+                            during their first login.
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={handleCopyPassword}
+                        >
+                            Copy Temporary Password
+                        </button>
+                    </div>
+
+                    <div className="form-actions">
+                        <button
+                            type="button"
+                            className="form-submit-button"
+                            onClick={() => navigate("/employees")}
+                        >
+                            Go to Employee List
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="employee-form-page">
@@ -115,7 +184,8 @@ function EmployeeForm() {
                     <div>
                         <h2>Add New Employee</h2>
                         <p className="form-description">
-                            Enter the employee details to create a new record.
+                            Enter employee details. A login account
+                            will be created automatically.
                         </p>
                     </div>
                 </div>
@@ -222,7 +292,7 @@ function EmployeeForm() {
                             className="form-submit-button"
                             disabled={loading}
                         >
-                            {loading ? "Adding Employee..." : "Add Employee"}
+                            {loading ? "Creating Employee..." : "Create Employee"}
                         </button>
                     </div>
 

@@ -7,7 +7,10 @@ function HighlightText({ text, search }) {
     if (!search || !text) return text;
 
     const parts = String(text).split(
-        new RegExp(`(${search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi")
+        new RegExp(
+            `(${search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`,
+            "gi"
+        )
     );
 
     return parts.map((part, index) =>
@@ -58,8 +61,15 @@ function EmployeeList() {
         try {
             setLoading(true);
 
+            const token = localStorage.getItem("token");
+
             const response = await fetch(
-                "http://localhost:5000/employees"
+                "http://localhost:5000/employees",
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
             );
 
             if (!response.ok) {
@@ -68,6 +78,7 @@ function EmployeeList() {
 
             const data = await response.json();
             setEmployees(data);
+
         } catch (error) {
             console.error("Error:", error);
             showToast(error.message, "error");
@@ -101,9 +112,16 @@ function EmployeeList() {
         const id = deleteTarget._id;
 
         try {
+            const token = localStorage.getItem("token");
+
             const response = await fetch(
                 `http://localhost:5000/employees/${id}`,
-                { method: "DELETE" }
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
             );
 
             if (!response.ok) {
@@ -117,6 +135,7 @@ function EmployeeList() {
 
             setDeleteTarget(null);
             showToast("Employee deleted successfully!");
+
         } catch (error) {
             showToast(error.message, "error");
         }
@@ -165,12 +184,15 @@ function EmployeeList() {
         }
 
         try {
+            const token = localStorage.getItem("token");
+
             const response = await fetch(
                 `http://localhost:5000/employees/${editingEmployee._id}`,
                 {
                     method: "PUT",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify({
                         ...editingEmployee,
@@ -198,32 +220,31 @@ function EmployeeList() {
 
             setEditingEmployee(null);
             showToast("Employee updated successfully!");
+
         } catch (error) {
             showToast(error.message, "error");
         }
     };
 
-    
-// Search and department filter
-const filteredEmployees = employees.filter(employee => {
-    const search = searchTerm.trim().toLowerCase();
+    // Search and department filter
+    const filteredEmployees = employees.filter(employee => {
+        const search = searchTerm.trim().toLowerCase();
 
-    const department = (employee.department || "")
-        .trim()
-        .toLowerCase();
+        const department = (employee.department || "")
+            .trim()
+            .toLowerCase();
 
-    const matchesSearch =
-        (employee.name || "").toLowerCase().includes(search) ||
-        (employee.email || "").toLowerCase().includes(search) ||
-        department.includes(search);
+        const matchesSearch =
+            (employee.name || "").toLowerCase().includes(search) ||
+            (employee.email || "").toLowerCase().includes(search) ||
+            department.includes(search);
 
-    const matchesDepartment =
-        selectedDepartment === "All" ||
-        department === selectedDepartment.trim().toLowerCase();
+        const matchesDepartment =
+            selectedDepartment === "All" ||
+            department === selectedDepartment.trim().toLowerCase();
 
-    return matchesSearch && matchesDepartment;
-});
-
+        return matchesSearch && matchesDepartment;
+    });
 
     // Sort employees
     const sortedEmployees = [...filteredEmployees].sort((a, b) => {
@@ -246,6 +267,7 @@ const filteredEmployees = employees.filter(employee => {
         return 0;
     });
 
+    // Handle sorting
     const handleSort = (field) => {
         if (sortField === field) {
             setSortOrder(prev =>
@@ -257,6 +279,7 @@ const filteredEmployees = employees.filter(employee => {
         }
     };
 
+    // Sort arrow
     const getSortArrow = (field) => {
         if (sortField !== field) return "↕";
         return sortOrder === "asc" ? "↑" : "↓";
@@ -269,6 +292,7 @@ const filteredEmployees = employees.filter(employee => {
             {toast && (
                 <div className={`toast-message ${toast.type}`}>
                     {toast.message}
+
                     <button
                         type="button"
                         onClick={() => setToast(null)}
@@ -293,6 +317,7 @@ const filteredEmployees = employees.filter(employee => {
 
             {/* Search and department filter */}
             <div className="employee-filters">
+
                 <input
                     type="text"
                     className="search-input"
@@ -323,6 +348,7 @@ const filteredEmployees = employees.filter(employee => {
                         <option value="Operations">Operations</option>
                     </select>
                 </div>
+
             </div>
 
             {/* Employee count */}
@@ -342,7 +368,9 @@ const filteredEmployees = employees.filter(employee => {
                 </div>
             ) : (
                 <div className="employee-table-container">
+
                     <table className="employee-table">
+
                         <thead>
                             <tr>
                                 <th>
@@ -382,8 +410,10 @@ const filteredEmployees = employees.filter(employee => {
                         <tbody>
                             {sortedEmployees.map(employee => (
                                 <tr key={employee._id}>
+
                                     <td>
                                         <div className="employee-name-cell">
+
                                             <div className="employee-avatar">
                                                 {getInitials(employee.name)}
                                             </div>
@@ -394,6 +424,7 @@ const filteredEmployees = employees.filter(employee => {
                                                     search={searchTerm}
                                                 />
                                             </span>
+
                                         </div>
                                     </td>
 
@@ -405,7 +436,9 @@ const filteredEmployees = employees.filter(employee => {
                                     </td>
 
                                     <td>
-                                        <span className={`department-badge ${getDepartmentClass(employee.department)}`}>
+                                        <span
+                                            className={`department-badge ${getDepartmentClass(employee.department)}`}
+                                        >
                                             <HighlightText
                                                 text={employee.department}
                                                 search={searchTerm}
@@ -421,6 +454,7 @@ const filteredEmployees = employees.filter(employee => {
 
                                     <td>
                                         <div className="action-buttons">
+
                                             <Link
                                                 to={`/employees/${employee._id}`}
                                                 className="view-button"
@@ -447,18 +481,23 @@ const filteredEmployees = employees.filter(employee => {
                                             >
                                                 Delete
                                             </button>
+
                                         </div>
                                     </td>
+
                                 </tr>
                             ))}
                         </tbody>
+
                     </table>
+
                 </div>
             )}
 
             {/* Edit employee form */}
             {editingEmployee && (
                 <div className="edit-form">
+
                     <h3>Edit Employee</h3>
 
                     <label>Full Name</label>
@@ -533,6 +572,7 @@ const filteredEmployees = employees.filter(employee => {
                     />
 
                     <div className="edit-actions">
+
                         <button
                             className="update-button"
                             onClick={updateEmployee}
@@ -546,14 +586,18 @@ const filteredEmployees = employees.filter(employee => {
                         >
                             Cancel
                         </button>
+
                     </div>
+
                 </div>
             )}
 
             {/* Delete confirmation modal */}
             {deleteTarget && (
                 <div className="delete-modal-overlay">
+
                     <div className="delete-modal">
+
                         <h3>Delete Employee?</h3>
 
                         <p>
@@ -563,6 +607,7 @@ const filteredEmployees = employees.filter(employee => {
                         </p>
 
                         <div className="delete-modal-actions">
+
                             <button
                                 className="cancel-button"
                                 onClick={() => setDeleteTarget(null)}
@@ -576,8 +621,11 @@ const filteredEmployees = employees.filter(employee => {
                             >
                                 Delete
                             </button>
+
                         </div>
+
                     </div>
+
                 </div>
             )}
 
