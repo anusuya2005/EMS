@@ -8,6 +8,8 @@ const {
     deleteHoliday
 } = require("../controllers/companyHolidayController");
 
+const { requireOnboardingApproved } = require("../middleware/onboardingMiddleware");
+
 const {
     verifyToken,
     authorizeRole,
@@ -20,6 +22,7 @@ router.get(
     verifyToken,
     authorizeRole("admin", "employee"),
     requirePasswordChanged,
+    requireOnboardingApproved,
     getHolidays
 );
 

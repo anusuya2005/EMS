@@ -1,28 +1,19 @@
-
 const express = require("express");
 const router = express.Router();
 
-const {
-    getMyProfile,
-    getAllEmployees
-} = require("../controllers/userController");
+const { getMyProfile, getAllEmployees } = require("../controllers/userController");
+const { verifyToken, authorizeRole, requirePasswordChanged } = require("../middleware/authMiddleware");
+const { requireOnboardingApproved } = require("../middleware/onboardingMiddleware");
 
-const {
-    verifyToken,
-    authorizeRole,
-    requirePasswordChanged
-} = require("../middleware/authMiddleware");
-
-// Employee can view their own profile
 router.get(
     "/my-profile",
     verifyToken,
     authorizeRole("employee"),
     requirePasswordChanged,
+    requireOnboardingApproved,
     getMyProfile
 );
 
-// Admin can view all employees
 router.get(
     "/",
     verifyToken,

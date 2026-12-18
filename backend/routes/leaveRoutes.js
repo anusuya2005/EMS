@@ -9,6 +9,8 @@ const {
     updateLeaveStatus
 } = require("../controllers/leaveController");
 
+const { requireOnboardingApproved } = require("../middleware/onboardingMiddleware");
+
 const {
     verifyToken,
     authorizeRole,
@@ -21,6 +23,7 @@ router.post(
     verifyToken,
     authorizeRole("employee"),
     requirePasswordChanged,
+    requireOnboardingApproved,
     createLeaveRequest
 );
 
@@ -30,6 +33,7 @@ router.get(
     verifyToken,
     authorizeRole("employee"),
     requirePasswordChanged,
+    requireOnboardingApproved,
     getMyLeaveRequests
 );
 

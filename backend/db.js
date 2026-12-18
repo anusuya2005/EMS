@@ -2,8 +2,9 @@ const mongoose = require("mongoose");
 
 const connectDB = async () => {
     try {
+        // Use MONGO_URI from the .env file if it exists, otherwise the local database
         await mongoose.connect(
-            "mongodb://127.0.0.1:27017/employee_management"
+            process.env.MONGO_URI || "mongodb://127.0.0.1:27017/employee_management"
         );
 
         console.log("MongoDB Connected Successfully!");

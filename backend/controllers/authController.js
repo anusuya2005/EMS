@@ -2,6 +2,7 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const Employee = require("../models/Employee");
 
 // Login
 const login = async (req, res) => {
@@ -44,15 +45,23 @@ const login = async (req, res) => {
             { expiresIn: "1d" }
         );
 
+        let employee = null;
+        if (user.role === "employee") {
+            employee = await Employee.findById(user.employeeId)
+                .select("name onboardingStatus");
+        }
+
         return res.status(200).json({
             message: "Login successful",
             token,
             user: {
                 id: user._id,
+                name: employee?.name || (user.role === "admin" ? "Admin" : ""),
                 email: user.email,
                 role: user.role,
                 employeeId: user.employeeId,
-                mustChangePassword: user.mustChangePassword
+                mustChangePassword: user.mustChangePassword,
+                onboardingStatus: employee?.onboardingStatus || "NotStarted"
             }
         });
 

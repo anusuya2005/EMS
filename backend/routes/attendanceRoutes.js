@@ -9,6 +9,8 @@ const {
     getAllAttendance
 } = require("../controllers/attendanceController");
 
+const { requireOnboardingApproved } = require("../middleware/onboardingMiddleware");
+
 const {
     verifyToken,
     authorizeRole,
@@ -21,6 +23,7 @@ router.post(
     verifyToken,
     authorizeRole("employee"),
     requirePasswordChanged,
+    requireOnboardingApproved,
     checkIn
 );
 
@@ -30,6 +33,7 @@ router.post(
     verifyToken,
     authorizeRole("employee"),
     requirePasswordChanged,
+    requireOnboardingApproved,
     checkOut
 );
 
@@ -39,6 +43,7 @@ router.get(
     verifyToken,
     authorizeRole("employee"),
     requirePasswordChanged,
+    requireOnboardingApproved,
     getMyMonthlyAttendance
 );
 

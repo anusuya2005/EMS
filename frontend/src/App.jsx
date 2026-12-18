@@ -22,6 +22,9 @@ import EmployeeDetails from "./pages/EmployeeDetails";
 import Login from "./pages/login";
 import EmployeeDashboard from "./pages/EmployeeDashboard";
 import ChangePassword from "./pages/ChangePassword";
+import EmployeeOnboarding from "./pages/EmployeeOnboarding";
+import AdminOnboarding from "./pages/AdminOnboarding";
+import MyProfile from "./pages/MyProfile";
 
 const getStoredUser = () => {
     try {
@@ -47,7 +50,7 @@ function IconMenu() {
     );
 }
 
-function ProtectedRoute({ children, role, token, user }) {
+function ProtectedRoute({ children, role, token, user, allowPendingOnboarding = false }) {
     if (!token || !user) {
         return <Navigate to="/login" replace />;
     }
@@ -63,6 +66,16 @@ function ProtectedRoute({ children, role, token, user }) {
 
     if (user.role === "employee" && user.mustChangePassword) {
         return <Navigate to="/change-password" replace />;
+    }
+
+    const onboardingApproved = user.role !== "employee" || !user.onboardingStatus || user.onboardingStatus === "Approved";
+
+    if (user.role === "employee" && !onboardingApproved && !allowPendingOnboarding) {
+        return <Navigate to="/onboarding" replace />;
+    }
+
+    if (user.role === "employee" && onboardingApproved && allowPendingOnboarding) {
+        return <Navigate to="/employee-dashboard" replace />;
     }
 
     return children;
@@ -190,7 +203,9 @@ function App() {
                                             to={
                                                 user.role === "admin"
                                                     ? "/"
-                                                    : "/employee-dashboard"
+                                                    : (!user.onboardingStatus || user.onboardingStatus === "Approved")
+                                                        ? "/employee-dashboard"
+                                                        : "/onboarding"
                                             }
                                             replace
                                         />
@@ -204,7 +219,9 @@ function App() {
                                             to={
                                                 user.role === "admin"
                                                     ? "/"
-                                                    : "/employee-dashboard"
+                                                    : (!user.onboardingStatus || user.onboardingStatus === "Approved")
+                                                        ? "/employee-dashboard"
+                                                        : "/onboarding"
                                             }
                                             replace
                                         />
@@ -253,6 +270,15 @@ function App() {
                                 />
 
                                 <Route
+                                    path="/admin-onboarding"
+                                    element={
+                                        <ProtectedRoute token={token} user={user} role="admin">
+                                            <AdminOnboarding />
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                <Route
                                     path="/employees/:id"
                                     element={
                                         <ProtectedRoute
@@ -261,6 +287,25 @@ function App() {
                                             role="admin"
                                         >
                                             <EmployeeDetails />
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                <Route
+                                    path="/onboarding"
+                                    element={
+                                        <ProtectedRoute token={token} user={user} role="employee" allowPendingOnboarding>
+                                            <EmployeeOnboarding />
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                {/* EMPLOYEE'S OWN PROFILE */}
+                                <Route
+                                    path="/my-profile"
+                                    element={
+                                        <ProtectedRoute token={token} user={user} role="employee">
+                                            <MyProfile />
                                         </ProtectedRoute>
                                     }
                                 />
@@ -368,7 +413,9 @@ function App() {
                                             to={
                                                 user.role === "admin"
                                                     ? "/"
-                                                    : "/employee-dashboard"
+                                                    : (!user.onboardingStatus || user.onboardingStatus === "Approved")
+                                                        ? "/employee-dashboard"
+                                                        : "/onboarding"
                                             }
                                             replace
                                         />
@@ -391,7 +438,9 @@ function App() {
                                                 ? "/change-password"
                                                 : user.role === "admin"
                                                     ? "/"
-                                                    : "/employee-dashboard"
+                                                    : (!user.onboardingStatus || user.onboardingStatus === "Approved")
+                                                        ? "/employee-dashboard"
+                                                        : "/onboarding"
                                         }
                                         replace
                                     />

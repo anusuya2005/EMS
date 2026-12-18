@@ -1,6 +1,7 @@
 
 require("dotenv").config();
 
+const onboardingRoutes = require("./routes/onboardingRoutes");
 const companyHolidayRoutes = require("./routes/companyHolidayRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
@@ -13,6 +14,7 @@ const cors = require("cors");
 const connectDB = require("./db");
 const Employee = require("./models/Employee");
 const authRoutes = require("./routes/authRoutes");
+const { serializeEmployee } = require("./utils/serializeEmployee");
 const {
     verifyToken,
     authorizeRole
@@ -28,6 +30,7 @@ app.use("/users", userRoutes);
 app.use("/attendance", attendanceRoutes);
 app.use("/leave", leaveRoutes);
 app.use("/company-holidays", companyHolidayRoutes);
+app.use("/users", onboardingRoutes);
 
 // Test route
 app.get("/", (req, res) => {
@@ -52,7 +55,7 @@ app.get(
         try {
             const employees = await Employee.find();
 
-            res.status(200).json(employees);
+            res.status(200).json(employees.map(serializeEmployee));
 
         } catch (error) {
             res.status(500).json({ message: error.message });
@@ -75,7 +78,7 @@ app.get(
                 });
             }
 
-            res.status(200).json(employee);
+            res.status(200).json(serializeEmployee(employee));
 
         } catch (error) {
             res.status(400).json({
@@ -92,9 +95,17 @@ app.put(
     authorizeRole("admin"),
     async (req, res) => {
         try {
+            // Only allow these fields to be edited here. This stops a request
+            // from changing things like onboardingStatus or documents.
+            const allowedFields = ["name", "age", "email", "department", "designation", "salary"];
+            const updates = {};
+            allowedFields.forEach((field) => {
+                if (req.body[field] !== undefined) updates[field] = req.body[field];
+            });
+
             const employee = await Employee.findByIdAndUpdate(
                 req.params.id,
-                req.body,
+                updates,
                 { new: true, runValidators: true }
             );
 
@@ -104,7 +115,7 @@ app.put(
                 });
             }
 
-            res.status(200).json(employee);
+            res.status(200).json(serializeEmployee(employee));
 
         } catch (error) {
             res.status(500).json({ message: error.message });

@@ -37,17 +37,23 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
         { to: "/", label: "Overview", icon: "dashboard", end: true },
         { to: "/employees", label: "Employee Directory", icon: "employees" },
         { to: "/add-employee", label: "Add Employee", icon: "add" },
+        { to: "/admin-onboarding", label: "Onboarding Review", icon: "employees" },
         { to: "/admin-leaves", label: "Leave Administration", icon: "leave" },
         { to: "/admin-attendance", label: "Attendance Records", icon: "attendance" },
         { to: "/admin-attendance-calendar", label: "Attendance Calendar", icon: "calendar" },
         { to: "/company-holidays", label: "Holiday Calendar", icon: "holidays" }
     ];
 
-    const employeeLinks = [
-        { to: "/employee-dashboard", label: "My Overview", icon: "dashboard" },
-        { to: "/my-leave", label: "Leave Requests", icon: "leave" },
-        { to: "/attendance-calendar", label: "My Attendance", icon: "calendar" }
-    ];
+    const employeeLinks = (!user?.onboardingStatus || user?.onboardingStatus === "Approved")
+        ? [
+            { to: "/employee-dashboard", label: "My Overview", icon: "dashboard" },
+            { to: "/my-profile", label: "My Profile", icon: "employees" },
+            { to: "/my-leave", label: "Leave Requests", icon: "leave" },
+            { to: "/attendance-calendar", label: "My Attendance", icon: "calendar" }
+        ]
+        : [
+            { to: "/onboarding", label: "Complete Onboarding", icon: "employees" }
+        ];
 
     const links = user?.role === "admin" ? adminLinks : employeeLinks;
 

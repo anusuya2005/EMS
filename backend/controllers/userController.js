@@ -1,76 +1,34 @@
-
 const User = require("../models/User");
 const Employee = require("../models/Employee");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
+const { serializeEmployee } = require("../utils/serializeEmployee");
 
-// Create Employee and Login Account Together
 const createEmployeeWithAccount = async (req, res) => {
     let savedEmployee = null;
 
     try {
-        const {
-            name,
-            email,
-            age,
-            department,
-            salary
-        } = req.body;
-
-        // Validate required fields
-        if (
-            !name ||
-            !email ||
-            age === undefined ||
-            !department ||
-            salary === undefined
-        ) {
-            return res.status(400).json({
-                message: "All employee fields are required."
-            });
+        const { name, email } = req.body;
+        if (!name || name.trim().length < 3 || !email) {
+            return res.status(400).json({ message: "Enter a valid employee name and email address." });
         }
 
         const normalizedEmail = email.trim().toLowerCase();
-
-        // Check whether email already exists
-        const existingEmployee = await Employee.findOne({
-            email: normalizedEmail
-        });
-
-        const existingUser = await User.findOne({
-            email: normalizedEmail
-        });
-
-        if (existingEmployee || existingUser) {
-            return res.status(400).json({
-                message: "An employee account with this email already exists."
-            });
+        const existing = await User.findOne({ email: normalizedEmail });
+        if (existing || await Employee.findOne({ email: normalizedEmail })) {
+            return res.status(409).json({ message: "An employee account with this email already exists." });
         }
 
-        // Generate a unique temporary password
-        const temporaryPassword = crypto
-            .randomBytes(9)
-            .toString("base64url");
+        const temporaryPassword = crypto.randomBytes(9).toString("base64url");
+        const hashedPassword = await bcrypt.hash(temporaryPassword, 10);
 
-        // Hash temporary password
-        const hashedPassword = await bcrypt.hash(
-            temporaryPassword,
-            10
-        );
-
-        // Create employee record
-        const employee = new Employee({
+        savedEmployee = await Employee.create({
             name: name.trim(),
             email: normalizedEmail,
-            age: Number(age),
-            department,
-            salary: Number(salary)
+            onboardingStatus: "NotStarted"
         });
 
-        savedEmployee = await employee.save();
-
-        // Create employee login account
-        const newUser = new User({
+        await User.create({
             email: normalizedEmail,
             password: hashedPassword,
             role: "employee",
@@ -78,68 +36,40 @@ const createEmployeeWithAccount = async (req, res) => {
             mustChangePassword: true
         });
 
-        await newUser.save();
-
         return res.status(201).json({
-            message: "Employee and login account created successfully.",
-            employee: savedEmployee,
+            message: "Employee account created successfully.",
+            employee: {
+                _id: savedEmployee._id,
+                name: savedEmployee.name,
+                email: savedEmployee.email,
+                onboardingStatus: savedEmployee.onboardingStatus
+            },
             temporaryPassword
         });
-
     } catch (error) {
         console.error("Employee creation error:", error);
-
-        // Roll back employee record if account creation fails
-        if (savedEmployee) {
-            await Employee.findByIdAndDelete(savedEmployee._id);
-        }
-
-        return res.status(500).json({
-            message: "Failed to create employee and login account."
-        });
+        if (savedEmployee) await Employee.findByIdAndDelete(savedEmployee._id);
+        return res.status(500).json({ message: "Failed to create employee account." });
     }
 };
 
-// Get Logged-in Employee's Own Profile
 const getMyProfile = async (req, res) => {
     try {
-        const employee = await Employee.findById(
-            req.user.employeeId
-        );
-
-        if (!employee) {
-            return res.status(404).json({
-                message: "Employee profile not found"
-            });
-        }
-
-        res.status(200).json(employee);
-
+        const employee = await Employee.findById(req.user.employeeId);
+        if (!employee) return res.status(404).json({ message: "Employee profile not found." });
+        return res.status(200).json(serializeEmployee(employee));
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
+        return res.status(500).json({ message: error.message });
     }
 };
 
-// Get All Employees (Admin)
 const getAllEmployees = async (req, res) => {
     try {
         const employees = await Employee.find().sort({ name: 1 });
-
-        return res.status(200).json({
-            employees
-        });
-
+        return res.status(200).json({ employees: employees.map(serializeEmployee) });
     } catch (error) {
-        return res.status(500).json({
-            message: error.message
-        });
+        return res.status(500).json({ message: error.message });
     }
 };
 
-module.exports = {
-    createEmployeeWithAccount,
-    getMyProfile,
-    getAllEmployees
-};
+module.exports = { createEmployeeWithAccount, getMyProfile, getAllEmployees };

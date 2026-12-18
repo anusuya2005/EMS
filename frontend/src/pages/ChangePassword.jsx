@@ -65,7 +65,7 @@ function ChangePassword({ onPasswordChanged }) {
 
             onPasswordChanged();
 
-            navigate("/employee-dashboard", {
+            navigate("/onboarding", {
                 replace: true
             });
 
