@@ -438,14 +438,18 @@ function EmployeeList() {
                                     </td>
 
                                     <td>
-                                        <span
-                                            className={`department-badge ${getDepartmentClass(employee.department)}`}
-                                        >
-                                            <HighlightText
-                                                text={employee.department}
-                                                search={searchTerm}
-                                            />
-                                        </span>
+                                        {employee.department ? (
+                                            <span
+                                                className={`department-badge ${getDepartmentClass(employee.department)}`}
+                                            >
+                                                <HighlightText
+                                                    text={employee.department}
+                                                    search={searchTerm}
+                                                />
+                                            </span>
+                                        ) : (
+                                            <span className="cell-empty">—</span>
+                                        )}
                                     </td>
 
                                     <td>{employee.age}</td>

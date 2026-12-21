@@ -76,3 +76,50 @@ button:not(:disabled) { cursor: pointer; }
 /* 8. Employee dashboard: same side spacing as the other pages */
 .app-content > .employee-dashboard { padding: 28px 28px 30px; }
 @media (max-width: 650px) { .app-content > .employee-dashboard { padding: 16px; } }
+
+/* =========================================
+   UI POLISH 2 – whole-site refinements
+========================================= */
+
+/* 9. Dashboard: stat cards fill the row evenly (4 cards = 1 row, not 3 + 1) */
+.app-content .dashboard-cards {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.dashboard-card, .attendance-stat-card, .employee-stat-card {
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.dashboard-card:hover, .attendance-stat-card:hover, .employee-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(23, 36, 58, .08);
+}
+
+/* 10. Tables: every table highlights the row under the mouse */
+.ts-table tbody tr:hover,
+.employee-history-table tbody tr:hover { background: #f6f9fd; }
+.ts-table th, .employee-table th, .admin-attendance-table th { white-space: nowrap; }
+
+/* 11. Department badge: a neutral look when there is no colour for that department */
+.department-badge:not(.it):not(.hr):not(.finance):not(.marketing):not(.sales):not(.operations) {
+    background: #eef2f7;
+    color: #475467;
+}
+.cell-empty { color: #a0aab8; }
+
+/* 12. Pages ease in instead of snapping */
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+.app-content > * { animation: page-in .22s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+    .app-content > * { animation: none; }
+    .dashboard-card, .attendance-stat-card, .employee-stat-card { transition: none; }
+    .dashboard-card:hover, .attendance-stat-card:hover, .employee-stat-card:hover { transform: none; }
+}
+
+/* 13. Small details: text selection colour and slim scrollbars */
+::selection { background: #cfe0ff; color: #17243a; }
+* { scrollbar-width: thin; scrollbar-color: #c3ccd9 transparent; }
+
+/* 14. Buttons: a gentle press effect */
+button:not(:disabled):active { transform: translateY(1px); }
