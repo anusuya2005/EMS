@@ -123,3 +123,157 @@ button:not(:disabled) { cursor: pointer; }
 
 /* 14. Buttons: a gentle press effect */
 button:not(:disabled):active { transform: translateY(1px); }
+
+/* =========================================================
+   DESIGN UPGRADE – a fresher, richer look for the whole site
+   (loaded last, so it restyles every page without rewriting it)
+========================================================= */
+:root {
+    --primary: #3b63e0;
+    --primary-dark: #2c4fc4;
+    --accent-1: #4f7cff;   /* blue   */
+    --accent-2: #12b886;   /* green  */
+    --accent-3: #f59f00;   /* amber  */
+    --accent-4: #9c5cf5;   /* purple */
+    --card-border: #e4e9f3;
+    --shadow-sm: 0 1px 2px rgba(20, 33, 59, .05), 0 6px 18px -8px rgba(20, 33, 59, .12);
+    --shadow-md: 0 2px 4px rgba(20, 33, 59, .05), 0 16px 32px -12px rgba(20, 33, 59, .18);
+    --ring: 0 0 0 4px rgba(79, 124, 255, .16);
+}
+
+/* ---- Page background: a soft colour glow instead of flat grey ---- */
+.app-main {
+    background:
+        radial-gradient(900px 420px at 92% -8%, #dfe8ff 0%, rgba(223, 232, 255, 0) 70%),
+        radial-gradient(700px 380px at -5% 12%, #eaf7f1 0%, rgba(234, 247, 241, 0) 65%),
+        #f3f6fb;
+}
+
+/* ---- Sidebar ---- */
+.app-sidebar {
+    background: linear-gradient(185deg, #17274a 0%, #0f1a33 100%);
+    box-shadow: 6px 0 30px rgba(15, 26, 51, .22);
+}
+.brand-logo {
+    background: linear-gradient(135deg, #6c96ff, #3b63e0);
+    box-shadow: 0 8px 18px rgba(59, 99, 224, .5);
+}
+.sidebar-section-title { letter-spacing: .14em; opacity: .75; }
+.sidebar-link { border-radius: 11px; transition: background .2s, color .2s, transform .2s; }
+.sidebar-link:hover { background: rgba(255, 255, 255, .08); transform: translateX(2px); }
+.sidebar-link.active {
+    background: linear-gradient(90deg, rgba(108, 150, 255, .34), rgba(108, 150, 255, .08));
+    box-shadow: inset 3px 0 #8fb0ff;
+}
+.sidebar-user { background: rgba(255, 255, 255, .06); border-radius: 12px; }
+
+/* ---- Top bar: frosted glass ---- */
+.app-topbar {
+    background: rgba(255, 255, 255, .78);
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+    backdrop-filter: saturate(160%) blur(12px);
+    border-bottom: 1px solid rgba(228, 233, 243, .9);
+    box-shadow: 0 10px 30px -22px rgba(20, 33, 59, .35);
+}
+.topbar-avatar, .sidebar-user-avatar { box-shadow: 0 0 0 3px rgba(79, 124, 255, .15); }
+
+/* ---- Page titles ---- */
+.app-content h1 { letter-spacing: -.02em; font-weight: 800; color: #14213b; }
+
+/* ---- Cards: bigger radius, layered shadow ---- */
+.dashboard-card, .stat-card, .attendance-stat-card, .employee-stat-card, .employee-time-card,
+.onboarding-card, .employee-form-card, .leave-card, .profile-card {
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    background: #fff;
+}
+.dashboard-card:hover, .attendance-stat-card:hover, .employee-stat-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* ---- Dashboard stat cards: coloured accent + soft glow ---- */
+.dashboard-cards .dashboard-card {
+    position: relative;
+    overflow: hidden;
+    padding-top: 26px;
+}
+.dashboard-cards .dashboard-card::before {
+    content: "";
+    position: absolute; inset: 0 0 auto 0; height: 4px;
+    background: var(--accent, var(--accent-1));
+}
+.dashboard-cards .dashboard-card::after {
+    content: "";
+    position: absolute; right: -34px; top: -34px; width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent, var(--accent-1)) 22%, transparent), transparent 70%);
+    pointer-events: none;
+}
+.dashboard-cards .dashboard-card:nth-child(1) { --accent: var(--accent-1); }
+.dashboard-cards .dashboard-card:nth-child(2) { --accent: var(--accent-2); }
+.dashboard-cards .dashboard-card:nth-child(3) { --accent: var(--accent-3); }
+.dashboard-cards .dashboard-card:nth-child(4) { --accent: var(--accent-4); }
+.dashboard-card h2 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+
+/* ---- Buttons ---- */
+.add-button, .primary-action, .form-submit-button, .update-button, .login-submit-button {
+    background: linear-gradient(135deg, #4f7cff 0%, #3153d4 100%);
+    border: none;
+    border-radius: 11px;
+    color: #fff;
+    font-weight: 650;
+    box-shadow: 0 8px 18px -8px rgba(49, 83, 212, .65);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.add-button:hover:not(:disabled), .primary-action:hover:not(:disabled), .form-submit-button:hover:not(:disabled),
+.update-button:hover:not(:disabled), .login-submit-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 22px -8px rgba(49, 83, 212, .75);
+    filter: brightness(1.05);
+}
+.secondary-action, .form-cancel-button, .cancel-button {
+    background: #fff;
+    border: 1px solid #d5dcea;
+    border-radius: 11px;
+    color: #3a4963;
+    font-weight: 600;
+}
+.secondary-action:hover:not(:disabled), .form-cancel-button:hover:not(:disabled), .cancel-button:hover:not(:disabled) {
+    background: #f4f7fd; border-color: #b9c5dc;
+}
+.view-button, .edit-button, .delete-button { border-radius: 9px; font-weight: 650; }
+
+/* ---- Form fields: rounded, with a soft focus glow ---- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea {
+    border-radius: 11px;
+    border-color: #d6ddeb;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover, select:hover, textarea:hover { border-color: #b3c1dd; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #5b86ff;
+    box-shadow: var(--ring);
+}
+
+/* ---- Tables ---- */
+.employee-table th, .ts-table th, .admin-attendance-table th, .employee-history-table th {
+    background: #f4f7fc;
+    color: #5d6c85;
+    font-size: 11px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+.employee-table td, .ts-table td, .admin-attendance-table td, .employee-history-table td { border-bottom-color: #edf1f8; }
+.employee-table tbody tr:hover, .ts-table tbody tr:hover, .admin-attendance-table tbody tr:hover { background: #f3f7ff; }
+
+/* ---- Small touches ---- */
+.department-badge, .attendance-status { letter-spacing: .02em; }
+.sidebar-logout:hover { background: rgba(255, 99, 99, .14); }
+hr { border: 0; border-top: 1px solid var(--card-border); }
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-link:hover { transform: none; }
+    .add-button:hover, .primary-action:hover, .form-submit-button:hover, .update-button:hover, .login-submit-button:hover { transform: none; }
+}
