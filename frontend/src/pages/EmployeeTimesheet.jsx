@@ -10,7 +10,14 @@ const today = () => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-const emptyForm = () => ({ date: today(), project: "", task: "", hours: "", notes: "" });
+const emptyForm = () => ({ date: today(), startTime: "", endTime: "", project: "", task: "", notes: "" });
+
+// minutes between "HH:MM" and "HH:MM" (0 if not valid yet)
+const minutesBetween = (start, end) => {
+    if (!start || !end) return 0;
+    const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+    return Math.max(0, toMin(end) - toMin(start));
+};
 
 function EmployeeTimesheet() {
     const token = localStorage.getItem("token");
@@ -61,7 +68,7 @@ function EmployeeTimesheet() {
 
     const edit = (entry) => {
         setEditingId(entry._id);
-        setForm({ date: entry.date, project: entry.project, task: entry.task, hours: entry.hours, notes: entry.notes });
+        setForm({ date: entry.date, startTime: entry.startTime || "", endTime: entry.endTime || "", project: entry.project, task: entry.task, notes: entry.notes });
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -87,7 +94,7 @@ function EmployeeTimesheet() {
                 <div>
                     <span className="onboarding-eyebrow">TIMESHEET</span>
                     <h1>My timesheet</h1>
-                    <p>Add each task you worked on, with the hours spent.</p>
+                    <p>Add each task with its start and end time. Two tasks cannot be at the same time on the same day.</p>
                 </div>
             </div>
 
@@ -98,11 +105,17 @@ function EmployeeTimesheet() {
                 <div className="onboarding-section-title"><div><h2>{editingId ? "Edit entry" : "Add a task"}</h2></div></div>
                 <div className="onboarding-grid">
                     <label>Date<input type="date" max={today()} value={form.date} onChange={(e) => update("date", e.target.value)} required /></label>
-                    <label>Hours<input type="number" step="0.25" min="0.25" max="24" value={form.hours} onChange={(e) => update("hours", e.target.value)} required /></label>
+                    <label>Start time<input type="time" value={form.startTime} onChange={(e) => update("startTime", e.target.value)} required /></label>
+                    <label>End time<input type="time" value={form.endTime} min={form.startTime || undefined} onChange={(e) => update("endTime", e.target.value)} required /></label>
                     <label>Project (optional)<input value={form.project} maxLength="100" onChange={(e) => update("project", e.target.value)} /></label>
                     <label>Task<input value={form.task} maxLength="200" onChange={(e) => update("task", e.target.value)} required /></label>
                     <label className="wide">Notes (optional)<textarea rows="2" maxLength="500" value={form.notes} onChange={(e) => update("notes", e.target.value)} /></label>
                 </div>
+                {minutesBetween(form.startTime, form.endTime) > 0 && (
+                    <p className="ts-empty" style={{ textAlign: "left", margin: "10px 0 0" }}>
+                        Duration: {Math.floor(minutesBetween(form.startTime, form.endTime) / 60)}h {minutesBetween(form.startTime, form.endTime) % 60}m
+                    </p>
+                )}
                 <div className="onboarding-actions">
                     {editingId && <button type="button" className="secondary-action" onClick={() => { setEditingId(null); setForm(emptyForm()); }}>Cancel edit</button>}
                     <button type="submit" className="primary-action" disabled={saving}>{saving ? "Saving..." : editingId ? "Update entry" : "Add entry"}</button>
@@ -116,11 +129,12 @@ function EmployeeTimesheet() {
                 {entries.length === 0 ? <p className="ts-empty">No entries for this month.</p> : (
                     <div className="ts-table-wrap">
                         <table className="ts-table">
-                            <thead><tr><th>Date</th><th>Project</th><th>Task</th><th className="num">Hours</th><th /></tr></thead>
+                            <thead><tr><th>Date</th><th>Time</th><th>Project</th><th>Task</th><th className="num">Hours</th><th /></tr></thead>
                             <tbody>
                                 {entries.map((entry) => (
                                     <tr key={entry._id}>
                                         <td>{entry.date}</td>
+                                        <td>{entry.startTime ? `${entry.startTime} – ${entry.endTime}` : "—"}</td>
                                         <td>{entry.project || "—"}</td>
                                         <td>{entry.task}{entry.notes && <div style={{ color: "#738096", fontSize: 12 }}>{entry.notes}</div>}</td>
                                         <td className="num">{entry.hours}</td>

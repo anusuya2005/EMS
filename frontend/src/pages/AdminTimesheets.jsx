@@ -88,12 +88,13 @@ function AdminTimesheets() {
                 {entries.length === 0 ? <p className="ts-empty">No timesheet entries found.</p> : (
                     <div className="ts-table-wrap">
                         <table className="ts-table">
-                            <thead><tr><th>Employee</th><th>Date</th><th>Project</th><th>Task</th><th className="num">Hours</th></tr></thead>
+                            <thead><tr><th>Employee</th><th>Date</th><th>Time</th><th>Project</th><th>Task</th><th className="num">Hours</th></tr></thead>
                             <tbody>
                                 {entries.map((entry) => (
                                     <tr key={entry._id}>
                                         <td>{entry.employeeName}<div style={{ color: "#738096", fontSize: 12 }}>{entry.department}</div></td>
                                         <td>{entry.date}</td>
+                                        <td>{entry.startTime ? `${entry.startTime} – ${entry.endTime}` : "—"}</td>
                                         <td>{entry.project || "—"}</td>
                                         <td>{entry.task}{entry.notes && <div style={{ color: "#738096", fontSize: 12 }}>{entry.notes}</div>}</td>
                                         <td className="num">{entry.hours}</td>

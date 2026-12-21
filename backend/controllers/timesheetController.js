@@ -8,20 +8,44 @@ const isValidDate = (value) => {
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 };
 
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const toMinutes = (time) => {
+    const [h, m] = time.split(":").map(Number);
+    return h * 60 + m;
+};
+
 // Read + check the fields an employee sends. Returns { error } or { data }.
+// Hours are worked out here from start/end time, never trusted from the browser.
 const readEntry = (body) => {
     const date = body.date;
     const task = (body.task || "").trim();
-    const hours = Number(body.hours);
+    const startTime = String(body.startTime || "").trim();
+    const endTime = String(body.endTime || "").trim();
+    if (!TIME.test(startTime) || !TIME.test(endTime)) return { error: "Enter a valid start time and end time." };
+    const minutes = toMinutes(endTime) - toMinutes(startTime);
+    if (minutes <= 0) return { error: "End time must be after the start time." };
+    if (minutes < 15) return { error: "A task must be at least 15 minutes long." };
+    const hours = Math.round((minutes / 60) * 100) / 100;
     if (!isValidDate(date)) return { error: "Enter a valid date." };
     // allow up to tomorrow (UTC) so time zones never block "today"
     if (date > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) {
         return { error: "You cannot add a timesheet for a future date." };
     }
     if (task.length < 3) return { error: "Describe the task (at least 3 characters)." };
-    if (!Number.isFinite(hours) || hours < 0.25 || hours > 24) return { error: "Hours must be between 0.25 and 24." };
-    return { data: { date, task, hours, project: (body.project || "").trim(), notes: (body.notes || "").trim() } };
+    return { data: { date, task, startTime, endTime, hours, project: (body.project || "").trim(), notes: (body.notes || "").trim() } };
 };
+
+// Two tasks cannot be at the same time on the same day.
+// Returns the clashing entry (or undefined). Old entries without times are skipped.
+const findOverlap = async (employeeId, date, startTime, endTime, ignoreId) => {
+    const rows = await Timesheet.find({ employeeId, date, startTime: { $ne: "" }, ...(ignoreId && { _id: { $ne: ignoreId } }) });
+    const start = toMinutes(startTime);
+    const end = toMinutes(endTime);
+    return rows.find((row) => row.endTime && start < toMinutes(row.endTime) && end > toMinutes(row.startTime));
+};
+
+const overlapMessage = (row) =>
+    `This time overlaps with "${row.task}" (${row.startTime} to ${row.endTime}). Please choose a different time.`;
 
 // One day cannot exceed 24 hours in total
 const dayTotalOk = async (employeeId, date, hours, ignoreId) => {
@@ -48,6 +72,8 @@ const createEntry = async (req, res) => {
     try {
         const { error, data } = readEntry(req.body);
         if (error) return res.status(400).json({ message: error });
+        const clash = await findOverlap(req.user.employeeId, data.date, data.startTime, data.endTime);
+        if (clash) return res.status(409).json({ message: overlapMessage(clash) });
         if (!(await dayTotalOk(req.user.employeeId, data.date, data.hours))) {
             return res.status(400).json({ message: "Total hours for one day cannot exceed 24." });
         }
@@ -61,7 +87,7 @@ const createEntry = async (req, res) => {
 const getMyEntries = async (req, res) => {
     try {
         if (badRange(req.query)) return res.status(400).json({ message: "Invalid date range." });
-        const entries = await Timesheet.find(buildFilter(req.query, req.user.employeeId)).sort({ date: -1, createdAt: -1 });
+        const entries = await Timesheet.find(buildFilter(req.query, req.user.employeeId)).sort({ date: -1, startTime: 1, createdAt: -1 });
         return res.json({ entries });
     } catch (err) {
         return res.status(500).json({ message: "Unable to load timesheet." });
@@ -75,6 +101,8 @@ const updateEntry = async (req, res) => {
         // employeeId in the filter = an employee can only touch THEIR OWN rows
         const entry = await Timesheet.findOne({ _id: req.params.id, employeeId: req.user.employeeId });
         if (!entry) return res.status(404).json({ message: "Entry not found." });
+        const clash = await findOverlap(req.user.employeeId, data.date, data.startTime, data.endTime, entry._id);
+        if (clash) return res.status(409).json({ message: overlapMessage(clash) });
         if (!(await dayTotalOk(req.user.employeeId, data.date, data.hours, entry._id))) {
             return res.status(400).json({ message: "Total hours for one day cannot exceed 24." });
         }
@@ -99,14 +127,15 @@ const deleteEntry = async (req, res) => {
 // ---------- Admin ----------
 const loadAdminRows = async (query) => {
     const filter = buildFilter(query, query.employeeId || null);
-    const entries = await Timesheet.find(filter).sort({ date: -1, createdAt: -1 }).populate("employeeId", "name email department");
+    const entries = await Timesheet.find(filter).sort({ date: -1, startTime: 1, createdAt: -1 }).populate("employeeId", "name email department");
     return entries.map((e) => ({
         _id: e._id,
         employeeId: e.employeeId?._id,
         employeeName: e.employeeId?.name || "(deleted employee)",
         email: e.employeeId?.email || "",
         department: e.employeeId?.department || "",
-        date: e.date, project: e.project, task: e.task, hours: e.hours, notes: e.notes
+        date: e.date, startTime: e.startTime, endTime: e.endTime,
+        project: e.project, task: e.task, hours: e.hours, notes: e.notes
     }));
 };
 
@@ -134,6 +163,8 @@ const exportExcel = async (req, res) => {
             { header: "Email", key: "email", width: 28 },
             { header: "Department", key: "department", width: 18 },
             { header: "Date", key: "date", width: 13 },
+            { header: "Start", key: "startTime", width: 9 },
+            { header: "End", key: "endTime", width: 9 },
             { header: "Project", key: "project", width: 20 },
             { header: "Task", key: "task", width: 40 },
             { header: "Hours", key: "hours", width: 9 },
