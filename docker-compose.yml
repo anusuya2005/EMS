@@ -1,0 +1,36 @@
+# Starts the whole app with one command:  docker compose up --build
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db          # keeps your database after restart
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env         # JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+    environment:
+      # "mongo" is the service name above; containers find each other by name
+      MONGO_URI: mongodb://mongo:27017/employee_management
+    ports:
+      - "5000:5000"
+    volumes:
+      - uploads:/app/private-uploads # keeps uploaded documents
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:5000
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
+  uploads:
