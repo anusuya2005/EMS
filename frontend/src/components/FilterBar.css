@@ -1,0 +1,60 @@
+.fb {
+    background: #fff;
+    border: 1px solid #e4e9f3;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(20, 33, 59, .05), 0 6px 18px -8px rgba(20, 33, 59, .12);
+    padding: 16px 18px;
+    margin: 0 0 18px;
+    display: grid;
+    gap: 14px;
+}
+
+/* status tabs with counts */
+.fb-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-tab {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-radius: 999px;
+    border: 1px solid #dbe2ef; background: #f7f9fd; color: #46556e;
+    font-size: 13px; font-weight: 650;
+}
+.fb-tab:hover { background: #eef3ff; border-color: #bccdf7; }
+.fb-tab.active { background: linear-gradient(135deg, #4f7cff, #3153d4); border-color: transparent; color: #fff; box-shadow: 0 6px 14px -6px rgba(49, 83, 212, .7); }
+.fb-count { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: rgba(20, 33, 59, .08); font-size: 11px; text-align: center; }
+.fb-tab.active .fb-count { background: rgba(255, 255, 255, .25); }
+
+/* fields */
+.fb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 14px; }
+.fb-field { display: grid; gap: 5px; min-width: 0; }
+.fb-field > span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6b7a93; }
+.fb-field input, .fb-field select { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 12px; background: #fff; border: 1px solid #d6ddeb; font-size: 14px; }
+.fb-search { grid-column: span 2; }
+
+/* quick date ranges */
+.fb-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fb-presets > span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6b7a93; margin-right: 2px; }
+.fb-presets button { padding: 5px 12px; border-radius: 999px; border: 1px solid #dbe2ef; background: #fff; color: #46556e; font-size: 12.5px; font-weight: 600; }
+.fb-presets button:hover { background: #eef3ff; border-color: #bccdf7; }
+.fb-presets button.active { background: #e4ecff; border-color: #98b2f5; color: #2c4fc4; }
+
+/* active filters + count */
+.fb-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px dashed #e0e6f1; }
+.fb-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fb-chip { padding: 4px 6px 4px 11px; border-radius: 999px; border: 1px solid #c9d7fa; background: #eef3ff; color: #2c4fc4; font-size: 12.5px; }
+.fb-chip b { font-weight: 700; }
+.fb-chip span { margin-left: 4px; padding: 0 5px; border-radius: 50%; background: rgba(44, 79, 196, .12); }
+.fb-chip:hover { background: #e0e9ff; }
+.fb-clear { border: none; background: none; color: #b33a2b; font-size: 12.5px; font-weight: 650; text-decoration: underline; padding: 4px 6px; }
+.fb-summary { font-size: 13px; color: #5d6c85; font-weight: 600; }
+
+@media (max-width: 650px) {
+    .fb { padding: 14px; }
+    .fb-search { grid-column: auto; }
+}
+
+/* inside narrow side panels (onboarding queue): one field per row, lighter box */
+.onboarding-queue .fb { box-shadow: none; border: none; padding: 4px 0 12px; }
+.onboarding-queue .fb-fields { grid-template-columns: 1fr; }
+.onboarding-queue .fb-search { grid-column: auto; }
+
+/* when placed inside an older filter panel, don't draw a second box */
+.attendance-filter-panel .fb { box-shadow: none; border: none; padding: 0; margin: 0; }

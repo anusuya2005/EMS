@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import FilterBar from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -172,10 +173,40 @@ function AdminAttendance() {
             selectedEmployees.length - presentIds.size - leaveIds.size
         );
 
-    const filteredAttendance = attendance.filter(record =>
-        selectedEmployee === "all" ||
-        getEmployeeId(record.employeeId) === selectedEmployee
-    );
+    // Extra filters: department, status, only "forgot to check out" records
+    const [extra, setExtra] = useState({ department: "", status: "", open: "" });
+    const departments = [...new Set(employees.map(employee => employee.department).filter(Boolean))].sort();
+
+    const filteredAttendance = attendance.filter(record => {
+        const employee = typeof record.employeeId === "object" ? record.employeeId : null;
+        const matchesEmployee =
+            selectedEmployee === "all" ||
+            getEmployeeId(record.employeeId) === selectedEmployee;
+        const matchesDepartment = !extra.department || employee?.department === extra.department;
+        const matchesStatus = !extra.status || record.status === extra.status;
+        const matchesOpen = !extra.open || (
+            record.status === "Present" && record.checkIn && !record.checkOut
+        );
+        return matchesEmployee && matchesDepartment && matchesStatus && matchesOpen;
+    });
+
+    const attendanceFilterValues = {
+        month,
+        employee: selectedEmployee === "all" ? "" : selectedEmployee,
+        ...extra
+    };
+
+    function changeAttendanceFilter(key, value) {
+        if (key === "month") setMonth(value || getToday().slice(0, 7));
+        else if (key === "employee") setSelectedEmployee(value || "all");
+        else setExtra(previous => ({ ...previous, [key]: value }));
+    }
+
+    function clearAttendanceFilters() {
+        setSelectedEmployee("all");
+        setExtra({ department: "", status: "", open: "" });
+        setMonth(getToday().slice(0, 7));
+    }
 
     function formatTime(time) {
         if (!time) return "-";
@@ -349,7 +380,7 @@ function AdminAttendance() {
                 <div className="attendance-filter-heading">
                     <div>
                         <h3>Filter Records</h3>
-                        <p>Choose a month and employee to view attendance.</p>
+                        <p>Narrow down by month, employee, department, status or missing check-out.</p>
                     </div>
 
                     <span className="attendance-auto-refresh">
@@ -358,58 +389,19 @@ function AdminAttendance() {
                     </span>
                 </div>
 
-                <div className="attendance-filter-controls">
-
-                    <div className="attendance-filter-field">
-                        <label htmlFor="attendance-month">
-                            Attendance Month
-                        </label>
-
-                        <input
-                            id="attendance-month"
-                            type="month"
-                            value={month}
-                            onChange={event => setMonth(event.target.value)}
-                        />
-                    </div>
-
-                    <div className="attendance-filter-field">
-                        <label htmlFor="attendance-employee">
-                            Employee
-                        </label>
-
-                        <select
-                            id="attendance-employee"
-                            value={selectedEmployee}
-                            onChange={event =>
-                                setSelectedEmployee(event.target.value)
-                            }
-                        >
-                            <option value="all">All Employees</option>
-
-                            {employees.map(employee => (
-                                <option
-                                    key={employee._id}
-                                    value={employee._id}
-                                >
-                                    {employee.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <button
-                        type="button"
-                        className="attendance-reset-button"
-                        onClick={() => {
-                            setSelectedEmployee("all");
-                            setMonth(() => getToday().slice(0, 7));
-                        }}
-                    >
-                        Reset Filters
-                    </button>
-
-                </div>
+                <FilterBar
+                    values={attendanceFilterValues}
+                    onChange={changeAttendanceFilter}
+                    onClear={clearAttendanceFilters}
+                    summary={`Showing ${filteredAttendance.length} of ${attendance.length} records`}
+                    fields={[
+                        { key: "month", type: "month", label: "Month" },
+                        { key: "employee", type: "select", label: "Employee", allLabel: "All employees", options: employees.map(employee => ({ value: employee._id, label: employee.name })) },
+                        { key: "department", type: "select", label: "Department", allLabel: "All departments", options: departments },
+                        { key: "status", type: "select", label: "Status", allLabel: "Any status", options: ["Present", "Leave", "Holiday"] },
+                        { key: "open", type: "select", label: "Check-out", allLabel: "All records", options: [{ value: "1", label: "Not checked out yet" }] }
+                    ]}
+                />
             </div>
 
             {/* ATTENDANCE TABLE */}

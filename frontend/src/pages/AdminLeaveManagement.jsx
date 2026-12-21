@@ -3,10 +3,14 @@ import { useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./LeaveManagement.css";
+import FilterBar, { rangePresets } from "../components/FilterBar";
+
+const EMPTY_LEAVE_FILTERS = { status: "", q: "", leaveType: "", department: "", from: "", to: "" };
 
 function AdminLeaveManagement() {
     const [leaves, setLeaves] = useState([]);
-    const [filter, setFilter] = useState("All");
+    const [filters, setFilters] = useState(EMPTY_LEAVE_FILTERS);
+    const setFilter = (key, value) => setFilters((previous) => ({ ...previous, [key]: value }));
 
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState("");
@@ -114,9 +118,27 @@ function AdminLeaveManagement() {
     const approvedCount = leaves.filter(leave => leave.status === "Approved").length;
     const rejectedCount = leaves.filter(leave => leave.status === "Rejected").length;
 
-    const filteredLeaves = filter === "All"
-        ? leaves
-        : leaves.filter(leave => leave.status === filter);
+    const uniqueSorted = (values) => [...new Set(values.filter(Boolean))].sort();
+
+    // Leave requests that match every filter (a leave matches a date range if the two overlap)
+    const filteredLeaves = leaves.filter(leave => {
+        const search = filters.q.trim().toLowerCase();
+        const start = (leave.startDate || "").slice(0, 10);
+        const end = (leave.endDate || "").slice(0, 10);
+
+        const matchesSearch = !search ||
+            (leave.employeeId?.name || "").toLowerCase().includes(search) ||
+            (leave.employeeId?.email || "").toLowerCase().includes(search) ||
+            (leave.reason || "").toLowerCase().includes(search);
+        const matchesStatus = !filters.status || leave.status === filters.status;
+        const matchesType = !filters.leaveType || leave.leaveType === filters.leaveType;
+        const matchesDepartment = !filters.department || leave.employeeId?.department === filters.department;
+        const matchesRange =
+            (!filters.from || end >= filters.from) &&
+            (!filters.to || start <= filters.to);
+
+        return matchesSearch && matchesStatus && matchesType && matchesDepartment && matchesRange;
+    });
 
     function formatDate(date) {
         if (!date) return "-";
@@ -165,19 +187,27 @@ function AdminLeaveManagement() {
                 </div>
             </div>
 
-            <div className="leave-filter">
-                <label>Filter Requests</label>
-
-                <select
-                    value={filter}
-                    onChange={event => setFilter(event.target.value)}
-                >
-                    <option value="All">All Requests</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                </select>
-            </div>
+            <FilterBar
+                tabs={[
+                    { value: "", label: "All", count: leaves.length },
+                    { value: "Pending", label: "Pending", count: pendingCount },
+                    { value: "Approved", label: "Approved", count: approvedCount },
+                    { value: "Rejected", label: "Rejected", count: rejectedCount }
+                ]}
+                tabKey="status"
+                values={filters}
+                onChange={setFilter}
+                onClear={() => setFilters(EMPTY_LEAVE_FILTERS)}
+                presets={rangePresets()}
+                summary={`Showing ${filteredLeaves.length} of ${leaves.length} requests`}
+                fields={[
+                    { key: "q", type: "search", label: "Search", placeholder: "Employee, email or reason" },
+                    { key: "department", type: "select", label: "Department", allLabel: "All departments", options: uniqueSorted(leaves.map(l => l.employeeId?.department)) },
+                    { key: "leaveType", type: "select", label: "Leave type", allLabel: "All types", options: uniqueSorted(leaves.map(l => l.leaveType)) },
+                    { key: "from", type: "date", label: "Leave overlaps from" },
+                    { key: "to", type: "date", label: "Leave overlaps to" }
+                ]}
+            />
 
             <section className="leave-list-container">
                 <h2>Employee Leave Requests</h2>

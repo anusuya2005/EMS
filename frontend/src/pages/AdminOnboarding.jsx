@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import "./Onboarding.css";
 import DocumentList from "../components/DocumentList";
+import FilterBar from "../components/FilterBar";
+
+const EMPTY_QUEUE_FILTERS = { status: "", q: "", experience: "", waiting: "" };
+const DAY = 86400000;
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -103,6 +107,33 @@ function AdminOnboarding() {
         NotStarted: "Not started"
     }[status] || status);
 
+    // ---- Filters for the applications list ----
+    const [queueFilters, setQueueFilters] = useState(EMPTY_QUEUE_FILTERS);
+    const setQueueFilter = (key, value) => setQueueFilters((previous) => ({ ...previous, [key]: value }));
+
+    const queueTabs = [
+        { value: "", label: "All", count: employees.length },
+        ...["Submitted", "CorrectionRequired", "InProgress", "NotStarted", "Approved"].map((value) => ({
+            value, label: statusText(value), count: employees.filter((e) => e.onboardingStatus === value).length
+        }))
+    ];
+
+    const visibleEmployees = employees.filter((employee) => {
+        const search = queueFilters.q.trim().toLowerCase();
+        const matchesSearch = !search ||
+            (employee.name || "").toLowerCase().includes(search) ||
+            (employee.email || "").toLowerCase().includes(search);
+        const matchesStatus = !queueFilters.status || employee.onboardingStatus === queueFilters.status;
+        const matchesExperience = !queueFilters.experience || employee.experienceType === queueFilters.experience;
+        // "Waiting" = how long ago the employee submitted and is still waiting for the admin
+        const waitingDays = queueFilters.waiting ? Number(queueFilters.waiting) : 0;
+        const matchesWaiting = !waitingDays || (
+            employee.onboardingStatus === "Submitted" && employee.onboardingSubmittedAt &&
+            Date.now() - new Date(employee.onboardingSubmittedAt).getTime() >= waitingDays * DAY
+        );
+        return matchesSearch && matchesStatus && matchesExperience && matchesWaiting;
+    });
+
     if (loading) return <div className="onboarding-page"><p>Loading employee onboarding...</p></div>;
 
     return (
@@ -121,8 +152,20 @@ function AdminOnboarding() {
 
             <div className="admin-onboarding-layout">
                 <aside className="onboarding-card onboarding-queue">
-                    <div className="queue-heading"><h2>Applications</h2><span>{employees.length}</span></div>
-                    {employees.length === 0 ? <p className="muted">No submitted onboarding applications yet.</p> : employees.map((employee) => (
+                    <div className="queue-heading"><h2>Applications</h2><span>{visibleEmployees.length}</span></div>
+                    <FilterBar
+                        tabs={queueTabs}
+                        tabKey="status"
+                        values={queueFilters}
+                        onChange={setQueueFilter}
+                        onClear={() => setQueueFilters(EMPTY_QUEUE_FILTERS)}
+                        fields={[
+                            { key: "q", type: "search", label: "Search", placeholder: "Name or email" },
+                            { key: "experience", type: "select", label: "Experience", allLabel: "Any", options: ["Fresher", "Experienced"] },
+                            { key: "waiting", type: "select", label: "Waiting for review", allLabel: "Any time", options: [{ value: "1", label: "1 day or more" }, { value: "3", label: "3 days or more" }, { value: "7", label: "7 days or more" }] }
+                        ]}
+                    />
+                    {employees.length === 0 ? <p className="muted">No submitted onboarding applications yet.</p> : visibleEmployees.length === 0 ? <p className="muted">No applications match these filters.</p> : visibleEmployees.map((employee) => (
                         <button type="button" key={employee._id} className={`queue-employee ${selected?._id === employee._id ? "selected" : ""}`} onClick={() => chooseEmployee(employee)}>
                             <span className="queue-avatar">{employee.name?.charAt(0)?.toUpperCase() || "E"}</span>
                             <span className="queue-employee-info"><strong>{employee.name}</strong><small>{employee.email}</small><em>{statusText(employee.onboardingStatus)}</em></span>

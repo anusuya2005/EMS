@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import FilterBar from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./AttendanceCalendar.css";
@@ -12,6 +13,7 @@ function AdminAttendanceCalendar() {
     const [holidays, setHolidays] = useState([]);
 
     const [selectedEmployee, setSelectedEmployee] = useState("all");
+    const [department, setDepartment] = useState("");
     const [currentMonth, setCurrentMonth] = useState(() => {
         const now = new Date();
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -157,7 +159,7 @@ function AdminAttendanceCalendar() {
             return "";
         }
 
-        const statuses = employees.map(employee =>
+        const statuses = employeesToShow.map(employee =>
             getEmployeeStatus(employee._id, date).status
         );
 
@@ -221,9 +223,13 @@ function AdminAttendanceCalendar() {
 
     const selectedHoliday = selectedDate ? getHoliday(selectedDate) : null;
 
-    const employeesToShow = selectedEmployee === "all"
-        ? employees
-        : employees.filter(employee => employee._id === selectedEmployee);
+    const departments = [...new Set(employees.map(employee => employee.department).filter(Boolean))].sort();
+
+    // Employees shown on the calendar: the chosen employee and/or department
+    const employeesToShow = employees.filter(employee =>
+        (selectedEmployee === "all" || employee._id === selectedEmployee) &&
+        (!department || employee.department === department)
+    );
 
     const selectedEmployeeName =
         employees.find(employee => employee._id === selectedEmployee)?.name;
@@ -232,25 +238,25 @@ function AdminAttendanceCalendar() {
         <div className="attendance-page admin-calendar-page">
             <h2>Admin Attendance Calendar</h2>
 
-            <div className="admin-calendar-filter">
-                <label>Select Employee</label>
-
-                <select
-                    value={selectedEmployee}
-                    onChange={event => {
-                        setSelectedEmployee(event.target.value);
-                        setSelectedDate("");
-                    }}
-                >
-                    <option value="all">All Employees</option>
-
-                    {employees.map(employee => (
-                        <option key={employee._id} value={employee._id}>
-                            {employee.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
+            <FilterBar
+                values={{ employee: selectedEmployee === "all" ? "" : selectedEmployee, department }}
+                onChange={(key, value) => {
+                    if (key === "employee") setSelectedEmployee(value || "all");
+                    else {
+                        setDepartment(value);
+                        setSelectedEmployee("all");
+                    }
+                    setSelectedDate("");
+                }}
+                onClear={() => { setSelectedEmployee("all"); setDepartment(""); setSelectedDate(""); }}
+                summary={`${employeesToShow.length} employee${employeesToShow.length === 1 ? "" : "s"} shown`}
+                fields={[
+                    { key: "department", type: "select", label: "Department", allLabel: "All departments", options: departments },
+                    { key: "employee", type: "select", label: "Employee", allLabel: "All employees", options: employees
+                        .filter(employee => !department || employee.department === department)
+                        .map(employee => ({ value: employee._id, label: employee.name })) }
+                ]}
+            />
 
             {error && <p className="attendance-error">{error}</p>}
 

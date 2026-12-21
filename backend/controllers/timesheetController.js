@@ -125,8 +125,33 @@ const deleteEntry = async (req, res) => {
 };
 
 // ---------- Admin ----------
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Filters an admin can use: employee, department, project, text search, date range.
+// The Excel export uses the very same filters, so the file matches the screen.
+const buildAdminFilter = async (query, { withProject = true, withText = true } = {}) => {
+    const filter = buildFilter(query, null);
+
+    let employeeIds = null;
+    if (query.employeeId) employeeIds = [String(query.employeeId)];
+    if (query.department) {
+        const inDepartment = (await Employee.find({
+            department: new RegExp(`^${escapeRegex(String(query.department).trim())}$`, "i")
+        }).distinct("_id")).map(String);
+        employeeIds = employeeIds ? employeeIds.filter((id) => inDepartment.includes(id)) : inDepartment;
+    }
+    if (employeeIds) filter.employeeId = { $in: employeeIds };
+
+    if (withProject && query.project) filter.project = query.project === "__none__" ? "" : String(query.project);
+    if (withText && query.q) {
+        const pattern = new RegExp(escapeRegex(String(query.q).trim().slice(0, 100)), "i");
+        filter.$or = [{ task: pattern }, { project: pattern }, { notes: pattern }];
+    }
+    return filter;
+};
+
 const loadAdminRows = async (query) => {
-    const filter = buildFilter(query, query.employeeId || null);
+    const filter = await buildAdminFilter(query);
     const entries = await Timesheet.find(filter).sort({ date: -1, startTime: 1, createdAt: -1 }).populate("employeeId", "name email department");
     return entries.map((e) => ({
         _id: e._id,
@@ -143,7 +168,9 @@ const getAllEntries = async (req, res) => {
     try {
         if (badRange(req.query)) return res.status(400).json({ message: "Invalid date range." });
         const entries = await loadAdminRows(req.query);
-        return res.json({ entries, totalHours: entries.reduce((s, e) => s + e.hours, 0) });
+        // project choices for the filter box (so picking one project doesn't hide the others)
+        const projects = (await Timesheet.distinct("project", await buildAdminFilter(req.query, { withProject: false, withText: false }))).sort();
+        return res.json({ entries, projects, totalHours: Math.round(entries.reduce((s, e) => s + e.hours, 0) * 100) / 100 });
     } catch (err) {
         return res.status(400).json({ message: "Unable to load timesheets." });
     }

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import FilterBar from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./CompanyHolidayManagement.css";
@@ -9,6 +10,7 @@ function CompanyHolidayManagement() {
     const [date, setDate] = useState("");
     const [description, setDescription] = useState("");
     const [loading, setLoading] = useState(true);
+    const [holidayFilters, setHolidayFilters] = useState({ q: "", when: "", month: "" });
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
     const [error, setError] = useState("");
@@ -135,6 +137,17 @@ function CompanyHolidayManagement() {
         });
     };
 
+    const todayText = new Date().toISOString().slice(0, 10);
+    const visibleHolidays = holidays.filter((holiday) => {
+        const search = holidayFilters.q.trim().toLowerCase();
+        const day = (holiday.date || "").slice(0, 10);
+        return (!search ||
+                (holiday.name || "").toLowerCase().includes(search) ||
+                (holiday.description || "").toLowerCase().includes(search)) &&
+            (!holidayFilters.when || (holidayFilters.when === "upcoming" ? day >= todayText : day < todayText)) &&
+            (!holidayFilters.month || day.slice(5, 7) === holidayFilters.month);
+    });
+
     return (
         <div className="company-holiday-page">
             <h1>Company Holidays</h1>
@@ -192,13 +205,27 @@ function CompanyHolidayManagement() {
             <section className="holiday-list-card">
                 <h2>Holiday List</h2>
 
+                <FilterBar
+                    values={holidayFilters}
+                    onChange={(key, value) => setHolidayFilters((previous) => ({ ...previous, [key]: value }))}
+                    onClear={() => setHolidayFilters({ q: "", when: "", month: "" })}
+                    summary={`Showing ${visibleHolidays.length} of ${holidays.length} holidays`}
+                    fields={[
+                        { key: "q", type: "search", label: "Search", placeholder: "Holiday name or description" },
+                        { key: "when", type: "select", label: "When", allLabel: "All dates", options: [{ value: "upcoming", label: "Upcoming" }, { value: "past", label: "Past" }] },
+                        { key: "month", type: "select", label: "Month", allLabel: "Any month", options: ["January","February","March","April","May","June","July","August","September","October","November","December"].map((name, index) => ({ value: String(index + 1).padStart(2, "0"), label: name })) }
+                    ]}
+                />
+
                 {loading ? (
                     <p>Loading holidays...</p>
                 ) : holidays.length === 0 ? (
                     <p>No company holidays added yet.</p>
+                ) : visibleHolidays.length === 0 ? (
+                    <p>No holidays match these filters.</p>
                 ) : (
                     <div className="holiday-list">
-                        {holidays.map((holiday) => (
+                        {visibleHolidays.map((holiday) => (
                             <div className="holiday-item" key={holiday._id}>
                                 <div>
                                     <h3>{holiday.name}</h3>

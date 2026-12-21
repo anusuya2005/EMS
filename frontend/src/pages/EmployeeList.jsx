@@ -1,8 +1,22 @@
 
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import FilterBar from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+const EMPTY_FILTERS = {
+    q: "", status: "", department: "", employmentType: "", experience: "",
+    joinedFrom: "", joinedTo: "", minSalary: "", maxSalary: ""
+};
+const BASE_DEPARTMENTS = ["IT", "HR", "Finance", "Marketing", "Sales", "Operations"];
+const STATUS_TABS = [
+    ["Approved", "Approved"],
+    ["Submitted", "Awaiting review"],
+    ["CorrectionRequired", "Needs correction"],
+    ["InProgress", "In progress"],
+    ["NotStarted", "Not started"]
+];
 
 // Highlight matching search text
 function HighlightText({ text, search }) {
@@ -28,8 +42,9 @@ function EmployeeList() {
     const [employees, setEmployees] = useState([]);
     const [editingEmployee, setEditingEmployee] = useState(null);
 
-    const [searchTerm, setSearchTerm] = useState("");
-    const [selectedDepartment, setSelectedDepartment] = useState("All");
+    const [filters, setFilters] = useState(EMPTY_FILTERS);
+    const setFilter = (key, value) => setFilters((previous) => ({ ...previous, [key]: value }));
+    const searchTerm = filters.q;
 
     const [loading, setLoading] = useState(true);
 
@@ -228,24 +243,54 @@ function EmployeeList() {
         }
     };
 
-    // Search and department filter
+    // Department choices: the usual ones + any other department found in the data
+    const departmentOptions = [
+        ...BASE_DEPARTMENTS,
+        ...[...new Set(employees.map((e) => (e.department || "").trim()).filter(Boolean))]
+            .filter((d) => !BASE_DEPARTMENTS.some((b) => b.toLowerCase() === d.toLowerCase()))
+            .sort()
+    ].map((d) => ({ value: d, label: d }));
+    departmentOptions.push({ value: "__none__", label: "Not assigned" });
+
+    const statusTabs = [
+        { value: "", label: "All", count: employees.length },
+        ...STATUS_TABS.map(([value, label]) => ({
+            value, label, count: employees.filter((e) => (e.onboardingStatus || "Approved") === value).length
+        }))
+    ];
+
+    // All filters together: search, onboarding status, department, type, experience, joining date, salary
     const filteredEmployees = employees.filter(employee => {
-        const search = searchTerm.trim().toLowerCase();
+        const search = filters.q.trim().toLowerCase();
+        const department = (employee.department || "").trim().toLowerCase();
+        const details = employee.employmentDetails || {};
 
-        const department = (employee.department || "")
-            .trim()
-            .toLowerCase();
-
-        const matchesSearch =
+        const matchesSearch = !search ||
             (employee.name || "").toLowerCase().includes(search) ||
             (employee.email || "").toLowerCase().includes(search) ||
+            (employee.designation || "").toLowerCase().includes(search) ||
             department.includes(search);
 
-        const matchesDepartment =
-            selectedDepartment === "All" ||
-            department === selectedDepartment.trim().toLowerCase();
+        const matchesDepartment = !filters.department ||
+            (filters.department === "__none__"
+                ? !department
+                : department === filters.department.trim().toLowerCase());
 
-        return matchesSearch && matchesDepartment;
+        const matchesStatus = !filters.status || (employee.onboardingStatus || "Approved") === filters.status;
+        const matchesType = !filters.employmentType || details.employmentType === filters.employmentType;
+        const matchesExperience = !filters.experience || employee.experienceType === filters.experience;
+
+        const joined = details.joiningDate ? String(details.joiningDate).slice(0, 10) : "";
+        const matchesJoined = (!filters.joinedFrom && !filters.joinedTo) ||
+            (joined && (!filters.joinedFrom || joined >= filters.joinedFrom) && (!filters.joinedTo || joined <= filters.joinedTo));
+
+        const salary = Number(employee.salary) || 0;
+        const matchesSalary =
+            (filters.minSalary === "" || salary >= Number(filters.minSalary)) &&
+            (filters.maxSalary === "" || salary <= Number(filters.maxSalary));
+
+        return matchesSearch && matchesDepartment && matchesStatus && matchesType &&
+            matchesExperience && matchesJoined && matchesSalary;
     });
 
     // Sort employees
@@ -317,46 +362,25 @@ function EmployeeList() {
                 </Link>
             </div>
 
-            {/* Search and department filter */}
-            <div className="employee-filters">
-
-                <input
-                    type="text"
-                    className="search-input"
-                    placeholder="Search by name, email or department..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-
-                <div className="department-filter-group">
-                    <label htmlFor="department-filter">
-                        Department
-                    </label>
-
-                    <select
-                        id="department-filter"
-                        className="department-filter"
-                        value={selectedDepartment}
-                        onChange={(e) =>
-                            setSelectedDepartment(e.target.value)
-                        }
-                    >
-                        <option value="All">All Departments</option>
-                        <option value="IT">IT</option>
-                        <option value="HR">HR</option>
-                        <option value="Finance">Finance</option>
-                        <option value="Marketing">Marketing</option>
-                        <option value="Sales">Sales</option>
-                        <option value="Operations">Operations</option>
-                    </select>
-                </div>
-
-            </div>
-
-            {/* Employee count */}
-            <h3 className="employee-total">
-                Showing {filteredEmployees.length} of {employees.length} employees
-            </h3>
+            {/* Filters: search, onboarding status, department, type, experience, joining date, salary */}
+            <FilterBar
+                tabs={statusTabs}
+                tabKey="status"
+                values={filters}
+                onChange={setFilter}
+                onClear={() => setFilters(EMPTY_FILTERS)}
+                summary={`Showing ${filteredEmployees.length} of ${employees.length} employees`}
+                fields={[
+                    { key: "q", type: "search", label: "Search", placeholder: "Name, email, designation or department" },
+                    { key: "department", type: "select", label: "Department", allLabel: "All departments", options: departmentOptions },
+                    { key: "employmentType", type: "select", label: "Employment type", allLabel: "All types", options: ["Full-time", "Part-time", "Intern", "Contract"] },
+                    { key: "experience", type: "select", label: "Experience", allLabel: "Any", options: [{ value: "Fresher", label: "Fresher" }, { value: "Experienced", label: "Experienced" }, { value: "NotSelected", label: "Not selected yet" }] },
+                    { key: "joinedFrom", type: "date", label: "Joined from" },
+                    { key: "joinedTo", type: "date", label: "Joined to" },
+                    { key: "minSalary", type: "number", label: "Min salary", placeholder: "0", min: 0 },
+                    { key: "maxSalary", type: "number", label: "Max salary", placeholder: "Any", min: 0 }
+                ]}
+            />
 
             {/* Loading and empty states */}
             {loading ? (

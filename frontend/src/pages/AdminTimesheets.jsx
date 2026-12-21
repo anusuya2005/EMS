@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import "./Onboarding.css";
 import "./Timesheet.css";
+import FilterBar, { rangePresets } from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const EMPTY_FILTERS = { q: "", employeeId: "", department: "", project: "", from: "", to: "" };
 
 function AdminTimesheets() {
     const token = localStorage.getItem("token");
     const auth = { Authorization: `Bearer ${token}` };
     const [employees, setEmployees] = useState([]);
-    const [filters, setFilters] = useState({ employeeId: "", from: "", to: "" });
+    const [filters, setFilters] = useState(EMPTY_FILTERS);
+    const [projects, setProjects] = useState([]);
     const [entries, setEntries] = useState([]);
     const [totalHours, setTotalHours] = useState(0);
     const [error, setError] = useState("");
@@ -31,7 +34,7 @@ function AdminTimesheets() {
             .then(async (response) => {
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.message || "Unable to load timesheets.");
-                if (active) { setEntries(data.entries); setTotalHours(data.totalHours); setError(""); }
+                if (active) { setEntries(data.entries); setProjects(data.projects || []); setTotalHours(data.totalHours); setError(""); }
             })
             .catch((err) => active && setError(err.message));
         return () => { active = false; };
@@ -71,18 +74,21 @@ function AdminTimesheets() {
 
             {error && <div className="onboarding-alert error">{error}</div>}
 
-            <section className="onboarding-card">
-                <div className="ts-filters">
-                    <label>Employee
-                        <select value={filters.employeeId} onChange={(e) => setFilter("employeeId", e.target.value)}>
-                            <option value="">All employees</option>
-                            {employees.map((employee) => <option key={employee._id} value={employee._id}>{employee.name}</option>)}
-                        </select>
-                    </label>
-                    <label>From<input type="date" value={filters.from} onChange={(e) => setFilter("from", e.target.value)} /></label>
-                    <label>To<input type="date" value={filters.to} onChange={(e) => setFilter("to", e.target.value)} /></label>
-                </div>
-            </section>
+            <FilterBar
+                values={filters}
+                onChange={setFilter}
+                onClear={() => setFilters(EMPTY_FILTERS)}
+                presets={rangePresets()}
+                summary={`${entries.length} ${entries.length === 1 ? "entry" : "entries"} · ${totalHours} hours (Excel export uses these filters)`}
+                fields={[
+                    { key: "q", type: "search", label: "Search", placeholder: "Task, project or notes" },
+                    { key: "employeeId", type: "select", label: "Employee", allLabel: "All employees", options: employees.map((e) => ({ value: e._id, label: e.name })) },
+                    { key: "department", type: "select", label: "Department", allLabel: "All departments", options: [...new Set(employees.map((e) => e.department).filter(Boolean))].sort() },
+                    { key: "project", type: "select", label: "Project", allLabel: "All projects", options: projects.map((p) => (p ? { value: p, label: p } : { value: "__none__", label: "No project" })) },
+                    { key: "from", type: "date", label: "From" },
+                    { key: "to", type: "date", label: "To" }
+                ]}
+            />
 
             <section className="onboarding-card">
                 {entries.length === 0 ? <p className="ts-empty">No timesheet entries found.</p> : (

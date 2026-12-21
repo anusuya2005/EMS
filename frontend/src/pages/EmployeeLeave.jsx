@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import FilterBar from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./LeaveManagement.css";
@@ -13,6 +14,7 @@ function EmployeeLeave() {
     const [reason, setReason] = useState("");
 
     const [loading, setLoading] = useState(true);
+    const [leaveFilters, setLeaveFilters] = useState({ status: "", leaveType: "" });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
@@ -159,6 +161,11 @@ function EmployeeLeave() {
         }
     }
 
+    const visibleLeaves = leaves.filter(leave =>
+        (!leaveFilters.status || leave.status === leaveFilters.status) &&
+        (!leaveFilters.leaveType || leave.leaveType === leaveFilters.leaveType)
+    );
+
     return (
         <div className="leave-page">
             <h1>My Leave</h1>
@@ -234,13 +241,29 @@ function EmployeeLeave() {
             <section className="leave-list-container">
                 <h2>My Leave Requests</h2>
 
+                <FilterBar
+                    tabs={["", "Pending", "Approved", "Rejected"].map(value => ({
+                        value, label: value || "All",
+                        count: value ? leaves.filter(leave => leave.status === value).length : leaves.length
+                    }))}
+                    tabKey="status"
+                    values={leaveFilters}
+                    onChange={(key, value) => setLeaveFilters(previous => ({ ...previous, [key]: value }))}
+                    onClear={() => setLeaveFilters({ status: "", leaveType: "" })}
+                    fields={[
+                        { key: "leaveType", type: "select", label: "Leave type", allLabel: "All types", options: [...new Set(leaves.map(leave => leave.leaveType).filter(Boolean))].sort() }
+                    ]}
+                />
+
                 {loading ? (
                     <p>Loading leave requests...</p>
                 ) : leaves.length === 0 ? (
                     <p>You have not submitted any leave requests.</p>
+                ) : visibleLeaves.length === 0 ? (
+                    <p>No leave requests match these filters.</p>
                 ) : (
                     <div className="leave-list">
-                        {leaves.map(leave => (
+                        {visibleLeaves.map(leave => (
                             <div className="leave-card" key={leave._id}>
                                 <h3>{leave.leaveType} Leave</h3>
 

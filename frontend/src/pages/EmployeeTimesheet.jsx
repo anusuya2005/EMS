@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import "./Onboarding.css";
 import "./Timesheet.css";
+import FilterBar from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -24,6 +25,7 @@ function EmployeeTimesheet() {
     const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
     const [month, setMonth] = useState(today().slice(0, 7));
     const [entries, setEntries] = useState([]);
+    const [tsFilters, setTsFilters] = useState({ q: "", project: "" });
     const [form, setForm] = useState(emptyForm());
     const [editingId, setEditingId] = useState(null);
     const [error, setError] = useState("");
@@ -88,6 +90,12 @@ function EmployeeTimesheet() {
 
     const total = entries.reduce((sum, entry) => sum + entry.hours, 0);
 
+    const shownEntries = entries.filter((entry) => {
+        const search = tsFilters.q.trim().toLowerCase();
+        return (!search || (entry.task || "").toLowerCase().includes(search) || (entry.project || "").toLowerCase().includes(search)) &&
+            (!tsFilters.project || entry.project === tsFilters.project);
+    });
+
     return (
         <div className="onboarding-page">
             <div className="onboarding-header">
@@ -123,15 +131,23 @@ function EmployeeTimesheet() {
             </form>
 
             <section className="onboarding-card">
-                <div className="ts-filters" style={{ marginBottom: 14 }}>
-                    <label>Month<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>
-                </div>
-                {entries.length === 0 ? <p className="ts-empty">No entries for this month.</p> : (
+                <FilterBar
+                    values={{ month, ...tsFilters }}
+                    onChange={(key, value) => key === "month" ? setMonth(value || today().slice(0, 7)) : setTsFilters((previous) => ({ ...previous, [key]: value }))}
+                    onClear={() => { setMonth(today().slice(0, 7)); setTsFilters({ q: "", project: "" }); }}
+                    summary={`${shownEntries.length} of ${entries.length} entries`}
+                    fields={[
+                        { key: "month", type: "month", label: "Month" },
+                        { key: "q", type: "search", label: "Search", placeholder: "Task or project" },
+                        { key: "project", type: "select", label: "Project", allLabel: "All projects", options: [...new Set(entries.map((e) => e.project).filter(Boolean))].sort() }
+                    ]}
+                />
+                {entries.length === 0 ? <p className="ts-empty">No entries for this month.</p> : shownEntries.length === 0 ? <p className="ts-empty">No entries match these filters.</p> : (
                     <div className="ts-table-wrap">
                         <table className="ts-table">
                             <thead><tr><th>Date</th><th>Time</th><th>Project</th><th>Task</th><th className="num">Hours</th><th /></tr></thead>
                             <tbody>
-                                {entries.map((entry) => (
+                                {shownEntries.map((entry) => (
                                     <tr key={entry._id}>
                                         <td>{entry.date}</td>
                                         <td>{entry.startTime ? `${entry.startTime} – ${entry.endTime}` : "—"}</td>
