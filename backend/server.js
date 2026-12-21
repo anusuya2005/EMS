@@ -13,6 +13,12 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("./db");
 const Employee = require("./models/Employee");
+const User = require("./models/User");
+const Timesheet = require("./models/Timesheet");
+const Attendance = require("./models/Attendance");
+const Leave = require("./models/Leave");
+const fs = require("fs");
+const path = require("path");
 const authRoutes = require("./routes/authRoutes");
 const { serializeEmployee } = require("./utils/serializeEmployee");
 const {
@@ -139,6 +145,24 @@ app.delete(
                 return res.status(404).json({
                     message: "Employee not found"
                 });
+            }
+
+            // Clean up everything that belonged to this employee:
+            // login account, timesheets, attendance, leave and uploaded files.
+            const id = employee._id;
+            await Promise.all([
+                User.deleteMany({ employeeId: id }),
+                Timesheet.deleteMany({ employeeId: id }),
+                Attendance.deleteMany({ employeeId: id }),
+                Leave.deleteMany({ employeeId: id })
+            ]);
+
+            const uploadDir = path.join(__dirname, "private-uploads");
+            for (const doc of employee.documents || []) {
+                // basename() stops a bad stored name from leaving the folder
+                await fs.promises
+                    .unlink(path.join(uploadDir, path.basename(doc.storedName)))
+                    .catch(() => {});
             }
 
             res.status(200).json({
