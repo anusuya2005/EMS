@@ -83,7 +83,6 @@ function Dashboard() {
         return { employee, record, status };
     });
     const count = (status) => rows.filter((row) => row.status === status).length;
-    const share = (status) => `${rows.length ? (count(status) / rows.length) * 100 : 0}%`;
 
     // ---- Timesheet hours, Monday to Sunday ----
     const monday = new Date(`${today}T00:00:00Z`);
@@ -139,28 +138,45 @@ function Dashboard() {
         <div className="dash">
             <header className="dash-header">
                 <div>
-                    <h1>{dayName(today, { weekday: "long", day: "numeric", month: "long" })}</h1>
+                    <h1>Dashboard</h1>
                     <p>
-                        {employees.length} employees
-                        {dayOff ? `. ${dayOff}.` : `. ${count("Present")} in, ${count("On leave")} on leave, ${count("Not checked in")} yet to check in.`}
+                        {dayName(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                        {dayOff && ` · ${dayOff}`}
                     </p>
                 </div>
-                <div className="dash-actions">
-                    <Link to="/admin-timesheets" className="btn">Timesheets</Link>
-                    <Link to="/add-employee" className="btn btn-primary">Add employee</Link>
-                </div>
+                <Link to="/add-employee" className="btn">Add employee</Link>
             </header>
+
+            {/* The four numbers an admin checks first */}
+            <nav className="summary" aria-label="Today at a glance">
+                <Link to="/employees">
+                    <span>Employees</span>
+                    <strong>{employees.length}</strong>
+                    <small>View all</small>
+                </Link>
+                <Link to="/admin-attendance">
+                    <span>Present today</span>
+                    <strong>{count("Present")}</strong>
+                    <small>{dayOff ? "Day off" : `${count("Not checked in")} not checked in`}</small>
+                </Link>
+                <Link to="/admin-leaves">
+                    <span>On leave today</span>
+                    <strong>{count("On leave")}</strong>
+                    <small>{leaves.filter((leave) => leave.status === "Pending").length} waiting for approval</small>
+                </Link>
+                <Link to="/admin-timesheets">
+                    <span>Hours this week</span>
+                    <strong>{weekTotal}</strong>
+                    <small>From timesheets</small>
+                </Link>
+            </nav>
 
             <div className="dash-grid">
                 <div className="dash-main">
                     <section>
                         <div className="sec-head">
-                            <h2>Attendance</h2>
+                            <h2>Today's attendance</h2>
                             <Link to="/admin-attendance">View records</Link>
-                        </div>
-                        <div className="split" role="img" aria-label={`${count("Present")} present, ${count("On leave")} on leave`}>
-                            <i className="s-present" style={{ width: share("Present") }} />
-                            <i className="s-leave" style={{ width: share("On leave") }} />
                         </div>
                         <table className="dash-table">
                             <thead>
@@ -183,7 +199,7 @@ function Dashboard() {
 
                     <section>
                         <div className="sec-head">
-                            <h2>Hours this week <span>{weekTotal} h logged</span></h2>
+                            <h2>Hours this week</h2>
                             <Link to="/admin-timesheets">All entries</Link>
                         </div>
                         <table className="dash-table week">
@@ -218,7 +234,7 @@ function Dashboard() {
 
                 <aside className="dash-side">
                     <section>
-                        <div className="sec-head"><h2>Needs attention <span>{tasks.length}</span></h2></div>
+                        <div className="sec-head"><h2>Needs attention {tasks.length > 0 && <span>{tasks.length}</span>}</h2></div>
                         {tasks.length === 0 ? <p className="dash-empty">Nothing needs your attention.</p> : (
                             <ul className="todo">
                                 {tasks.slice(0, 6).map((task) => (
@@ -247,7 +263,7 @@ function Dashboard() {
                     </section>
 
                     <section>
-                        <div className="sec-head"><h2>Holidays</h2><Link to="/company-holidays">Manage</Link></div>
+                        <div className="sec-head"><h2>Upcoming holidays</h2><Link to="/company-holidays">Manage</Link></div>
                         {upcoming.length === 0 ? <p className="dash-empty">None added.</p> : (
                             <ul className="holidays">
                                 {upcoming.map((holiday) => (

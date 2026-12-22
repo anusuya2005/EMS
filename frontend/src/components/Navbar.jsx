@@ -11,6 +11,9 @@ function Icon({ type }) {
         attendance: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
         calendar: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /><path d="m9 15 2 2 4-4" /></>,
         holidays: <><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></>,
+        onboarding: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2.8h6V4" /><path d="m9 13 2 2 4-4" /></>,
+        timesheet: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></>,
+        profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" /></>,
         logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
         menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
         close: <><path d="m18 6-12 12M6 6l12 12" /></>
@@ -38,9 +41,9 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
         { to: "/", icon: "dashboard", label: "Dashboard", end: true, group: "General" },
         { to: "/employees", icon: "employees", label: "Employees", group: "People" },
         { to: "/add-employee", icon: "add", label: "Add employee", group: "People" },
-        { to: "/admin-onboarding", icon: "employees", label: "Onboarding", group: "People" },
+        { to: "/admin-onboarding", icon: "onboarding", label: "Onboarding", group: "People" },
         { to: "/admin-leaves", icon: "leave", label: "Leave requests", group: "Time" },
-        { to: "/admin-timesheets", icon: "attendance", label: "Timesheets", group: "Time" },
+        { to: "/admin-timesheets", icon: "timesheet", label: "Timesheets", group: "Time" },
         { to: "/admin-attendance", icon: "attendance", label: "Attendance", group: "Time" },
         { to: "/admin-attendance-calendar", icon: "calendar", label: "Calendar", group: "Time" },
         { to: "/company-holidays", icon: "holidays", label: "Holidays", group: "Company" }
@@ -49,13 +52,13 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
     const employeeLinks = (!user?.onboardingStatus || user?.onboardingStatus === "Approved")
         ? [
             { to: "/employee-dashboard", icon: "dashboard", label: "Home" },
-            { to: "/my-profile", icon: "employees", label: "Profile" },
+            { to: "/my-profile", icon: "profile", label: "Profile" },
             { to: "/my-leave", icon: "leave", label: "Leave" },
-            { to: "/my-timesheet", icon: "attendance", label: "Timesheet" },
+            { to: "/my-timesheet", icon: "timesheet", label: "Timesheet" },
             { to: "/attendance-calendar", icon: "calendar", label: "Calendar" }
         ]
         : [
-            { to: "/onboarding", icon: "employees", label: "Onboarding" }
+            { to: "/onboarding", icon: "onboarding", label: "Onboarding" }
         ];
 
     const links = user?.role === "admin" ? adminLinks : employeeLinks;

@@ -1,255 +1,275 @@
 /* =========================================================
-   THEME
-   Warm neutral greys, one deep green accent, thin rules.
-   Content sits on the page itself; boxes only where they help.
+   DESIGN SYSTEM  (loaded last, so it wins over App.css)
+   1 colours  2 menu  3 page  4 boxes  5 buttons and forms
+   6 tables and labels  7 pages  8 dashboard  9 tablets and phones
+   Change a colour in section 1 and the whole site follows.
 ========================================================= */
+
+/* ---------- 1. colours ---------- */
 :root {
-    --bg: #fff; --side-bg: #f7f6f3; --surface: #fff; --line: #e8e6e1; --line-strong: #d5d2cb;
-    --text: #1d211f; --muted: #6f746f; --accent: #0f6b57; --accent-hover: #0a5243; --accent-soft: #e5f1ed;
-    --r: 6px; --side: 224px; --background: #fff;
+    --bg: #f4f6f9; --surface: #fff; --hover: #f7f9fc; --line: #e4e8ee; --line-strong: #cbd3de;
+    --text: #182233; --muted: #5d6879; --accent: #2454c7; --accent-hover: #1c429f; --accent-soft: #e9effc;
+    --good: #17734a; --good-soft: #e5f4ec; --warn: #96600f; --warn-soft: #fcf0d9; --bad: #b4372d; --bad-soft: #fbe9e7;
+    --r: 8px; --side: 232px; --side-bg: #152238; --shadow: 0 1px 2px rgba(16, 24, 40, .05); --background: #f4f6f9;
 }
 body { background: var(--bg); color: var(--text); font-size: 14px; font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; font-variant-numeric: tabular-nums; }
 button, input, select, textarea { font-family: inherit; }
 
-/* ---- sidebar ---- */
-.app-sidebar, .app-layout.sidebar-collapsed .app-sidebar { width: var(--side); background: var(--side-bg); border-right: 1px solid var(--line); box-shadow: none; padding: 0 10px 10px; color: var(--text); }
+/* ---------- 2. menu ---------- */
+.app-sidebar, .app-layout.sidebar-collapsed .app-sidebar { width: var(--side); background: var(--side-bg); border: none; box-shadow: none; padding: 0 12px 12px; color: #fff; }
 .app-main, .app-layout.sidebar-collapsed .app-main { margin-left: var(--side); background: var(--bg); }
-.sidebar-brand { display: flex; align-items: center; gap: 9px; height: 60px; min-height: 60px; margin: 0; padding: 0 6px; border: none; }
-.brand-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 700; }
-.sidebar-brand strong { font-size: 14px; font-weight: 650; white-space: nowrap; color: var(--text); }
+.sidebar-brand { display: flex; align-items: center; gap: 10px; height: 64px; min-height: 64px; margin: 0; padding: 0 6px; border: none; border-bottom: 1px solid rgba(255,255,255,.08); }
+.brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r); background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
+.sidebar-brand strong { font-size: 14px; font-weight: 650; white-space: nowrap; color: #fff; }
 .sidebar-section { margin: 0; padding: 0; overflow-y: auto; }
-.sidebar-section-title { margin: 16px 8px 4px; padding: 0; color: #9a9e98; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
-.sidebar-links { gap: 1px; }
-.sidebar-link, .sidebar-logout { display: flex; align-items: center; justify-content: flex-start; gap: 9px; height: 32px; min-height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--r); background: none; box-shadow: none; transform: none; color: #474c48; font-size: 13.5px; font-weight: 500; }
-.sidebar-link:hover, .sidebar-logout:hover { background: #eeece7; color: var(--text); transform: none; }
-.sidebar-link.active, .sidebar-link.active:hover { background: #fff; border-color: var(--line); color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.sidebar-section-title { margin: 18px 10px 6px; padding: 0; color: #7f8ca5; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.sidebar-links { gap: 2px; padding-top: 4px; }
+.sidebar-link, .sidebar-logout { display: flex; align-items: center; justify-content: flex-start; gap: 10px; height: 36px; min-height: 36px; padding: 0 10px; border: none; border-radius: var(--r); background: none; box-shadow: none; transform: none; color: #c5cede; font-size: 13.5px; font-weight: 500; }
+.sidebar-link:hover, .sidebar-logout:hover { background: rgba(255,255,255,.07); color: #fff; transform: none; }
+.sidebar-link.active, .sidebar-link.active:hover { background: var(--accent); color: #fff; font-weight: 600; box-shadow: none; }
 .sidebar-link.active::before, .sidebar-link.active::after { display: none; }
-.sidebar-icon { display: inline-flex; width: 16px; min-width: 16px; }
-.sidebar-icon svg { width: 16px; height: 16px; }
-.sidebar-bottom { border-top: 1px solid var(--line); padding-top: 8px; }
-.sidebar-user { background: none; border: none; padding: 6px 8px; }
-.sidebar-user-info strong { color: var(--text); } .sidebar-user-info span { color: var(--muted); }
+.sidebar-icon { display: inline-flex; width: 17px; min-width: 17px; }
+.sidebar-icon svg { width: 17px; height: 17px; }
+.sidebar-bottom { border-top: 1px solid rgba(255,255,255,.08); padding-top: 8px; }
+.sidebar-user { background: none; border: none; padding: 6px 10px; }
+.sidebar-user-info strong { color: #fff; } .sidebar-user-info span { color: #97a3ba; }
 
-/* ---- top bar: phones only ---- */
-.app-topbar { height: 52px; min-height: 52px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
+.app-topbar { height: 54px; min-height: 54px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
 .topbar-heading strong { font-size: 14px; font-weight: 600; }
-.topbar-avatar { width: 30px; height: 30px; font-size: 12px; background: var(--side-bg); color: var(--text); border: none; }
+.topbar-avatar { width: 30px; height: 30px; font-size: 12px; background: var(--accent-soft); color: var(--accent); border: none; }
 @media (min-width: 901px) { .app-topbar { display: none; } }
 
-/* ---- one page frame for every page ---- */
-.app-content { padding: 0 0 32px; }
+/* ---------- 3. every page has the same frame and title ---------- */
+.app-content { padding: 0 0 32px; background: var(--bg); display: flow-root; }
 .app-content > * { animation: none; }
-.app-content > div { max-width: none; margin: 0; padding: 24px 32px 0; box-sizing: border-box; }
-.app-content h1, .app-content .employee-list-header h2, .app-content .admin-calendar-page > h2 { font-size: 20px; line-height: 1.3; font-weight: 650; letter-spacing: -.01em; color: var(--text); margin: 0 0 4px; }
-.app-content h2 { font-size: 15px; font-weight: 600; }
+.app-content > div { max-width: 1360px; margin: 0 auto !important; padding: 26px 28px 0; box-sizing: border-box; background: none; }
+.app-content h1, .app-content .employee-list-header h2, .app-content :is(.attendance-page, .admin-calendar-page, .leave-page) > h2 { font-size: 22px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; color: var(--text); margin: 0 0 16px; }
+.app-content h2 { font-size: 15px; font-weight: 650; color: var(--text); }
 .app-content h3 { font-size: 14px; font-weight: 600; }
 .onboarding-eyebrow, .attendance-breadcrumb, .change-password-eyebrow, .employee-dashboard-eyebrow, .employee-welcome-label { display: none; }
-.employee-list-header, .onboarding-header, .attendance-page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 0 0 16px; margin: 0 0 16px; border-bottom: 1px solid var(--line); background: none; box-shadow: none; }
-.employee-list-header p, .onboarding-header p, .attendance-page-header p { color: var(--muted); margin: 0; font-size: 13.5px; }
-.attendance-header-date { padding: 0; background: none; border: none; box-shadow: none; text-align: right; }
+.app-content :is(.employee-list-header, .onboarding-header, .attendance-page-header, .employee-dashboard-heading) { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 0; margin: 0 0 18px; border: none; background: none; box-shadow: none; }
+.app-content :is(.employee-list-header, .onboarding-header, .attendance-page-header, .employee-dashboard-heading) :is(h1, h2) { margin: 0; }
+.app-content :is(.onboarding-header, .attendance-page-header, .employee-list-header) p { color: var(--muted); margin: 2px 0 0; font-size: 13.5px; }
+.app-content :is(.attendance-header-date, .employee-dashboard-date) { padding: 0; background: none; border: none; box-shadow: none; text-align: right; color: var(--muted); }
 
-/* ---- panels ---- */
-.app-content :is(.dashboard-card, .onboarding-card, .employee-form-card, .holiday-form-card, .holiday-list-card, .leave-card, .leave-summary-card, .leave-form-card, .leave-list-container, .attendance-stat-card, .attendance-filter-panel, .attendance-history-card, .attendance-calendar, .employee-stat-card, .employee-time-card, .employee-welcome-banner, .change-password-card, .fb, .employee-table-container) {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; transform: none;
+/* ---------- 4. one kind of box ---------- */
+.app-content :is(.onboarding-card, .holiday-form-card, .holiday-list-card, .leave-form-container, .leave-list-container, .attendance-filter-panel, .attendance-records-section, .attendance-history-card, .attendance-calendar, .attendance-details, .employee-dashboard-panel, .change-password-card, .fb, .employee-table-container, .pv-hero, .pv-card) {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); transform: none;
 }
-.app-content :is(.dashboard-card, .leave-summary-card, .attendance-stat-card, .employee-stat-card):hover { transform: none; box-shadow: none; }
-.app-content :is(.dashboard-card, .attendance-stat-card)::before, .app-content :is(.dashboard-card, .attendance-stat-card)::after { display: none; }
+.app-content :is(.onboarding-card, .holiday-form-card, .holiday-list-card, .leave-form-container, .leave-list-container, .attendance-records-section, .attendance-details, .employee-dashboard-panel) { padding: 20px; margin: 0 0 16px; }
 .attendance-stat-icon, .employee-stat-icon, .form-heading-icon, .review-symbol, .change-password-icon { display: none; }
-.employee-welcome-banner { color: var(--text); padding: 16px 20px; }
-.employee-welcome-banner :is(h1, h2, p, span, strong) { color: var(--text); }
 
-/* stat numbers */
-.app-content :is(.dashboard-card, .leave-summary-card, .attendance-stat-card, .employee-stat-card) { padding: 14px 16px; min-height: 0; text-align: left; }
-.app-content :is(.dashboard-card, .leave-summary-card, .attendance-stat-card, .employee-stat-card) :is(h2, .dashboard-card p:last-child) { font-size: 24px; font-weight: 650; margin: 4px 0 0; color: var(--text); }
-.app-content .leave-summary-card h3 { color: var(--muted); font-size: 12.5px; font-weight: 500; margin: 0; }
-
-/* ---- buttons ---- */
+/* ---------- 5. buttons and forms ---------- */
 .app-content button, .app-content .add-button, .login-submit-button { border-radius: var(--r); box-shadow: none; transform: none; }
-.app-content :is(.add-button, .primary-action, .form-submit-button, .update-button), .login-submit-button { background: var(--accent); border: 1px solid var(--accent); color: #fff; font-weight: 600; font-size: 13.5px; min-height: 34px; padding: 6px 14px; }
-.app-content :is(.add-button, .primary-action, .form-submit-button, .update-button):hover, .login-submit-button:hover { background: var(--accent-hover); box-shadow: none; transform: none; }
-.app-content :is(.secondary-action, .form-cancel-button, .cancel-button, .attendance-reset-button) { background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); }
+.app-content :is(.add-button, .primary-action, .form-submit-button, .update-button, button[type="submit"], .employee-checkin-button), .login-submit-button { background: var(--accent); border: 1px solid var(--accent); color: #fff; font-weight: 600; font-size: 13.5px; min-height: 36px; padding: 7px 16px; }
+.app-content :is(.add-button, .primary-action, .form-submit-button, .update-button, button[type="submit"], .employee-checkin-button):hover:not(:disabled), .login-submit-button:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: none; transform: none; }
+.app-content :is(button[type="submit"], .employee-checkin-button, .employee-checkout-button):disabled { opacity: .45; cursor: not-allowed; }
+.app-content :is(.secondary-action, .form-cancel-button, .cancel-button, .attendance-reset-button, .prev-button, .next-button, .calendar-header button, .fb-more, .pv-back, .ts-row-actions button) { background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); font-weight: 500; min-height: 34px; padding: 6px 14px; }
+.app-content :is(.secondary-action, .calendar-header button, .fb-more, .ts-row-actions button):hover { background: var(--hover); }
+.app-content :is(.holiday-delete-button, .correction-action, .employee-checkout-button, .ts-row-actions .danger) { background: var(--surface); border: 1px solid #e6b8b3; color: var(--bad); }
 
-/* ---- forms ---- */
-.app-content :is(input, select, textarea), .login-form input { border-radius: var(--r); border: 1px solid var(--line-strong); box-shadow: none; }
-.app-content :is(input, select, textarea):focus, .login-form input:focus { border-color: var(--accent); outline: 2px solid #c4e0d7; outline-offset: 0; box-shadow: none; }
+.app-content :is(input:not([type="checkbox"], [type="radio"]), select, textarea), .login-form input { border-radius: var(--r); border: 1px solid var(--line-strong); box-shadow: none; background-color: var(--surface); color: var(--text); font-size: 13.5px; }
+.app-content :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select) { min-height: 38px; box-sizing: border-box; }
+.app-content :is(input, select, textarea):focus, .login-form input:focus { border-color: var(--accent); outline: 3px solid var(--accent-soft); outline-offset: 0; box-shadow: none; }
+.app-content :is(.onboarding-grid, .form-grid) label, .app-content :is(.form-field, .holiday-form-group) label, .app-content .leave-form label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
-/* ---- tables: compact data grid ---- */
-.app-content table th { background: #faf9f7; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; padding: 8px 14px; border-bottom: 1px solid var(--line); }
-.app-content table td { padding: 8px 14px; font-size: 13.5px; border-bottom: 1px solid var(--line); }
-.app-content table tbody tr:hover { background: #faf9f7; }
-.app-content :is(.department-badge, .attendance-status, .leave-status) { border-radius: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; }
+/* ---------- 6. tables and status labels ---------- */
+.app-content table { border-collapse: collapse; }
+.app-content table th { background: var(--hover); color: var(--muted); font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.app-content table th button { font: inherit; color: inherit; text-transform: none; }
+.app-content table td { padding: 10px 14px; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.app-content table tbody tr:hover { background: var(--hover); }
+.app-content :is(.department-badge, .attendance-status, .leave-status, .onboarding-status) { border-radius: 20px; font-size: 12px; font-weight: 600; padding: 3px 10px; }
+.app-content .department-badge { background: #eef1f6; color: #3d4a5f; border: none; }
+.app-content .employee-table :is(td button, td a) { background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); font-weight: 500; }
+.app-content .employee-table :is(td button, td a):hover { background: var(--hover); border-color: var(--accent); }
+.app-content .employee-table td [class*="delete"] { color: var(--bad); }
+.app-content :is(.employee-avatar, .attendance-employee-avatar, .queue-avatar, .review-avatar, .employee-profile-avatar, .pv-avatar) { background: var(--accent-soft); color: var(--accent); }
 
-/* ---- filter toolbar ---- */
-.app-content .fb { padding: 10px 12px; gap: 10px; margin-bottom: 12px; }
-.app-content .fb-tabs { gap: 2px; border-bottom: 1px solid var(--line); margin: -2px -12px 0; padding: 0 12px; }
-.app-content .fb-tab { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 10px; color: var(--muted); font-weight: 500; }
+/* search and filter bar */
+.app-content .fb { padding: 12px 14px; gap: 12px; margin-bottom: 14px; }
+.app-content .fb-tabs { gap: 2px; border-bottom: 1px solid var(--line); margin: -4px -14px 0; padding: 0 14px; flex-wrap: wrap; }
+.app-content .fb-tab { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 9px 12px; color: var(--muted); font-weight: 500; }
 .app-content .fb-tab.active { background: none; color: var(--accent); border-bottom-color: var(--accent); box-shadow: none; }
-.app-content .fb-count { background: #efede8; color: var(--muted); border-radius: 4px; }
-.app-content .fb-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.app-content .fb-field { flex: 0 1 170px; gap: 3px; }
+.app-content .fb-count { background: #eef1f6; color: var(--muted); border-radius: 20px; }
+.app-content .fb-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.app-content .fb-field { flex: 0 1 180px; gap: 4px; }
 .app-content .fb-field.fb-search { flex: 1 1 260px; }
-.app-content .fb-field > span { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
-.app-content .fb-field :is(input, select) { min-height: 34px; height: 34px; padding: 4px 10px; font-size: 13.5px; }
-.app-content .fb-more { height: 34px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); font-size: 13px; font-weight: 500; }
-.app-content :is(.fb-presets button, .fb-chip) { border-radius: 4px; }
+.app-content .fb-field > span { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.app-content :is(.fb-presets button, .fb-chip) { border-radius: 20px; }
 .app-content .fb-presets > span { text-transform: none; letter-spacing: 0; font-weight: 500; }
-.app-content .fb-footer { padding-top: 8px; border-top: 1px solid var(--line); }
+.app-content .fb-footer { padding-top: 10px; border-top: 1px solid var(--line); }
+.app-content :is(.attendance-filter-panel, .onboarding-queue) .fb { border: none; box-shadow: none; padding: 0; margin: 0 0 8px; }
+.app-content .attendance-filter-panel { padding: 14px; margin-bottom: 14px; }
+.app-content .onboarding-queue .fb-tabs { margin: 0; padding: 0; }
 .app-content .onboarding-queue .fb-field { flex: 1 1 100%; }
 
-/* ---- login: single centred form ---- */
-.login-page { background: var(--bg); display: flex; align-items: center; justify-content: center; }
-.login-brand-panel { display: none; }
-.login-form-panel { flex: 0 1 420px; width: 100%; background: none; min-height: 0; padding: 24px; }
-.login-form-wrapper { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 32px; }
-.login-mobile-logo { display: flex; }
-.login-welcome { display: none; }
+/* ---------- 7. individual pages ---------- */
+/* holidays: form on the left, list on the right */
+.app-content .company-holiday-page { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 0 16px; align-content: start; align-items: start; }
+.app-content .company-holiday-page > :is(h1, p) { grid-column: 1 / -1; }
+.app-content .company-holiday-page > section { width: auto; max-width: none; margin: 0; }
 
-.login-background-shape { display: none; }
-.login-card { display: block; width: 100%; max-width: 400px; min-height: 0; margin: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: none; }
-.login-form-panel { padding: 32px; }
-.login-form-wrapper { border: none; padding: 0; max-width: none; }
-.login-form .login-input-wrapper input, .login-form .login-input-wrapper input:focus { border: none; outline: none; }
-.login-input-wrapper { border-radius: var(--r); border: 1px solid var(--line-strong); }
-.login-input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px #c4e0d7; }
+/* add employee: title like other pages, form in a box */
+.app-content .employee-form-card { max-width: 760px; margin: 0; padding: 0; background: none; border: none; box-shadow: none; }
+.app-content .employee-form-card .form-heading { border: none; padding: 0; margin: 0 0 16px; }
+.app-content .employee-form-card .form-heading h2 { font-size: 22px; font-weight: 700; margin: 0; }
+.app-content .employee-form-card form { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 20px; }
 
-.app-content :is(.attendance-filter-panel, .onboarding-queue) .fb { border: none; padding: 0; margin: 0 0 8px; }
-.app-content .onboarding-queue .fb-tabs { margin: 0; padding: 0; flex-wrap: wrap; }
+/* my timesheet: date, start, end, project on one row */
+.app-content .onboarding-page:has(.ts-table-wrap, .ts-empty) form .onboarding-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.app-content .onboarding-page:has(.ts-table-wrap, .ts-empty) form .onboarding-grid > label:nth-child(5) { grid-column: 1 / -1; }
 
-/* =========================================================
-   Layout: full width and left aligned, navigation as plain text
-========================================================= */
-/* ---- profile / employee details: plain header, readable name ---- */
-.app-content .pv-page { max-width: none; padding: 20px 24px 0; }
-.app-content .pv-hero { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
-.app-content .pv-hero-text h1 { color: var(--text); font-size: 20px; }
-.app-content .pv-hero-text p { color: var(--text); }
+/* leave: form and list share one width */
+.app-content .leave-page :is(.leave-form-container, .leave-list-container) { width: auto; max-width: none; }
+.app-content .leave-page .leave-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; max-width: none; }
+.app-content .leave-page .leave-form > * { margin: 0; min-width: 0; }
+.app-content .leave-page .leave-form > :is(div:has(textarea), p) { grid-column: 1 / -1; }
+.app-content .leave-page .leave-form > button { grid-column: 1 / -1; justify-self: end; width: auto; }
+.app-content .leave-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; }
+
+/* profile */
+.app-content .pv-page { max-width: 1360px; }
+.app-content .pv-hero { color: var(--text); padding: 18px; }
+.app-content .pv-hero-text :is(h1, p) { color: var(--text); margin-bottom: 2px; }
 .app-content .pv-hero-text small { color: var(--muted); }
-.app-content .pv-avatar { width: 48px; height: 48px; flex-basis: 48px; font-size: 18px; background: var(--accent-soft); color: var(--text); }
-.app-content .pv-card { border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; padding: 16px; }
+.app-content .pv-avatar { width: 52px; height: 52px; flex-basis: 52px; font-size: 19px; }
+.app-content .pv-card { padding: 18px; }
 .app-content .pv-field span { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .app-content .pv-field strong.pv-empty { font-style: normal; }
-.app-content .pv-experience { border-left-width: 1px; border: 1px solid var(--line); border-radius: var(--r); }
+.app-content .pv-experience { border: 1px solid var(--line); border-radius: var(--r); }
 
-/* same blue button on every form */
-.app-content :is(button[type="submit"], .employee-checkin-button) { background: var(--accent); border-color: var(--accent); color: #fff; }
-.app-content :is(button[type="submit"], .employee-checkin-button):disabled { opacity: .5; }
+/* employee home */
+.app-content .employee-dashboard-main-grid { align-items: start; }
+.app-content .employee-time-card { background: var(--hover); border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; }
 
-.login-title { margin: 0 0 16px; font-size: 18px; }
-.login-mobile-logo { margin: 0 0 20px; }
+/* calendar: white days, a coloured line and a word for the status */
+.app-content .calendar-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; }
+.app-content .calendar-day:is(.present, .absent, .leave, .holiday) { background: var(--surface); border: 1px solid var(--line); color: var(--text); }
+.app-content .calendar-day.present { box-shadow: inset 0 -3px 0 var(--good); }
+.app-content .calendar-day.absent { box-shadow: inset 0 -3px 0 var(--bad); }
+.app-content .calendar-day.leave { box-shadow: inset 0 -3px 0 #d08a1e; }
+.app-content .calendar-day.holiday { background: #eef1f5; color: var(--muted); }
+.app-content .calendar-day:is(.selected, .today) { border-color: var(--accent); outline: 1px solid var(--accent); }
+.app-content .attendance-page:not(.admin-calendar-page) .calendar-day:is(.present, .absent, .leave)::after { font-size: 11px; font-weight: 600; }
+.app-content .attendance-page:not(.admin-calendar-page) .calendar-day.present::after { content: "Present"; color: var(--good); }
+.app-content .attendance-page:not(.admin-calendar-page) .calendar-day.absent::after { content: "Absent"; color: var(--bad); }
+.app-content .attendance-page:not(.admin-calendar-page) .calendar-day.leave::after { content: "Leave"; color: var(--warn); }
+.app-content .calendar-legend .present-dot { background: var(--good); }
+.app-content .calendar-legend .absent-dot { background: var(--bad); }
+.app-content .calendar-legend .leave-dot { background: #d08a1e; }
+.app-content .calendar-legend .holiday-dot { background: #cbd3de; }
+
+/* sign in and change password: one box in the middle */
+.login-page { background: var(--bg); display: flex; align-items: center; justify-content: center; }
+.login-brand-panel, .login-background-shape, .login-welcome { display: none; }
+.login-card { display: block; width: 100%; max-width: 400px; min-height: 0; margin: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgba(16, 24, 40, .08); }
+.login-form-panel { flex: 0 1 420px; width: 100%; background: none; min-height: 0; padding: 32px; }
+.login-form-wrapper { border: none; padding: 0; max-width: none; background: none; }
+.login-mobile-logo { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; }
+.login-mobile-logo::before { content: "EM"; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r); background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; }
 .login-mobile-logo .login-brand-logo { display: none; }
-.login-mobile-logo > span { font-size: 13px; color: var(--muted); }
-.change-password-card { display: block; max-width: 440px; min-height: 0; }
-.employee-dashboard-main-grid { align-items: start; }
+.login-mobile-logo > span { font-size: 14px; font-weight: 600; color: var(--text); }
+.login-title { margin: 0 0 16px; font-size: 20px; }
+.login-input-wrapper { border-radius: var(--r); border: 1px solid var(--line-strong); }
+.login-input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.login-form .login-input-wrapper input, .login-form .login-input-wrapper input:focus { border: none; outline: none; min-height: 40px; }
+.app-content .change-password-card { display: block; max-width: 440px; min-height: 0; padding: 24px; }
 
-/* =========================================================
-   Admin dashboard
-========================================================= */
-.app-content .dash { padding-bottom: 8px; }
-.app-content .dash-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
-.app-content .dash-header h1 { font-size: 24px; margin: 0 0 4px; }
-.dash-header p { margin: 0; color: var(--muted); }
-.dash-actions { display: flex; gap: 8px; }
-.dash .btn { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--r); background: #fff; color: var(--text); font-size: 13.5px; font-weight: 600; text-decoration: none; }
-.dash .btn:hover { background: var(--side-bg); }
-.dash .btn-primary, .dash .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-.dash .btn-primary:hover { background: var(--accent-hover); }
+/* ---------- 8. admin dashboard ---------- */
+.app-content .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
+.app-content .dash-header h1 { margin: 0; }
+.dash-header p { margin: 2px 0 0; color: var(--muted); }
+.dash .btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.dash .btn:hover { background: var(--accent-hover); }
 .dash a { color: var(--accent); text-decoration: none; }
 .dash a:not(.btn):hover { text-decoration: underline; }
-.dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
-.dash-main, .dash-side { display: grid; gap: 32px; min-width: 0; }
-.dash-main section { overflow-x: auto; }
-.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-.app-content .sec-head h2 { margin: 0; font-size: 15px; font-weight: 650; }
-.sec-head h2 span { margin-left: 6px; color: var(--muted); font-size: 12.5px; font-weight: 500; }
-.sec-head a { font-size: 13px; }
-.split { display: flex; height: 6px; margin-bottom: 4px; overflow: hidden; border-radius: 3px; background: #efede8; }
-.split i { display: block; } .s-present { background: var(--accent); } .s-leave { background: #d99a2b; }
-.dash-table { width: 100%; border-collapse: collapse; text-align: left; }
-.app-content .dash-table th { background: none; border-bottom: 1px solid var(--line-strong); padding: 8px 10px; }
-.app-content .dash-table td { padding: 8px 10px; }
-.app-content .dash-table :is(th, td):first-child { padding-left: 0; }
+
+/* four numbers in one box; each one opens its page */
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
+.dash .summary a { display: block; padding: 16px 20px; border-left: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.dash .summary a:first-child { border-left: none; }
+.dash .summary a:hover { background: var(--hover); text-decoration: none; }
+.summary span { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.summary strong { display: block; margin: 4px 0 2px; font-size: 28px; line-height: 1.15; font-weight: 700; }
+.summary small { font-size: 12.5px; color: var(--muted); }
+
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.dash-main, .dash-side { display: grid; gap: 16px; min-width: 0; }
+.dash section { padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); min-width: 0; overflow-x: auto; }
+.sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.app-content .sec-head h2 { margin: 0; font-size: 15px; }
+.sec-head h2 span { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--warn-soft); color: var(--warn); font-size: 12px; line-height: 20px; text-align: center; }
+.sec-head a { font-size: 13px; font-weight: 600; }
+.dash-table { width: 100%; text-align: left; }
+.app-content .dash-table :is(th, td) { padding: 9px 10px; }
+.app-content .dash-table tbody tr:last-child td { border-bottom: none; }
 .person { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
 .dash .person a { color: var(--text); }
-.person-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 10.5px; font-weight: 700; }
-.av-0 { background: #e5f1ed; color: #0f6b57; } .av-1 { background: #f8ecda; color: #8a5a10; } .av-2 { background: #ece8f6; color: #54468f; }
-.av-3 { background: #fbe7e3; color: #9b3d2c; } .av-4 { background: #e3edf7; color: #2a5688; }
-.state { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; }
-.state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #b4b7b0; box-sizing: border-box; }
-.state.present { color: var(--text); } .state.present::before { background: var(--accent); border-color: var(--accent); }
-.state.on-leave { color: var(--text); } .state.on-leave::before { background: #d99a2b; border-color: #d99a2b; }
+.person-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 10.5px; font-weight: 700; }
+.av-0 { background: #e3ecfb; color: #2454c7; } .av-1 { background: #fcf0d9; color: #8a5a10; } .av-2 { background: #ede9f8; color: #54468f; }
+.av-3 { background: #fbe9e7; color: #9b3d2c; } .av-4 { background: #e2f2ee; color: #146353; }
+.state { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #eef1f6; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.state.present { background: var(--good-soft); color: var(--good); }
+.state.on-leave { background: var(--warn-soft); color: var(--warn); }
 .app-content .week :is(th, td):not(:first-child) { text-align: center; width: 9%; }
-.app-content .week .is-today { background: #f7f6f3; }
-.week b { display: inline-block; min-width: 38px; padding: 3px 0; border-radius: 4px; font-weight: 600; background: rgba(15, 107, 87, calc(.08 + var(--fill) * .32)); }
-.week em { color: #b4b7b0; font-style: normal; }
-.todo, .holidays { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
-.todo li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.app-content .week .is-today { background: var(--hover); }
+.week b { display: inline-block; min-width: 38px; padding: 3px 0; border-radius: 6px; font-weight: 600; background: rgba(36, 84, 199, calc(.08 + var(--fill) * .26)); }
+.week em { color: #a5afbd; font-style: normal; }
+.todo, .holidays { list-style: none; margin: 0; padding: 0; }
+.todo li, .holidays li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.todo li { justify-content: space-between; }
 .todo strong { display: block; font-size: 13.5px; font-weight: 600; }
 .todo small { color: var(--muted); }
 .todo a { font-size: 13px; font-weight: 600; }
-.mini { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line-strong); }
-.app-content .mini td { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mini { width: 100%; }
+.app-content .mini td { padding: 9px 0; }
 .mini td:nth-child(2) { width: 40px; text-align: center; color: var(--muted); }
 .mini td:last-child { text-align: right; }
 .mini .total td { font-weight: 700; border-bottom: none; }
-.holidays li { display: flex; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.holidays time { width: 52px; color: var(--muted); }
-.dash-empty { margin: 0; padding: 10px 0; border-top: 1px solid var(--line-strong); color: var(--muted); }
-@media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr; } }
+.holidays time { min-width: 52px; padding: 3px 0; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; text-align: center; }
+.dash-empty { margin: 0; color: var(--muted); }
+
+/* ---------- 9. tablets and phones ---------- */
+@media (max-width: 1100px) {
+    .dash-grid { grid-template-columns: minmax(0, 1fr); }
+    .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash .summary a:nth-child(odd) { border-left: none; }
+    .dash .summary a:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .app-content .company-holiday-page { grid-template-columns: minmax(0, 1fr); }
+    .app-content .company-holiday-page > section { margin-bottom: 16px; }
+    .app-content .onboarding-page:has(.ts-table-wrap, .ts-empty) form .onboarding-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 900px) {
     .app-main, .app-layout.sidebar-collapsed .app-main { margin-left: 0; }
     .app-content > div { padding: 16px 14px 0; }
 }
-
-/* ---- same look on the older pages ---- */
-.app-content { background: var(--bg); display: flow-root; }
-.app-content > div { margin-top: 0 !important; background: var(--bg); }
-.app-content .employee-table :is(td button, td a) { background: #fff; border: 1px solid var(--line-strong); color: var(--text); }
-.app-content .employee-table :is(td button, td a):hover { background: var(--side-bg); }
-.app-content .employee-table td [class*="delete"] { color: #a5301f; }
-.app-content .employee-table :is([class*="avatar"]) { background: var(--accent-soft); color: var(--accent); }
-.app-content :is(.prev-button, .next-button, .calendar-header button) { background: #fff; border: 1px solid var(--line-strong); color: var(--text); }
-
-/* ---- leave page: form and list share one width ---- */
-.app-content .leave-page :is(.leave-form-container, .leave-list-container) { width: auto; max-width: none; margin: 0 0 20px; }
-.app-content .leave-page .leave-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; max-width: none; }
-.app-content .leave-page .leave-form > * { margin: 0; min-width: 0; }
-.app-content .leave-page .leave-form > :is(div:has(textarea), p) { grid-column: 1 / -1; }
-.app-content .leave-page .leave-form > button { grid-column: 1 / -1; justify-self: end; width: auto; padding-inline: 18px; }
-@media (max-width: 700px) { .app-content .leave-page .leave-form { grid-template-columns: 1fr; } }
-
-/* ---- calendar: white days with a thin status line, not solid blocks ---- */
-.app-content .calendar-day:is(.present, .absent, .leave, .holiday) { background: #fff; border: 1px solid var(--line); color: var(--text); }
-.app-content .calendar-day.present { box-shadow: inset 0 -3px 0 var(--accent); }
-.app-content .calendar-day.absent { box-shadow: inset 0 -3px 0 #c4554a; }
-.app-content .calendar-day.leave { box-shadow: inset 0 -3px 0 #d99a2b; }
-.app-content .calendar-day.holiday { background: var(--side-bg); color: var(--muted); }
-.app-content .calendar-day.selected, .app-content .calendar-day.today { border-color: var(--text); }
-.app-content .calendar-legend .present-dot { background: var(--accent); }
-.app-content .calendar-legend .absent-dot { background: #c4554a; }
-.app-content .calendar-legend .leave-dot { background: #d99a2b; }
-.app-content .calendar-legend .holiday-dot { background: #d5d2cb; }
-
-/* ---- phones: each table row becomes a small card, nothing hidden off screen ---- */
 @media (max-width: 700px) {
+    .app-content .leave-page .leave-form { grid-template-columns: 1fr; }
+    .app-content .calendar-day { min-height: 40px; }
+    .app-content .calendar-day::after { display: none; }
+
+    /* each table row becomes a small card, nothing hidden off screen */
     .app-content .employee-table-container { overflow: visible; }
     .app-content .employee-table, .app-content .employee-table tbody, .app-content .dash-table:not(.week), .app-content .dash-table:not(.week) tbody { display: block; width: 100%; min-width: 0; }
     .app-content .employee-table thead, .app-content .dash-table:not(.week) thead { display: none; }
-    .app-content .employee-table tr, .app-content .dash-table:not(.week) tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 12px; border-bottom: 1px solid var(--line); }
+    .app-content .employee-table tr, .app-content .dash-table:not(.week) tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
     .app-content .employee-table td, .app-content .dash-table:not(.week) td { display: block; width: auto; min-width: 0; padding: 0; border: none; text-align: left; overflow-wrap: anywhere; }
+    .app-content .employee-table tr { padding: 12px; }
     .app-content .employee-table td::before, .app-content .dash-table:not(.week) td::before { display: block; font-size: 11px; color: var(--muted); }
-
-    /* employee list: name, email, then department / age / salary, then buttons */
     .app-content .employee-table td:is(:nth-child(1), :nth-child(2), :nth-child(6)) { grid-column: 1 / -1; }
     .app-content .employee-table td:nth-child(3)::before { content: "Department"; }
     .app-content .employee-table td:nth-child(4)::before { content: "Age"; }
     .app-content .employee-table td:nth-child(5)::before { content: "Salary"; }
-
-    /* dashboard attendance: name, status, then department / in / out */
     .app-content .dash-table:not(.week) td:first-child { grid-column: span 2; }
-    .app-content .dash-table:not(.week) td:nth-child(5) { grid-column: 3; grid-row: 1; }
+    .app-content .dash-table:not(.week) td:nth-child(5) { grid-column: 3; grid-row: 1; justify-self: end; }
     .app-content .dash-table:not(.week) td:nth-child(2)::before { content: "Department"; }
     .app-content .dash-table:not(.week) td:nth-child(3)::before { content: "In"; }
     .app-content .dash-table:not(.week) td:nth-child(4)::before { content: "Out"; }
 }
-/* let the weekly table scroll inside its box instead of widening the page */
-@media (max-width: 1100px) { .dash-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* a filter bar that already sits inside a box does not need its own box */
+.app-content :is(.holiday-list-card, .leave-list-container, .onboarding-card) .fb { border: none; box-shadow: none; padding: 0; margin: 0 0 12px; }
+.app-content :is(.holiday-list-card, .leave-list-container, .onboarding-card) .fb-tabs { margin: 0; padding: 0; }
+.app-content :is(.holiday-form-card, .holiday-list-card) h2 { margin: 0 0 14px; }
+.app-content .queue-employee-info em { color: var(--muted); font-style: normal; }
