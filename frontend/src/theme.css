@@ -183,3 +183,37 @@ body { background: var(--bg); color: var(--text); font-size: 14px; }
 .app-content :is(button[type="submit"], .employee-checkin-button) { background: var(--accent); border-color: var(--accent); color: #fff; }
 .app-content :is(button[type="submit"], .employee-checkin-button):disabled { opacity: .5; }
 .app-content .sidebar-section-title, .sidebar-section-title { padding: 0; }
+
+/* ---- dashboard summary strip and status colours ---- */
+.dash-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.dash a.dash-figure { display: grid; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid #8a919c; border-radius: var(--r); color: var(--text); text-decoration: none; }
+.dash a.dash-figure:hover { border-color: var(--line-strong); text-decoration: none; }
+.dash-figure small { color: var(--muted); font-size: 12.5px; }
+.dash-figure strong { font-size: 26px; line-height: 1.2; font-weight: 650; }
+.dash a.dash-figure.green { border-left-color: #1f8a4c; }
+.dash a.dash-figure.amber { border-left-color: #c27c0e; }
+.dash a.dash-figure.red { border-left-color: #c0392b; }
+.dash a.dash-figure.blue { border-left-color: var(--accent); }
+.dash-column { display: grid; gap: 16px; min-width: 0; }
+.app-content .dash-box-head { background: #fafbfc; }
+.dash-status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #eceef2; color: #4b525c; }
+.dash-status.present { background: #e3f4e9; color: #17703c; }
+.dash-status.on-leave { background: #fdf0d8; color: #8a5a06; }
+.dash-status.not-checked-in { background: #fbe9e7; color: #a5301f; }
+.dash-list li.dash-dept { flex-wrap: wrap; row-gap: 5px; }
+.dash-dept i { display: block; flex-basis: 100%; height: 6px; margin-right: auto; background: var(--accent); border-radius: 3px; }
+
+/* ---- sidebar: solid dark, so the page has a clear frame ---- */
+.app-sidebar { background: #1c2536; border-right: none; }
+.sidebar-brand { border-bottom-color: #2d3850; margin-bottom: 0; }
+.sidebar-brand strong, .sidebar-user-info strong { color: #fff; }
+.sidebar-user-info span, .app-content .sidebar-section-title, .sidebar-section-title { color: #8d99b0; }
+.sidebar-section { margin-top: 0; padding-top: 0; }
+.sidebar-link, .sidebar-logout { color: #c3cbdb; }
+.sidebar-link:hover, .sidebar-logout:hover { background: #28334a; color: #fff; }
+.sidebar-link.active, .sidebar-link.active:hover { background: var(--accent); color: #fff; }
+.sidebar-bottom { border-top-color: #2d3850; }
+
+/* department bars: width follows head count */
+.dash-list li.dash-dept { display: grid; grid-template-columns: 1fr auto; row-gap: 5px; }
+.dash-dept i { grid-column: 1 / -1; }

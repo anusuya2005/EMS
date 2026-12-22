@@ -34,9 +34,11 @@ function Dashboard() {
             get(`/attendance/admin?month=${today.slice(0, 7)}`),
             get("/leave/admin"),
             get("/users/admin/onboarding"),
-            get("/company-holidays")
+            get("/company-holidays"),
+            get("/timesheets/admin")
         ])
-            .then(([employees, attendance, leave, onboarding, holidays]) => setData({
+            .then(([employees, attendance, leave, onboarding, holidays, timesheets]) => setData({
+                entries: timesheets.entries || [],
                 employees: Array.isArray(employees) ? employees : employees.employees || [],
                 attendance: attendance.attendance || [],
                 leaves: leave.leaves || [],
@@ -49,7 +51,7 @@ function Dashboard() {
     if (error) return <div className="dash"><p>{error}</p></div>;
     if (!data) return <div className="dash"><p>Loading…</p></div>;
 
-    const { employees, attendance, leaves, applications, holidays } = data;
+    const { employees, attendance, leaves, applications, holidays, entries } = data;
     const pendingLeaves = leaves.filter((leave) => leave.status === "Pending");
     const toReview = applications.filter((employee) => employee.onboardingStatus === "Submitted");
     const holidayToday = holidays.find((holiday) => holiday.date?.slice(0, 10) === today);
@@ -72,6 +74,32 @@ function Dashboard() {
     });
     const count = (status) => rows.filter((row) => row.status === status).length;
 
+    // Hours logged since Monday
+    const monday = new Date(`${today}T00:00:00Z`);
+    monday.setUTCDate(monday.getUTCDate() - ((weekDay + 6) % 7));
+    const weekHours = entries
+        .filter((entry) => entry.date >= monday.toISOString().slice(0, 10) && entry.date <= today)
+        .reduce((total, entry) => total + entry.hours, 0);
+
+    // Head count and salary for each department
+    const departments = Object.values(employees.reduce((all, employee) => {
+        const name = employee.department?.trim() || "Not assigned";
+        all[name] = all[name] || { name, people: 0, salary: 0 };
+        all[name].people += 1;
+        all[name].salary += Number(employee.salary) || 0;
+        return all;
+    }, {})).sort((a, b) => b.people - a.people);
+
+    const rupees = (value) => `₹${value.toLocaleString("en-IN")}`;
+
+    const summary = [
+        { label: "Employees", value: employees.length, to: "/employees" },
+        { label: "Present today", value: count("Present"), to: "/admin-attendance", tone: "green" },
+        { label: "On leave today", value: count("On leave"), to: "/admin-leaves", tone: "amber" },
+        { label: "Not checked in", value: count("Not checked in"), to: "/admin-attendance", tone: "red" },
+        { label: "Hours logged this week", value: Math.round(weekHours * 100) / 100, to: "/admin-timesheets", tone: "blue" }
+    ];
+
     return (
         <div className="dash">
             <header className="dash-header">
@@ -81,7 +109,17 @@ function Dashboard() {
                 </span>
             </header>
 
+            <div className="dash-summary">
+                {summary.map((item) => (
+                    <Link key={item.label} to={item.to} className={`dash-figure ${item.tone || ""}`}>
+                        <small>{item.label}</small>
+                        <strong>{item.value}</strong>
+                    </Link>
+                ))}
+            </div>
+
             <div className="dash-grid">
+                <div className="dash-column">
                 <section className="dash-box">
                     <div className="dash-box-head">
                         <h2>Attendance today</h2>
@@ -102,13 +140,39 @@ function Dashboard() {
                                     <td>{employee.department || "—"}</td>
                                     <td>{clockTime(record?.sessions?.[0]?.checkIn || record?.checkIn)}</td>
                                     <td>{clockTime(record?.checkOut)}</td>
-                                    <td><span className={`dash-status ${status === "Present" ? "ok" : ""}`}>{status}</span></td>
+                                    <td><span className={`dash-status ${status.toLowerCase().replaceAll(" ", "-")}`}>{status}</span></td>
                                 </tr>
                             ))}
                             {rows.length === 0 && <tr><td colSpan="5">No employees yet.</td></tr>}
                         </tbody>
                     </table>
                 </section>
+
+                <section className="dash-box">
+                    <div className="dash-box-head">
+                        <h2>Latest timesheet entries</h2>
+                        <Link to="/admin-timesheets">All timesheets</Link>
+                    </div>
+                    {entries.length === 0 ? <p className="dash-empty">No entries yet.</p> : (
+                        <table className="dash-table">
+                            <thead>
+                                <tr><th>Employee</th><th>Date</th><th>Project</th><th>Task</th><th>Hours</th></tr>
+                            </thead>
+                            <tbody>
+                                {entries.slice(0, 6).map((entry) => (
+                                    <tr key={entry._id}>
+                                        <td>{entry.employeeName}</td>
+                                        <td>{shortDate(entry.date)}</td>
+                                        <td>{entry.project || "—"}</td>
+                                        <td>{entry.task}</td>
+                                        <td>{entry.hours}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+                </section>
+                </div>
 
                 <aside>
                     <section className="dash-box">
@@ -143,6 +207,22 @@ function Dashboard() {
                                 ))}
                             </ul>
                         )}
+                    </section>
+
+                    <section className="dash-box">
+                        <div className="dash-box-head">
+                            <h2>Departments</h2>
+                            <span>{rupees(departments.reduce((total, item) => total + item.salary, 0))} salary</span>
+                        </div>
+                        <ul className="dash-list">
+                            {departments.map((item) => (
+                                <li key={item.name} className="dash-dept">
+                                    <span>{item.name}</span>
+                                    <small>{item.people} · {rupees(item.salary)}</small>
+                                    <i style={{ width: `${(item.people / employees.length) * 100}%` }} />
+                                </li>
+                            ))}
+                        </ul>
                     </section>
 
                     <section className="dash-box">
