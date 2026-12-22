@@ -2,29 +2,60 @@
 import { Fragment } from "react";
 import { NavLink } from "react-router-dom";
 
+function Icon({ type }) {
+    const paths = {
+        dashboard: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
+        employees: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
+        add: <><path d="M12 5v14M5 12h14" /></>,
+        leave: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
+        attendance: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+        calendar: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /><path d="m9 15 2 2 4-4" /></>,
+        holidays: <><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></>,
+        logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
+        menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
+        close: <><path d="m18 6-12 12M6 6l12 12" /></>
+    };
+
+    return (
+        <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            {paths[type]}
+        </svg>
+    );
+}
+
 function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
     const adminLinks = [
-        { to: "/", label: "Dashboard", end: true, group: "General" },
-        { to: "/employees", label: "Employees", group: "People" },
-        { to: "/add-employee", label: "Add employee", group: "People" },
-        { to: "/admin-onboarding", label: "Onboarding", group: "People" },
-        { to: "/admin-leaves", label: "Leave requests", group: "Time" },
-        { to: "/admin-timesheets", label: "Timesheets", group: "Time" },
-        { to: "/admin-attendance", label: "Attendance", group: "Time" },
-        { to: "/admin-attendance-calendar", label: "Calendar", group: "Time" },
-        { to: "/company-holidays", label: "Holidays", group: "Company" }
+        { to: "/", icon: "dashboard", label: "Dashboard", end: true, group: "General" },
+        { to: "/employees", icon: "employees", label: "Employees", group: "People" },
+        { to: "/add-employee", icon: "add", label: "Add employee", group: "People" },
+        { to: "/admin-onboarding", icon: "employees", label: "Onboarding", group: "People" },
+        { to: "/admin-leaves", icon: "leave", label: "Leave requests", group: "Time" },
+        { to: "/admin-timesheets", icon: "attendance", label: "Timesheets", group: "Time" },
+        { to: "/admin-attendance", icon: "attendance", label: "Attendance", group: "Time" },
+        { to: "/admin-attendance-calendar", icon: "calendar", label: "Calendar", group: "Time" },
+        { to: "/company-holidays", icon: "holidays", label: "Holidays", group: "Company" }
     ];
 
     const employeeLinks = (!user?.onboardingStatus || user?.onboardingStatus === "Approved")
         ? [
-            { to: "/employee-dashboard", label: "Home" },
-            { to: "/my-profile", label: "Profile" },
-            { to: "/my-leave", label: "Leave" },
-            { to: "/my-timesheet", label: "Timesheet" },
-            { to: "/attendance-calendar", label: "Calendar" }
+            { to: "/employee-dashboard", icon: "dashboard", label: "Home" },
+            { to: "/my-profile", icon: "employees", label: "Profile" },
+            { to: "/my-leave", icon: "leave", label: "Leave" },
+            { to: "/my-timesheet", icon: "attendance", label: "Timesheet" },
+            { to: "/attendance-calendar", icon: "calendar", label: "Calendar" }
         ]
         : [
-            { to: "/onboarding", label: "Onboarding" }
+            { to: "/onboarding", icon: "employees", label: "Onboarding" }
         ];
 
     const links = user?.role === "admin" ? adminLinks : employeeLinks;
@@ -41,6 +72,7 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
 
             <aside className={`app-sidebar ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "mobile-visible" : ""}`}>
                 <div className="sidebar-brand">
+                    <span className="brand-mark">EM</span>
                     <strong>Employee Management</strong>
                 </div>
 
@@ -60,6 +92,7 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
                                     `sidebar-link ${isActive ? "active" : ""}`
                                 }
                             >
+                                <span className="sidebar-icon"><Icon type={link.icon} /></span>
                                 <span className="sidebar-link-label">{link.label}</span>
                             </NavLink>
                             </Fragment>

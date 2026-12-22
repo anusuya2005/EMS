@@ -499,7 +499,7 @@ function EmployeeDashboard() {
                                     <div style={{
                                         height: "100%",
                                         width: `${targetProgress}%`,
-                                        background: "#2563eb",
+                                        background: "var(--accent)",
                                         borderRadius: "20px",
                                         transition: "width 0.3s ease"
                                     }} />
