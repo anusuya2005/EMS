@@ -1,43 +1,50 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { startDate } from "../utils/startDate";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-// Today's date in India, written as YYYY-MM-DD (the same format the server uses)
-const todayText = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-
-const shortDate = (value) => value
-    ? new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-    : "—";
-
-const clockTime = (value) => value
-    ? new Date(value).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" })
-    : "—";
-
+// ---------- small helpers ----------
+const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem("token")}` });
+const idOf = (value) => (value && typeof value === "object" ? value._id : value);
+const dayText = (date) => date.toISOString().slice(0, 10);
+const addDays = (day, amount) => {
+    const date = new Date(`${day}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + amount);
+    return dayText(date);
+};
+const weekDayOf = (day) => new Date(`${day}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+const format = (value, options) =>
+    value ? new Date(value).toLocaleDateString("en-IN", options) : "";
+const shortDate = (value) => format(value, { day: "numeric", month: "short" });
+const clockTime = (value) =>
+    value ? new Date(value).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" }) : "—";
+const round = (value) => Math.round(value * 100) / 100;
 const initials = (name = "") => name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-
-// Same name always gets the same soft colour
+// The same name always gets the same soft colour
 const tint = (name = "") => `av-${[...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 5}`;
 
-const Person = ({ name, to }) => (
+const Person = ({ employee }) => (
     <span className="person">
-        <span className={`person-mark ${tint(name)}`}>{initials(name)}</span>
-        {to ? <Link to={to}>{name}</Link> : <span>{name}</span>}
+        <span className={`person-mark ${tint(employee.name)}`}>{initials(employee.name)}</span>
+        <Link to={`/employees/${employee._id}`}>{employee.name}</Link>
     </span>
 );
 
-const idOf = (value) => String(value && typeof value === "object" ? value._id : value || "");
-
 function Dashboard() {
+    // Today's date in India, like 2026-12-22
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
     const [data, setData] = useState(null);
     const [error, setError] = useState("");
-    const today = todayText();
+    const [version, setVersion] = useState(0); // change this number to load the data again
+    const [asking, setAsking] = useState(null); // the leave waiting for a "yes"
+    const [notice, setNotice] = useState("");
 
     useEffect(() => {
-        const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
         const get = async (path) => {
-            const response = await fetch(`${API}${path}`, { headers });
-            if (!response.ok) throw new Error("Could not load the dashboard. Reload the page to try again.");
+            const response = await fetch(`${API}${path}`, { headers: authHeaders() });
+            if (!response.ok) throw new Error("Could not load the dashboard. Please refresh the page.");
             return response.json();
         };
 
@@ -47,76 +54,100 @@ function Dashboard() {
             get("/leave/admin"),
             get("/users/admin/onboarding"),
             get("/company-holidays"),
-            get("/timesheets/admin")
+            get(`/timesheets/admin?from=${addDays(today, -21)}`) // only the last three weeks
         ])
-            .then(([employees, attendance, leave, onboarding, holidays, timesheets]) => setData({
-                entries: timesheets.entries || [],
-                employees: Array.isArray(employees) ? employees : employees.employees || [],
-                attendance: attendance.attendance || [],
-                leaves: leave.leaves || [],
-                applications: onboarding.employees || [],
-                holidays: holidays.holidays || []
-            }))
+            .then(([employees, attendance, leave, onboarding, holidays, timesheets]) => {
+                setData({
+                    employees,
+                    attendance: attendance.attendance || [],
+                    leaves: leave.leaves || [],
+                    applications: onboarding.employees || [],
+                    holidays: holidays.holidays || [],
+                    entries: timesheets.entries || []
+                });
+            })
             .catch((err) => setError(err.message));
-    }, [today]);
+    }, [today, version]);
+
+    // Approve or reject a leave request without leaving the dashboard
+    const reviewLeave = async ({ id, status }) => {
+        setAsking(null);
+        try {
+            const response = await fetch(`${API}/leave/${id}/status`, {
+                method: "PATCH",
+                headers: { ...authHeaders(), "Content-Type": "application/json" },
+                body: JSON.stringify({ status })
+            });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body.message || "Could not update the request.");
+            setNotice(`Leave ${status.toLowerCase()}.`);
+        } catch (err) {
+            setNotice(err.message);
+        }
+        setVersion((number) => number + 1);
+    };
 
     if (error) return <div className="dash"><p>{error}</p></div>;
     if (!data) return <div className="dash"><p>Loading…</p></div>;
 
     const { employees, attendance, leaves, applications, holidays, entries } = data;
-    const holidayToday = holidays.find((holiday) => holiday.date?.slice(0, 10) === today);
-    const weekDay = new Date(`${today}T00:00:00Z`).getUTCDay();
-    const dayOff = holidayToday ? holidayToday.name : weekDay === 0 || weekDay === 6 ? "Weekend" : "";
-    const upcoming = holidays
-        .filter((holiday) => holiday.date?.slice(0, 10) >= today)
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, 3);
 
-    // ---- Where is everyone today? ----
-    const rows = employees.map((employee) => {
-        const record = attendance.find((item) =>
-            item.date?.slice(0, 10) === today && idOf(item.employeeId) === employee._id && item.status === "Present");
-        const onLeave = leaves.find((leave) =>
+    // ---------- working days ----------
+    const holidayOn = (day) => holidays.find((holiday) => holiday.date?.slice(0, 10) === day);
+    const isDayOff = (day) => weekDayOf(day) === 0 || weekDayOf(day) === 6 || Boolean(holidayOn(day));
+    const dayOff = holidayOn(today)?.name || (isDayOff(today) ? "Weekend" : "");
+    let lastWorkDay = addDays(today, -1);
+    while (isDayOff(lastWorkDay)) lastWorkDay = addDays(lastWorkDay, -1);
+
+    // ---------- where is everyone today? ----------
+    const leaveOn = (employee, day) =>
+        leaves.find((leave) =>
             leave.status === "Approved" && idOf(leave.employeeId) === employee._id &&
-            leave.startDate.slice(0, 10) <= today && leave.endDate.slice(0, 10) >= today);
-        const status = record ? "Present" : onLeave ? "On leave" : dayOff ? "Day off" : "Not checked in";
-        return { employee, record, status };
-    });
+            leave.startDate.slice(0, 10) <= day && leave.endDate.slice(0, 10) >= day);
+
+    const order = { Present: 0, "On leave": 1, "Not checked in": 2, "Day off": 2 };
+    const rows = employees
+        .map((employee) => {
+            const record = attendance.find((item) =>
+                item.date?.slice(0, 10) === today && idOf(item.employeeId) === employee._id && item.status === "Present");
+            const status = record ? "Present" : leaveOn(employee, today) ? "On leave" : dayOff ? "Day off" : "Not checked in";
+            return { employee, record, status };
+        })
+        .sort((a, b) => order[a.status] - order[b.status]);
     const count = (status) => rows.filter((row) => row.status === status).length;
+    const onLeaveNames = rows.filter((row) => row.status === "On leave").map((row) => row.employee.name);
 
-    // ---- Timesheet hours, Monday to Sunday ----
-    const monday = new Date(`${today}T00:00:00Z`);
-    monday.setUTCDate(monday.getUTCDate() - ((weekDay + 6) % 7));
-    const week = Array.from({ length: 7 }, (_, index) => {
-        const day = new Date(monday);
-        day.setUTCDate(monday.getUTCDate() + index);
-        return day.toISOString().slice(0, 10);
-    });
-    const round = (value) => Math.round(value * 100) / 100;
-    const hoursFor = (employee, day) => round(entries
-        .filter((entry) => entry.date === day && entry.employeeName === employee.name)
-        .reduce((total, entry) => total + entry.hours, 0));
-    // Saturday and Sunday only appear if someone logged work on them
-    const days = week.filter((day, index) => index < 5 || entries.some((entry) => entry.date === day));
-    const weekTotal = round(entries
-        .filter((entry) => week.includes(entry.date))
-        .reduce((total, entry) => total + entry.hours, 0));
+    // ---------- timesheets ----------
+    const monday = addDays(today, -((weekDayOf(today) + 6) % 7));
+    const hoursBetween = (from, to) =>
+        round(entries.filter((entry) => entry.date >= from && entry.date <= to).reduce((total, entry) => total + entry.hours, 0));
+    const weekTotal = hoursBetween(monday, addDays(monday, 6));
+    const lastWeekTotal = hoursBetween(addDays(monday, -7), addDays(monday, -1));
 
-    // ---- One list of things the admin has to deal with ----
+    // Who worked on the last working day but has not filled in a timesheet?
+    const approved = (employee) => !employee.onboardingStatus || employee.onboardingStatus === "Approved";
+    const missing = employees.filter((employee) =>
+        approved(employee) &&
+        startDate(employee) <= lastWorkDay &&
+        !leaveOn(employee, lastWorkDay) &&
+        !entries.some((entry) => entry.employeeId === employee._id && entry.date === lastWorkDay));
+
+    // ---------- things the admin has to do ----------
+    const pendingLeaves = leaves.filter((leave) => leave.status === "Pending");
     const tasks = [
-        ...leaves.filter((leave) => leave.status === "Pending").map((leave) => ({
+        ...pendingLeaves.map((leave) => ({
             key: leave._id,
+            leaveId: leave._id,
             title: `${leave.employeeId?.name || "Unknown"} asked for ${leave.leaveType.toLowerCase()} leave`,
-            detail: `${shortDate(leave.startDate)} to ${shortDate(leave.endDate)}`,
-            to: "/admin-leaves", action: "Review"
+            detail: `${shortDate(leave.startDate)} to ${shortDate(leave.endDate)}${leave.reason ? ` · ${leave.reason}` : ""}`
         })),
         ...applications.filter((item) => item.onboardingStatus === "Submitted").map((item) => ({
             key: item._id,
             title: `${item.name} sent onboarding details`,
             detail: `Sent ${shortDate(item.onboardingSubmittedAt)}`,
-            to: "/admin-onboarding", action: "Check"
+            to: "/admin-onboarding", action: "Review"
         })),
-        ...employees.filter((item) => !item.department || !Number(item.salary)).map((item) => ({
+        ...employees.filter((item) => approved(item) && (!item.department || !Number(item.salary))).map((item) => ({
             key: `missing-${item._id}`,
             title: `${item.name}'s record is incomplete`,
             detail: [!item.department && "No department", !Number(item.salary) && "No salary"].filter(Boolean).join(", "),
@@ -124,15 +155,17 @@ function Dashboard() {
         }))
     ];
 
-    const departments = Object.values(employees.reduce((all, employee) => {
+    // ---------- small lists ----------
+    const onboardingCount = employees.filter((employee) => !approved(employee)).length;
+    const departments = {};
+    employees.forEach((employee) => {
         const name = employee.department?.trim() || "Not assigned";
-        all[name] = all[name] || { name, people: 0, salary: 0 };
-        all[name].people += 1;
-        all[name].salary += Number(employee.salary) || 0;
-        return all;
-    }, {})).sort((a, b) => b.people - a.people);
-    const rupees = (value) => `₹${value.toLocaleString("en-IN")}`;
-    const dayName = (day, options) => new Date(`${day}T00:00:00`).toLocaleDateString("en-IN", options);
+        departments[name] = (departments[name] || 0) + 1;
+    });
+    const upcoming = holidays
+        .filter((holiday) => holiday.date?.slice(0, 10) >= today)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(0, 3);
 
     return (
         <div className="dash">
@@ -140,19 +173,19 @@ function Dashboard() {
                 <div>
                     <h1>Dashboard</h1>
                     <p>
-                        {dayName(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                        {format(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                         {dayOff && ` · ${dayOff}`}
                     </p>
                 </div>
                 <Link to="/add-employee" className="btn">Add employee</Link>
             </header>
 
-            {/* The four numbers an admin checks first */}
+            {/* Four numbers; each one opens its page */}
             <nav className="summary" aria-label="Today at a glance">
                 <Link to="/employees">
                     <span>Employees</span>
                     <strong>{employees.length}</strong>
-                    <small>View all</small>
+                    <small>{onboardingCount ? `${onboardingCount} still onboarding` : "All onboarded"}</small>
                 </Link>
                 <Link to="/admin-attendance">
                     <span>Present today</span>
@@ -161,13 +194,13 @@ function Dashboard() {
                 </Link>
                 <Link to="/admin-leaves">
                     <span>On leave today</span>
-                    <strong>{count("On leave")}</strong>
-                    <small>{leaves.filter((leave) => leave.status === "Pending").length} waiting for approval</small>
+                    <strong>{onLeaveNames.length}</strong>
+                    <small>{onLeaveNames.length ? onLeaveNames.slice(0, 2).join(", ") : "No one"}</small>
                 </Link>
                 <Link to="/admin-timesheets">
                     <span>Hours this week</span>
                     <strong>{weekTotal}</strong>
-                    <small>From timesheets</small>
+                    <small>{lastWeekTotal} last week</small>
                 </Link>
             </nav>
 
@@ -175,91 +208,76 @@ function Dashboard() {
                 <div className="dash-main">
                     <section>
                         <div className="sec-head">
+                            <h2>Needs your action {tasks.length > 0 && <span>{tasks.length}</span>}</h2>
+                        </div>
+                        {notice && <p className="dash-notice" role="status">{notice}</p>}
+                        {tasks.length === 0 ? <p className="dash-empty">Nothing is waiting for you.</p> : (
+                            <ul className="todo">
+                                {tasks.slice(0, 6).map((task) => (
+                                    <li key={task.key}>
+                                        <div><strong>{task.title}</strong><small>{task.detail}</small></div>
+                                        {!task.leaveId ? <Link to={task.to}>{task.action}</Link>
+                                            : asking?.id === task.leaveId ? (
+                                                // second click, so nothing is approved by mistake
+                                                <span className="todo-buttons">
+                                                    <button type="button" className="yes" onClick={() => reviewLeave(asking)}>
+                                                        Confirm {asking.status === "Approved" ? "approve" : "reject"}
+                                                    </button>
+                                                    <button type="button" onClick={() => setAsking(null)}>Cancel</button>
+                                                </span>
+                                            ) : (
+                                                <span className="todo-buttons">
+                                                    <button type="button" className="yes" onClick={() => setAsking({ id: task.leaveId, status: "Approved" })}>Approve</button>
+                                                    <button type="button" onClick={() => setAsking({ id: task.leaveId, status: "Rejected" })}>Reject</button>
+                                                </span>
+                                            )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {tasks.length > 6 && <p className="dash-empty">And {tasks.length - 6} more.</p>}
+                    </section>
+
+                    <section>
+                        <div className="sec-head">
                             <h2>Today's attendance</h2>
                             <Link to="/admin-attendance">View records</Link>
                         </div>
                         <table className="dash-table">
                             <thead>
-                                <tr><th>Employee</th><th>Department</th><th>In</th><th>Out</th><th>Status</th></tr>
+                                <tr><th>Employee</th><th>In</th><th>Out</th><th>Status</th></tr>
                             </thead>
                             <tbody>
-                                {rows.map(({ employee, record, status }) => (
+                                {rows.slice(0, 5).map(({ employee, record, status }) => (
                                     <tr key={employee._id}>
-                                        <td><Person name={employee.name} to={`/employees/${employee._id}`} /></td>
-                                        <td>{employee.department || "—"}</td>
+                                        <td><Person employee={employee} /></td>
                                         <td>{clockTime(record?.sessions?.[0]?.checkIn || record?.checkIn)}</td>
                                         <td>{clockTime(record?.checkOut)}</td>
                                         <td><span className={`state ${status.toLowerCase().replaceAll(" ", "-")}`}>{status}</span></td>
                                     </tr>
                                 ))}
-                                {rows.length === 0 && <tr><td colSpan="5">No employees yet.</td></tr>}
+                                {rows.length === 0 && <tr><td colSpan="4">No employees yet.</td></tr>}
                             </tbody>
                         </table>
-                    </section>
-
-                    <section>
-                        <div className="sec-head">
-                            <h2>Hours this week</h2>
-                            <Link to="/admin-timesheets">All entries</Link>
-                        </div>
-                        <table className="dash-table week">
-                            <thead>
-                                <tr>
-                                    <th>Employee</th>
-                                    {days.map((day) => (
-                                        <th key={day} className={day === today ? "is-today" : ""}>{dayName(day, { weekday: "short", day: "numeric" })}</th>
-                                    ))}
-                                    <th>Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {employees.map((employee) => (
-                                    <tr key={employee._id}>
-                                        <td><Person name={employee.name} /></td>
-                                        {days.map((day) => {
-                                            const hours = hoursFor(employee, day);
-                                            return (
-                                                <td key={day} className={day === today ? "is-today" : ""}>
-                                                    {hours ? <b style={{ "--fill": Math.min(hours / 8, 1) }}>{hours}</b> : <em>–</em>}
-                                                </td>
-                                            );
-                                        })}
-                                        <td><strong>{round(days.reduce((total, day) => total + hoursFor(employee, day), 0))}</strong></td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        {rows.length > 5 && <p className="dash-more">{rows.length - 5} more in <Link to="/admin-attendance">attendance records</Link></p>}
                     </section>
                 </div>
 
                 <aside className="dash-side">
                     <section>
-                        <div className="sec-head"><h2>Needs attention {tasks.length > 0 && <span>{tasks.length}</span>}</h2></div>
-                        {tasks.length === 0 ? <p className="dash-empty">Nothing needs your attention.</p> : (
-                            <ul className="todo">
-                                {tasks.slice(0, 6).map((task) => (
-                                    <li key={task.key}>
-                                        <div><strong>{task.title}</strong><small>{task.detail}</small></div>
-                                        <Link to={task.to}>{task.action}</Link>
-                                    </li>
+                        <div className="sec-head">
+                            <h2>Missing timesheets {missing.length > 0 && <span>{missing.length}</span>}</h2>
+                            <Link to="/admin-timesheets">All entries</Link>
+                        </div>
+                        <p className="dash-empty">For {format(lastWorkDay, { weekday: "long", day: "numeric", month: "short" })}</p>
+                        {missing.length === 0 ? <p className="dash-empty">Everyone has filled it in.</p> : (
+                            <ul className="holidays">
+                                {missing.slice(0, 5).map((employee) => (
+                                    <li key={employee._id}><Person employee={employee} /></li>
                                 ))}
                             </ul>
                         )}
-                    </section>
-
-                    <section>
-                        <div className="sec-head"><h2>Departments</h2></div>
-                        <table className="mini">
-                            <tbody>
-                                {departments.map((item) => (
-                                    <tr key={item.name}><td>{item.name}</td><td>{item.people}</td><td>{rupees(item.salary)}</td></tr>
-                                ))}
-                                <tr className="total">
-                                    <td>Total</td><td>{employees.length}</td>
-                                    <td>{rupees(departments.reduce((total, item) => total + item.salary, 0))}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        {missing.length > 5 && <p className="dash-empty">And {missing.length - 5} more.</p>}
                     </section>
 
                     <section>
@@ -274,6 +292,17 @@ function Dashboard() {
                                 ))}
                             </ul>
                         )}
+                    </section>
+
+                    <section>
+                        <div className="sec-head"><h2>Departments</h2></div>
+                        <table className="mini">
+                            <tbody>
+                                {Object.entries(departments).sort((a, b) => b[1] - a[1]).map(([name, people]) => (
+                                    <tr key={name}><td>{name}</td><td>{people}</td></tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </section>
                 </aside>
             </div>

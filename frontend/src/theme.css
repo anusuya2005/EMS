@@ -212,10 +212,6 @@ button, input, select, textarea { font-family: inherit; }
 .state { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #eef1f6; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .state.present { background: var(--good-soft); color: var(--good); }
 .state.on-leave { background: var(--warn-soft); color: var(--warn); }
-.app-content .week :is(th, td):not(:first-child) { text-align: center; width: 9%; }
-.app-content .week .is-today { background: var(--hover); }
-.week b { display: inline-block; min-width: 38px; padding: 3px 0; border-radius: 6px; font-weight: 600; background: rgba(36, 84, 199, calc(.08 + var(--fill) * .26)); }
-.week em { color: #a5afbd; font-style: normal; }
 .todo, .holidays { list-style: none; margin: 0; padding: 0; }
 .todo li, .holidays li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .todo li { justify-content: space-between; }
@@ -224,9 +220,7 @@ button, input, select, textarea { font-family: inherit; }
 .todo a { font-size: 13px; font-weight: 600; }
 .mini { width: 100%; }
 .app-content .mini td { padding: 9px 0; }
-.mini td:nth-child(2) { width: 40px; text-align: center; color: var(--muted); }
 .mini td:last-child { text-align: right; }
-.mini .total td { font-weight: 700; border-bottom: none; }
 .holidays time { min-width: 52px; padding: 3px 0; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; text-align: center; }
 .dash-empty { margin: 0; color: var(--muted); }
 
@@ -251,21 +245,20 @@ button, input, select, textarea { font-family: inherit; }
 
     /* each table row becomes a small card, nothing hidden off screen */
     .app-content .employee-table-container { overflow: visible; }
-    .app-content .employee-table, .app-content .employee-table tbody, .app-content .dash-table:not(.week), .app-content .dash-table:not(.week) tbody { display: block; width: 100%; min-width: 0; }
-    .app-content .employee-table thead, .app-content .dash-table:not(.week) thead { display: none; }
-    .app-content .employee-table tr, .app-content .dash-table:not(.week) tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
-    .app-content .employee-table td, .app-content .dash-table:not(.week) td { display: block; width: auto; min-width: 0; padding: 0; border: none; text-align: left; overflow-wrap: anywhere; }
+    .app-content .employee-table, .app-content .employee-table tbody, .app-content .dash-table, .app-content .dash-table tbody { display: block; width: 100%; min-width: 0; }
+    .app-content .employee-table thead, .app-content .dash-table thead { display: none; }
+    .app-content .employee-table tr, .app-content .dash-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+    .app-content .employee-table td, .app-content .dash-table td { display: block; width: auto; min-width: 0; padding: 0; border: none; text-align: left; overflow-wrap: anywhere; }
     .app-content .employee-table tr { padding: 12px; }
-    .app-content .employee-table td::before, .app-content .dash-table:not(.week) td::before { display: block; font-size: 11px; color: var(--muted); }
+    .app-content .employee-table td::before, .app-content .dash-table td::before { display: block; font-size: 11px; color: var(--muted); }
     .app-content .employee-table td:is(:nth-child(1), :nth-child(2), :nth-child(6)) { grid-column: 1 / -1; }
     .app-content .employee-table td:nth-child(3)::before { content: "Department"; }
     .app-content .employee-table td:nth-child(4)::before { content: "Age"; }
     .app-content .employee-table td:nth-child(5)::before { content: "Salary"; }
-    .app-content .dash-table:not(.week) td:first-child { grid-column: span 2; }
-    .app-content .dash-table:not(.week) td:nth-child(5) { grid-column: 3; grid-row: 1; justify-self: end; }
-    .app-content .dash-table:not(.week) td:nth-child(2)::before { content: "Department"; }
-    .app-content .dash-table:not(.week) td:nth-child(3)::before { content: "In"; }
-    .app-content .dash-table:not(.week) td:nth-child(4)::before { content: "Out"; }
+    .app-content .dash-table td:first-child { grid-column: span 2; }
+    .app-content .dash-table td:nth-child(4) { grid-column: 3; grid-row: 1; justify-self: end; }
+    .app-content .dash-table td:nth-child(2)::before { content: "In"; }
+    .app-content .dash-table td:nth-child(3)::before { content: "Out"; }
 }
 
 /* a filter bar that already sits inside a box does not need its own box */
@@ -273,3 +266,13 @@ button, input, select, textarea { font-family: inherit; }
 .app-content :is(.holiday-list-card, .leave-list-container, .onboarding-card) .fb-tabs { margin: 0; padding: 0; }
 .app-content :is(.holiday-form-card, .holiday-list-card) h2 { margin: 0 0 14px; }
 .app-content .queue-employee-info em { color: var(--muted); font-style: normal; }
+
+/* dashboard: approve / reject buttons and short notes */
+.dash .todo-buttons { display: flex; gap: 6px; flex: none; }
+.app-content .todo-buttons button { min-height: 30px; padding: 4px 12px; background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.app-content .todo-buttons button.yes { background: var(--accent); border-color: var(--accent); color: #fff; }
+.todo li > div { min-width: 0; overflow-wrap: anywhere; }
+.dash-notice { margin: 0 0 8px; padding: 8px 12px; border-radius: var(--r); background: var(--accent-soft); font-size: 13px; font-weight: 600; }
+.dash-empty, .dash-more { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+.dash-more { margin: 10px 0 0; }
+.mini td:last-child { font-weight: 600; }
