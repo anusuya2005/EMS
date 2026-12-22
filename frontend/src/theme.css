@@ -1,0 +1,125 @@
+/* =========================================================
+   THEME – a plain, dense business-tool design.
+   Rules: neutral greys, ONE accent colour, 1px borders,
+   6px corners, no gradients, no glows, no lift animations.
+========================================================= */
+:root {
+    --bg: #f6f7f9; --surface: #fff; --line: #e3e5e9; --line-strong: #cfd3da;
+    --text: #1b1f24; --muted: #646c78; --accent: #1f5fbf; --accent-hover: #184c9a;
+    --r: 6px; --side: 232px; --background: #f6f7f9;
+}
+body { background: var(--bg); color: var(--text); font-size: 14px; }
+.app-main, .app-layout.sidebar-collapsed .app-main { background: var(--bg); }
+
+/* ---- sidebar: light, grouped ---- */
+.app-sidebar { width: var(--side); background: var(--surface); border-right: 1px solid var(--line); box-shadow: none; padding: 0 10px 10px; color: var(--text); }
+.app-main { margin-left: var(--side); }
+.sidebar-brand { height: 56px; min-height: 56px; margin: 0 -10px 6px; padding: 0 16px; border-bottom: 1px solid var(--line); gap: 10px; }
+.brand-logo { width: 28px; height: 28px; min-width: 28px; font-size: 14px; border-radius: var(--r); background: var(--text); color: #fff; box-shadow: none; }
+.brand-text h1, .brand-text h1 span { color: var(--text); font-size: 15px; letter-spacing: -.01em; }
+.brand-text p { color: var(--muted); font-size: 11px; letter-spacing: 0; }
+.sidebar-section { overflow-y: auto; }
+.sidebar-section-title { margin: 14px 8px 4px; color: #8a919c; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.sidebar-links { gap: 1px; }
+.sidebar-link, .sidebar-logout { min-height: 32px; height: 32px; padding: 0 8px; gap: 10px; border-radius: var(--r); background: none; box-shadow: none; border: none; color: #454c57; font-size: 13.5px; font-weight: 500; transform: none; }
+.sidebar-link:hover, .sidebar-logout:hover { background: #f0f1f4; color: var(--text); transform: none; }
+.sidebar-link.active, .sidebar-link.active:hover { background: #e9effa; color: var(--accent); box-shadow: none; font-weight: 600; }
+.sidebar-link.active::before, .sidebar-link.active::after { display: none; }
+.sidebar-icon svg { width: 16px; height: 16px; }
+.sidebar-bottom { border-top: 1px solid var(--line); padding-top: 8px; }
+.sidebar-user { background: none; border: none; padding: 6px 8px; }
+.sidebar-user-avatar { width: 28px; height: 28px; min-width: 28px; font-size: 12px; background: #e6e8ec; color: var(--text); box-shadow: none; }
+.sidebar-user-info strong { color: var(--text); } .sidebar-user-info span { color: var(--muted); }
+
+/* ---- top bar: slim, only the menu button and the user ---- */
+.app-topbar { height: 56px; min-height: 56px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: none; backdrop-filter: none; }
+.topbar-heading span { display: none; }
+.topbar-heading strong { font-size: 14px; font-weight: 600; }
+.topbar-avatar { width: 30px; height: 30px; font-size: 12px; background: #e6e8ec; color: var(--text); border: none; }
+
+/* ---- one page frame for every page ---- */
+.app-content { padding: 0 0 32px; }
+.app-content > * { animation: none; }
+.app-content > div { max-width: 1240px; margin: 0 auto; padding: 24px 28px 0; box-sizing: border-box; }
+.app-content h1, .app-content .employee-list-header h2, .app-content .admin-calendar-page > h2 { font-size: 20px; line-height: 1.3; font-weight: 650; letter-spacing: -.01em; color: var(--text); margin: 0 0 4px; }
+.app-content h2 { font-size: 15px; font-weight: 600; }
+.app-content h3 { font-size: 14px; font-weight: 600; }
+.onboarding-eyebrow, .attendance-breadcrumb, .change-password-eyebrow, .employee-dashboard-eyebrow, .employee-welcome-label { display: none; }
+.employee-list-header, .onboarding-header, .attendance-page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 0 0 16px; margin: 0 0 16px; border-bottom: 1px solid var(--line); background: none; box-shadow: none; }
+.employee-list-header p, .onboarding-header p, .attendance-page-header p { color: var(--muted); margin: 0; font-size: 13.5px; }
+.attendance-header-date { padding: 0; background: none; border: none; box-shadow: none; text-align: right; }
+
+/* ---- panels ---- */
+.app-content :is(.dashboard-card, .onboarding-card, .employee-form-card, .holiday-form-card, .holiday-list-card, .leave-card, .leave-summary-card, .leave-form-card, .leave-list-container, .attendance-stat-card, .attendance-filter-panel, .attendance-history-card, .attendance-calendar, .employee-stat-card, .employee-time-card, .employee-welcome-banner, .change-password-card, .fb, .employee-table-container) {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; transform: none;
+}
+.app-content :is(.dashboard-card, .leave-summary-card, .attendance-stat-card, .employee-stat-card):hover { transform: none; box-shadow: none; }
+.app-content :is(.dashboard-card, .attendance-stat-card)::before, .app-content :is(.dashboard-card, .attendance-stat-card)::after { display: none; }
+.attendance-stat-icon, .employee-stat-icon, .form-heading-icon, .review-symbol, .change-password-icon { display: none; }
+.employee-welcome-banner { color: var(--text); padding: 16px 20px; }
+.employee-welcome-banner :is(h1, h2, p, span, strong) { color: var(--text); }
+
+/* stat numbers */
+.app-content :is(.dashboard-card, .leave-summary-card, .attendance-stat-card, .employee-stat-card) { padding: 14px 16px; min-height: 0; text-align: left; }
+.app-content :is(.dashboard-card, .leave-summary-card, .attendance-stat-card, .employee-stat-card) :is(h2, .dashboard-card p:last-child) { font-size: 24px; font-weight: 650; margin: 4px 0 0; color: var(--text); }
+.app-content .leave-summary-card h3 { color: var(--muted); font-size: 12.5px; font-weight: 500; margin: 0; }
+
+/* ---- buttons ---- */
+.app-content button, .app-content .add-button, .login-submit-button { border-radius: var(--r); box-shadow: none; transform: none; }
+.app-content :is(.add-button, .primary-action, .form-submit-button, .update-button), .login-submit-button { background: var(--accent); border: 1px solid var(--accent); color: #fff; font-weight: 600; font-size: 13.5px; min-height: 34px; padding: 6px 14px; }
+.app-content :is(.add-button, .primary-action, .form-submit-button, .update-button):hover, .login-submit-button:hover { background: var(--accent-hover); box-shadow: none; transform: none; }
+.app-content :is(.secondary-action, .form-cancel-button, .cancel-button, .attendance-reset-button) { background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); }
+
+/* ---- forms ---- */
+.app-content :is(input, select, textarea), .login-form input { border-radius: var(--r); border: 1px solid var(--line-strong); box-shadow: none; }
+.app-content :is(input, select, textarea):focus, .login-form input:focus { border-color: var(--accent); outline: 2px solid #c6d8f5; outline-offset: 0; box-shadow: none; }
+
+/* ---- tables: compact data grid ---- */
+.app-content table th { background: #fafbfc; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.app-content table td { padding: 8px 14px; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.app-content table tbody tr:hover { background: #f7f9fc; }
+.app-content :is(.department-badge, .attendance-status, .leave-status) { border-radius: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; }
+
+/* ---- filter toolbar ---- */
+.app-content .fb { padding: 10px 12px; gap: 10px; margin-bottom: 12px; }
+.app-content .fb-tabs { gap: 2px; border-bottom: 1px solid var(--line); margin: -2px -12px 0; padding: 0 12px; }
+.app-content .fb-tab { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 10px; color: var(--muted); font-weight: 500; }
+.app-content .fb-tab.active { background: none; color: var(--accent); border-bottom-color: var(--accent); box-shadow: none; }
+.app-content .fb-count { background: #eceef2; color: var(--muted); border-radius: 4px; }
+.app-content .fb-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.app-content .fb-field { flex: 0 1 170px; gap: 3px; }
+.app-content .fb-field.fb-search { flex: 1 1 260px; }
+.app-content .fb-field > span { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.app-content .fb-field :is(input, select) { min-height: 34px; height: 34px; padding: 4px 10px; font-size: 13.5px; }
+.app-content .fb-more { height: 34px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); font-size: 13px; font-weight: 500; }
+.app-content :is(.fb-presets button, .fb-chip) { border-radius: 4px; }
+.app-content .fb-presets > span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.app-content .fb-footer { padding-top: 8px; border-top: 1px solid var(--line); }
+.app-content .onboarding-queue .fb-field { flex: 1 1 100%; }
+
+/* ---- login: single centred form ---- */
+.login-page { background: var(--bg); display: flex; align-items: center; justify-content: center; }
+.login-brand-panel { display: none; }
+.login-form-panel { flex: 0 1 420px; width: 100%; background: none; min-height: 0; padding: 24px; }
+.login-form-wrapper { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 32px; }
+.login-mobile-logo { display: flex; }
+.login-welcome { display: none; }
+
+@media (max-width: 900px) {
+    .app-main, .app-layout.sidebar-collapsed .app-main { margin-left: 0; }
+    .app-content > div { padding: 16px 14px 0; }
+}
+.app-layout.sidebar-collapsed .app-sidebar { width: 64px; padding: 0 8px 8px; }
+@media (min-width: 901px) { .app-layout.sidebar-collapsed .app-main { margin-left: 64px; } }
+
+/* login: one plain card, no decoration */
+.login-background-shape { display: none; }
+.login-card { display: block; width: 100%; max-width: 400px; min-height: 0; margin: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: none; }
+.login-form-panel { padding: 32px; }
+.login-form-wrapper { border: none; padding: 0; max-width: none; }
+.login-form .login-input-wrapper input, .login-form .login-input-wrapper input:focus { border: none; outline: none; }
+.login-input-wrapper { border-radius: var(--r); border: 1px solid var(--line-strong); }
+.login-input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px #c6d8f5; }
+
+.app-content :is(.attendance-filter-panel, .onboarding-queue) .fb { border: none; padding: 0; margin: 0 0 8px; }
+.app-content .onboarding-queue .fb-tabs { margin: 0; padding: 0; flex-wrap: wrap; }

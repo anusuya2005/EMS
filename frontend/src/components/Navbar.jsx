@@ -1,4 +1,5 @@
 
+import { Fragment } from "react";
 import { NavLink } from "react-router-dom";
 
 function Icon({ type }) {
@@ -34,15 +35,15 @@ function Icon({ type }) {
 
 function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
     const adminLinks = [
-        { to: "/", label: "Overview", icon: "dashboard", end: true },
-        { to: "/employees", label: "Employee Directory", icon: "employees" },
-        { to: "/add-employee", label: "Add Employee", icon: "add" },
-        { to: "/admin-onboarding", label: "Onboarding Review", icon: "employees" },
-        { to: "/admin-leaves", label: "Leave Administration", icon: "leave" },
-        { to: "/admin-timesheets", label: "Timesheets", icon: "attendance" },
-        { to: "/admin-attendance", label: "Attendance Records", icon: "attendance" },
-        { to: "/admin-attendance-calendar", label: "Attendance Calendar", icon: "calendar" },
-        { to: "/company-holidays", label: "Holiday Calendar", icon: "holidays" }
+        { to: "/", label: "Dashboard", icon: "dashboard", end: true, group: "General" },
+        { to: "/employees", label: "Employees", icon: "employees", group: "People" },
+        { to: "/add-employee", label: "Add employee", icon: "add", group: "People" },
+        { to: "/admin-onboarding", label: "Onboarding", icon: "employees", group: "People" },
+        { to: "/admin-leaves", label: "Leave requests", icon: "leave", group: "Time" },
+        { to: "/admin-timesheets", label: "Timesheets", icon: "attendance", group: "Time" },
+        { to: "/admin-attendance", label: "Attendance", icon: "attendance", group: "Time" },
+        { to: "/admin-attendance-calendar", label: "Calendar", icon: "calendar", group: "Time" },
+        { to: "/company-holidays", label: "Holidays", icon: "holidays", group: "Company" }
     ];
 
     const employeeLinks = (!user?.onboardingStatus || user?.onboardingStatus === "Approved")
@@ -74,17 +75,18 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
                     <div className="brand-logo">E</div>
                     <div className="brand-text">
                         <h1>Employee<span>Hub</span></h1>
-                        <p>WORKFORCE MANAGEMENT</p>
+                        <p>Workforce</p>
                     </div>
                 </div>
 
                 <div className="sidebar-section">
-                    <p className="sidebar-section-title">WORKSPACE</p>
-
                     <nav className="sidebar-links">
-                        {links.map((link) => (
+                        {links.map((link, index) => (
+                            <Fragment key={link.to}>
+                            {link.group && link.group !== links[index - 1]?.group && (
+                                <p className="sidebar-section-title">{link.group}</p>
+                            )}
                             <NavLink
-                                key={link.to}
                                 to={link.to}
                                 end={link.end}
                                 title={collapsed ? link.label : undefined}
@@ -98,6 +100,7 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
                                 </span>
                                 <span className="sidebar-link-label">{link.label}</span>
                             </NavLink>
+                            </Fragment>
                         ))}
                     </nav>
                 </div>

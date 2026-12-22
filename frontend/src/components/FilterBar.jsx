@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./FilterBar.css";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -38,6 +39,10 @@ const asOption = (option) => (typeof option === "string" ? { value: option, labe
     summary  : text such as "Showing 3 of 12 employees"
 */
 function FilterBar({ fields = [], values, onChange, onClear, tabs, tabKey, presets, summary }) {
+    const [showAll, setShowAll] = useState(false);
+    const visible = showAll || fields.length <= 4 ? fields : fields.slice(0, 3);
+    const hidden = fields.length - visible.length;
+
     const chips = fields
         .filter((field) => values[field.key] !== "" && values[field.key] != null)
         .map((field) => {
@@ -67,7 +72,7 @@ function FilterBar({ fields = [], values, onChange, onClear, tabs, tabKey, prese
             )}
 
             <div className="fb-fields">
-                {fields.map((field) => (
+                {visible.map((field) => (
                     <label key={field.key} className={`fb-field ${field.type === "search" ? "fb-search" : ""}`}>
                         <span>{field.label}</span>
                         {field.type === "select" ? (
@@ -88,9 +93,14 @@ function FilterBar({ fields = [], values, onChange, onClear, tabs, tabKey, prese
                         )}
                     </label>
                 ))}
+                {fields.length > 4 && (
+                    <button type="button" className="fb-more" aria-expanded={showAll} onClick={() => setShowAll((open) => !open)}>
+                        {showAll ? "Fewer filters" : `More filters (${hidden})`}
+                    </button>
+                )}
             </div>
 
-            {presets && (
+            {presets && (showAll || fields.length <= 4) && (
                 <div className="fb-presets">
                     <span>Quick range</span>
                     {presets.map((preset) => (
