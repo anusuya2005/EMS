@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./AttendanceCalendar.css";
+import { startDate } from "../utils/startDate";
 
 function AttendanceCalendar() {
     const [attendance, setAttendance] = useState([]);
@@ -13,6 +14,7 @@ function AttendanceCalendar() {
         return new Date(now.getFullYear(), now.getMonth(), 1);
     });
     const [selectedDate, setSelectedDate] = useState("");
+    const [joinedOn, setJoinedOn] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -31,6 +33,14 @@ function AttendanceCalendar() {
 
     useEffect(() => {
         setSelectedDate(today);
+    }, []);
+
+    useEffect(() => {
+        const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
+        fetch(`${API}/users/my-profile`, { headers })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((profile) => setJoinedOn(startDate(profile)))
+            .catch(() => {});
     }, []);
 
     useEffect(() => {
@@ -136,7 +146,7 @@ function AttendanceCalendar() {
 
         if (getApprovedLeave(date)) return "leave";
 
-        if (date < today) return "absent";
+        if (date < today && date >= joinedOn) return "absent";
 
         return "";
     };

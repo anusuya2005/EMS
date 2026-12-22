@@ -1,4 +1,5 @@
 
+import { startDate } from "../utils/startDate";
 import { useEffect, useState } from "react";
 import FilterBar from "../components/FilterBar";
 
@@ -137,7 +138,9 @@ function AdminAttendanceCalendar() {
             return { status: "Approved Leave", leave };
         }
 
-        if (date < getToday()) {
+        const employee = employees.find(item => String(item._id) === String(employeeId));
+
+        if (date < getToday() && date >= startDate(employee)) {
             return { status: "Absent" };
         }
 

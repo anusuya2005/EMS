@@ -228,3 +228,28 @@ button, input, select, textarea { font-family: inherit; }
 .app-content .calendar-legend .absent-dot { background: #c4554a; }
 .app-content .calendar-legend .leave-dot { background: #d99a2b; }
 .app-content .calendar-legend .holiday-dot { background: #d5d2cb; }
+
+/* ---- phones: each table row becomes a small card, nothing hidden off screen ---- */
+@media (max-width: 700px) {
+    .app-content .employee-table-container { overflow: visible; }
+    .app-content .employee-table, .app-content .employee-table tbody, .app-content .dash-table:not(.week), .app-content .dash-table:not(.week) tbody { display: block; width: 100%; min-width: 0; }
+    .app-content .employee-table thead, .app-content .dash-table:not(.week) thead { display: none; }
+    .app-content .employee-table tr, .app-content .dash-table:not(.week) tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 12px; border-bottom: 1px solid var(--line); }
+    .app-content .employee-table td, .app-content .dash-table:not(.week) td { display: block; width: auto; min-width: 0; padding: 0; border: none; text-align: left; overflow-wrap: anywhere; }
+    .app-content .employee-table td::before, .app-content .dash-table:not(.week) td::before { display: block; font-size: 11px; color: var(--muted); }
+
+    /* employee list: name, email, then department / age / salary, then buttons */
+    .app-content .employee-table td:is(:nth-child(1), :nth-child(2), :nth-child(6)) { grid-column: 1 / -1; }
+    .app-content .employee-table td:nth-child(3)::before { content: "Department"; }
+    .app-content .employee-table td:nth-child(4)::before { content: "Age"; }
+    .app-content .employee-table td:nth-child(5)::before { content: "Salary"; }
+
+    /* dashboard attendance: name, status, then department / in / out */
+    .app-content .dash-table:not(.week) td:first-child { grid-column: span 2; }
+    .app-content .dash-table:not(.week) td:nth-child(5) { grid-column: 3; grid-row: 1; }
+    .app-content .dash-table:not(.week) td:nth-child(2)::before { content: "Department"; }
+    .app-content .dash-table:not(.week) td:nth-child(3)::before { content: "In"; }
+    .app-content .dash-table:not(.week) td:nth-child(4)::before { content: "Out"; }
+}
+/* let the weekly table scroll inside its box instead of widening the page */
+@media (max-width: 1100px) { .dash-grid { grid-template-columns: minmax(0, 1fr); } }
