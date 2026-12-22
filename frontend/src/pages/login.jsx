@@ -61,68 +61,17 @@ function Login({ onLogin }) {
 
             <div className="login-card">
 
-                <section className="login-brand-panel">
-                    <div className="login-brand-content">
-                        <div className="login-brand-logo">
-                            <span>EH</span>
-                        </div>
-
-                        <p className="login-brand-label">
-                            EMPLOYEE MANAGEMENT
-                        </p>
-
-                        <h1>
-                            Manage your
-                            <br />
-                            workplace with
-                            <br />
-                            <span>confidence.</span>
-                        </h1>
-
-                        <p className="login-brand-description">
-                            One central place to manage employees,
-                            attendance, leaves and your workplace
-                            operations.
-                        </p>
-
-                        <div className="login-feature-list">
-                            <div className="login-feature">
-                                <span>✓</span>
-                                Employee management
-                            </div>
-                            <div className="login-feature">
-                                <span>✓</span>
-                                Attendance tracking
-                            </div>
-                            <div className="login-feature">
-                                <span>✓</span>
-                                Leave management
-                            </div>
-                        </div>
-                    </div>
-
-                    <p className="login-brand-footer">
-                        EmployeeHub · Workplace Management
-                    </p>
-                </section>
-
                 <section className="login-form-panel">
                     <div className="login-form-wrapper">
 
                         <div className="login-mobile-logo">
                             <div className="login-brand-logo">
-                                <span>EH</span>
+                                <span>EMS</span>
                             </div>
-                            <span>EmployeeHub</span>
+                            <span>Employee Management</span>
                         </div>
 
-                        <div className="login-heading">
-                            <p className="login-welcome">WELCOME BACK</p>
-                            <h2>Sign in to your account</h2>
-                            <p>
-                                Enter your credentials to access your workspace.
-                            </p>
-                        </div>
+                        <h2 className="login-title">Sign in</h2>
 
                         <form onSubmit={handleLogin} className="login-form">
 
@@ -200,22 +149,11 @@ function Login({ onLogin }) {
                                 ) : (
                                     <>
                                         Sign in
-                                        <span>→</span>
                                     </>
                                 )}
                             </button>
 
                         </form>
-
-                        <div className="login-security-note">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-                                <path d="m9 12 2 2 4-4" />
-                            </svg>
-                            <span>
-                                Your account is protected and secure.
-                            </span>
-                        </div>
 
                     </div>
                 </section>

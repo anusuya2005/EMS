@@ -123,3 +123,63 @@ body { background: var(--bg); color: var(--text); font-size: 14px; }
 
 .app-content :is(.attendance-filter-panel, .onboarding-queue) .fb { border: none; padding: 0; margin: 0 0 8px; }
 .app-content .onboarding-queue .fb-tabs { margin: 0; padding: 0; flex-wrap: wrap; }
+
+/* =========================================================
+   Layout: full width and left aligned, navigation as plain text
+========================================================= */
+.app-content > div { max-width: none; margin: 0; padding: 20px 24px 0; }
+@media (min-width: 901px) {
+    .app-topbar { display: none; }
+    .app-sidebar, .app-layout.sidebar-collapsed .app-sidebar { width: 200px; }
+    .app-main, .app-layout.sidebar-collapsed .app-main { margin-left: 200px; }
+}
+.sidebar-brand { display: flex; align-items: center; height: 52px; min-height: 52px; }
+.sidebar-brand strong { font-size: 14px; color: var(--text); white-space: nowrap; }
+.sidebar-section-title { margin: 16px 8px 4px; }
+.sidebar-link, .sidebar-logout { height: 30px; min-height: 30px; justify-content: flex-start; }
+.login-title { margin: 0 0 16px; font-size: 18px; }
+.login-mobile-logo { margin: 0 0 20px; }
+.login-mobile-logo .login-brand-logo { display: none; }
+.login-mobile-logo > span { font-size: 13px; color: var(--muted); }
+.change-password-card { display: block; max-width: 440px; min-height: 0; }
+.employee-dashboard-main-grid { align-items: start; }
+
+/* ---- admin dashboard ---- */
+.app-content .dash-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.dash-header h1 { margin: 0; }
+.dash-header > span, .dash-box-head > span { color: var(--muted); font-size: 13px; }
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.dash-grid aside { display: grid; gap: 16px; }
+.dash-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow-x: auto; }
+.dash-box-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.app-content .dash-box-head h2 { margin: 0; font-size: 13.5px; }
+.dash-box-head a { font-size: 13px; }
+.dash a { color: var(--accent); text-decoration: none; }
+.dash a:hover { text-decoration: underline; }
+.dash-table { width: 100%; border-collapse: collapse; text-align: left; }
+.dash-table tr:last-child td { border-bottom: none; }
+.dash-status { color: var(--muted); }
+.dash-status.ok { color: #17703c; font-weight: 600; }
+.dash-list { list-style: none; margin: 0; padding: 0; }
+.dash-list li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.dash-list li:last-child { border-bottom: none; }
+.dash-list small { color: var(--muted); white-space: nowrap; }
+.dash-empty { margin: 0; padding: 10px 14px; color: var(--muted); font-size: 13px; }
+@media (max-width: 1000px) { .dash-grid { grid-template-columns: 1fr; } }
+
+/* ---- profile / employee details: plain header, readable name ---- */
+.app-content .pv-page { max-width: none; padding: 20px 24px 0; }
+.app-content .pv-hero { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.app-content .pv-hero-text h1 { color: var(--text); font-size: 20px; }
+.app-content .pv-hero-text p { color: var(--text); }
+.app-content .pv-hero-text small { color: var(--muted); }
+.app-content .pv-avatar { width: 48px; height: 48px; flex-basis: 48px; font-size: 18px; background: #e6e8ec; color: var(--text); }
+.app-content .pv-card { border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; padding: 16px; }
+.app-content .pv-field span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.app-content .pv-field strong.pv-empty { font-style: normal; }
+.app-content .pv-experience { border-left-width: 1px; border: 1px solid var(--line); border-radius: var(--r); }
+
+/* same blue button on every form */
+.app-content :is(button[type="submit"], .employee-checkin-button) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.app-content :is(button[type="submit"], .employee-checkin-button):disabled { opacity: .5; }
+.app-content .sidebar-section-title, .sidebar-section-title { padding: 0; }

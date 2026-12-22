@@ -160,32 +160,10 @@ function AdminLeaveManagement() {
 
     return (
         <div className="leave-page admin-leave-page">
-            <h1>Leave Management</h1>
+            <h1>Leave requests</h1>
 
             {error && <p className="leave-error">{error}</p>}
             {message && <p className="leave-success">{message}</p>}
-
-            <div className="leave-summary">
-                <div className="leave-summary-card">
-                    <h3>Total Requests</h3>
-                    <h2>{leaves.length}</h2>
-                </div>
-
-                <div className="leave-summary-card">
-                    <h3>Pending</h3>
-                    <h2>{pendingCount}</h2>
-                </div>
-
-                <div className="leave-summary-card">
-                    <h3>Approved</h3>
-                    <h2>{approvedCount}</h2>
-                </div>
-
-                <div className="leave-summary-card">
-                    <h3>Rejected</h3>
-                    <h2>{rejectedCount}</h2>
-                </div>
-            </div>
 
             <FilterBar
                 tabs={[
@@ -210,7 +188,7 @@ function AdminLeaveManagement() {
             />
 
             <section className="leave-list-container">
-                <h2>Employee Leave Requests</h2>
+                
 
                 {loading ? (
                     <p>Loading leave requests...</p>

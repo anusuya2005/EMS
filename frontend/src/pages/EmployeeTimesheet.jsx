@@ -100,9 +100,8 @@ function EmployeeTimesheet() {
         <div className="onboarding-page">
             <div className="onboarding-header">
                 <div>
-                    <span className="onboarding-eyebrow">TIMESHEET</span>
                     <h1>My timesheet</h1>
-                    <p>Add each task with its start and end time. Two tasks cannot be at the same time on the same day.</p>
+                    <p>Task times on the same day cannot overlap.</p>
                 </div>
             </div>
 

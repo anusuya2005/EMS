@@ -291,8 +291,8 @@ function EmployeeDashboard() {
 
             setMessage(
                 action === "check-in"
-                    ? "Check-in recorded successfully. Your working time has started."
-                    : "Check-out recorded successfully. Your working time has been paused."
+                    ? "Checked in."
+                    : "Checked out."
             );
 
             await fetchDashboardData();
@@ -309,7 +309,7 @@ function EmployeeDashboard() {
         return (
             <div className="employee-dashboard-loading">
                 <div className="employee-dashboard-spinner"></div>
-                <p>Loading your workspace...</p>
+                <p>Loading…</p>
             </div>
         );
     }
@@ -347,13 +347,7 @@ function EmployeeDashboard() {
 
             <div className="employee-dashboard-heading">
                 <div>
-                    <p className="employee-dashboard-eyebrow">
-                        EMPLOYEE PORTAL
-                    </p>
-                    <h1>My Overview</h1>
-                    <p className="employee-dashboard-subtitle">
-                        Manage your attendance and view your work information.
-                    </p>
+                    <h1>Home</h1>
                 </div>
 
                 <div className="employee-dashboard-date">
@@ -373,24 +367,6 @@ function EmployeeDashboard() {
 
             {/* WELCOME BANNER */}
 
-            <section className="employee-welcome-banner">
-                <div className="employee-welcome-content">
-                    <span className="employee-welcome-label">
-                        YOUR WORKSPACE
-                    </span>
-
-                    <h2>Welcome back, {firstName}!</h2>
-
-                    <p>
-                        Here's your attendance and workplace overview.
-                    </p>
-                </div>
-
-                <div className="employee-welcome-avatar">
-                    {initials || "E"}
-                </div>
-            </section>
-
             {/* MESSAGES */}
 
             {error && (
@@ -409,61 +385,6 @@ function EmployeeDashboard() {
 
             {/* SUMMARY CARDS */}
 
-            <section className="employee-dashboard-stats">
-
-                <div className="employee-stat-card">
-                    <div className="employee-stat-top">
-                        <span className="employee-stat-icon blue">◷</span>
-                        <span className="employee-stat-caption">THIS MONTH</span>
-                    </div>
-
-                    <strong>{completedDays}</strong>
-                    <p>Attendance days</p>
-                </div>
-
-                <div className="employee-stat-card">
-                    <div className="employee-stat-top">
-                        <span className="employee-stat-icon purple">◴</span>
-                        <span className="employee-stat-caption">THIS MONTH</span>
-                    </div>
-
-                    <strong>
-                        {Math.floor(totalWorkingMinutes / 60)}h
-                    </strong>
-                    <p>Total recorded working time</p>
-                </div>
-
-                <div className="employee-stat-card">
-                    <div className="employee-stat-top">
-                        <span className="employee-stat-icon green">✓</span>
-                        <span className="employee-stat-caption">TODAY</span>
-                    </div>
-
-                    <strong className="employee-stat-status">
-                        {isNonWorkingDay
-                            ? "Holiday"
-                            : isCurrentlyCheckedIn
-                                ? "Working"
-                                : todayRecord?.checkIn || todaySessions.length > 0
-                                    ? "Paused"
-                                    : "Not started"}
-                    </strong>
-
-                    <p>Attendance status</p>
-                </div>
-
-                <div className="employee-stat-card">
-                    <div className="employee-stat-top">
-                        <span className="employee-stat-icon orange">▣</span>
-                        <span className="employee-stat-caption">UPCOMING</span>
-                    </div>
-
-                    <strong>{upcomingHolidays.length}</strong>
-                    <p>Listed holidays</p>
-                </div>
-
-            </section>
-
             {/* MAIN CONTENT GRID */}
 
             <div className="employee-dashboard-main-grid">
@@ -475,13 +396,8 @@ function EmployeeDashboard() {
                     <div className="employee-panel-heading">
                         <div>
                             <h2>Today's Attendance</h2>
-                            <p>Track your working hours for today.</p>
                         </div>
 
-                        <span className="employee-live-indicator">
-                            <span></span>
-                            LIVE
-                        </span>
                     </div>
 
                     {isNonWorkingDay ? (
@@ -490,7 +406,7 @@ function EmployeeDashboard() {
                             <h3>
                                 {todayHoliday
                                     ? todayHoliday.name
-                                    : "Enjoy your weekend!"}
+                                    : "Weekend"}
                             </h3>
                             <p>
                                 {todayHoliday
@@ -615,7 +531,6 @@ function EmployeeDashboard() {
                                     {actionLoading && canCheckIn
                                         ? "Processing..."
                                         : "Check In"}
-                                    <span>→</span>
                                 </button>
 
                                 <button
@@ -627,7 +542,6 @@ function EmployeeDashboard() {
                                     {actionLoading && canCheckOut
                                         ? "Processing..."
                                         : "Check Out"}
-                                    <span>→</span>
                                 </button>
 
                             </div>
@@ -737,7 +651,7 @@ function EmployeeDashboard() {
 
                             {todaySessions.length > 0 && !isCurrentlyCheckedIn && (
                                 <p className="employee-attendance-complete">
-                                    ✓ Your current session is completed. You can check in again to resume working.
+                                    Checked out. Check in again if you resume work.
                                 </p>
                             )}
                         </>
@@ -751,7 +665,6 @@ function EmployeeDashboard() {
                     <div className="employee-panel-heading">
                         <div>
                             <h2>My Profile</h2>
-                            <p>Your employment information.</p>
                         </div>
                     </div>
 
@@ -808,8 +721,7 @@ function EmployeeDashboard() {
 
                     <div className="employee-panel-heading">
                         <div>
-                            <h2>Recent Attendance</h2>
-                            <p>Your attendance records for this month.</p>
+                            <h2>Attendance this month</h2>
                         </div>
 
                         <span className="employee-record-count">
@@ -942,7 +854,6 @@ function EmployeeDashboard() {
                     <div className="employee-panel-heading">
                         <div>
                             <h2>Upcoming Holidays</h2>
-                            <p>Company holiday calendar.</p>
                         </div>
                     </div>
 
@@ -985,10 +896,6 @@ function EmployeeDashboard() {
                         </div>
                     )}
                 </section>
-            </div>
-
-            <div className="employee-dashboard-footer">
-                EmployeeHub <span>·</span> Employee Workspace
             </div>
 
         </div>

@@ -119,66 +119,15 @@ function ChangePassword({ onPasswordChanged }) {
 
     return (
         <div className="change-password-page">
-            <div className="change-password-decoration decoration-one"></div>
-            <div className="change-password-decoration decoration-two"></div>
-
             <div className="change-password-card">
-
-                <aside className="change-password-sidebar">
-                    <div>
-                        <div className="change-password-logo">
-                            EH
-                        </div>
-
-                        <p className="change-password-brand-label">
-                            EMPLOYEEHUB
-                        </p>
-
-                        <h1>
-                            Your security
-                            <br />
-                            starts with
-                            <br />
-                            <span>a strong password.</span>
-                        </h1>
-
-                        <p className="change-password-brand-description">
-                            Protect your account with a password
-                            that is private, secure and unique.
-                        </p>
-                    </div>
-
-                    <div className="change-password-sidebar-footer">
-                        <span>✓</span>
-                        Secure employee access
-                    </div>
-                </aside>
 
                 <main className="change-password-content">
 
-                    <div className="change-password-mobile-brand">
-                        <div className="change-password-logo">EH</div>
-                        <strong>EmployeeHub</strong>
-                    </div>
-
-                    <div className="change-password-icon">
-                        <svg viewBox="0 0 24 24">
-                            <rect x="4" y="10" width="16" height="11" rx="2" />
-                            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                            <path d="M12 14v3" />
-                        </svg>
-                    </div>
-
                     <div className="change-password-heading">
-                        <p className="change-password-eyebrow">
-                            ACCOUNT SECURITY
-                        </p>
-
                         <h2>Change your password</h2>
 
                         <p>
-                            Set a new password to continue to your
-                            EmployeeHub workspace.
+                            Choose a new password to continue.
                         </p>
                     </div>
 
@@ -262,14 +211,6 @@ function ChangePassword({ onPasswordChanged }) {
                             )}
                         </button>
                     </form>
-
-                    <div className="change-password-security">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-                            <path d="m9 12 2 2 4-4" />
-                        </svg>
-                        Your account information is protected.
-                    </div>
 
                 </main>
             </div>

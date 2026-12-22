@@ -140,9 +140,7 @@ function AdminOnboarding() {
         <div className="onboarding-page admin-onboarding-page">
             <div className="onboarding-header">
                 <div>
-                    <span className="onboarding-eyebrow">ADMINISTRATION</span>
-                    <h1>Employee onboarding</h1>
-                    <p>Review employee details and documents, add employment information, then approve or request corrections.</p>
+                    <h1>Onboarding</h1>
                 </div>
                 <button type="button" className="secondary-action" onClick={loadEmployees}>Refresh</button>
             </div>
@@ -175,7 +173,7 @@ function AdminOnboarding() {
 
                 <main className="onboarding-review-content">
                     {!selected ? (
-                        <section className="onboarding-card empty-review"><div className="review-symbol">☷</div><h2>Select an application</h2><p>Choose an employee from the list to review their onboarding details.</p></section>
+                        <section className="onboarding-card empty-review"><h2>Select an application</h2><p>Choose an employee from the list to review their onboarding details.</p></section>
                     ) : (
                         <>
                             <section className="onboarding-card">
@@ -196,7 +194,7 @@ function AdminOnboarding() {
                             </section>
 
                             <section className="onboarding-card">
-                                <div className="onboarding-section-title"><span>01</span><div><h2>Previous employment</h2><p>Information provided by the employee.</p></div></div>
+                                <div className="onboarding-section-title"><span>01</span><div><h2>Previous employment</h2></div></div>
                                 {selected.experienceType === "Experienced" && selected.experiences?.length ? selected.experiences.map((item, index) => (
                                     <div className="review-experience" key={item._id || index}>
                                         <strong>{item.companyName}</strong><span>{item.designation}</span>
@@ -207,7 +205,7 @@ function AdminOnboarding() {
                             </section>
 
                             <section className="onboarding-card">
-                                <div className="onboarding-section-title"><span>02</span><div><h2>Uploaded documents</h2><p>Open each document to verify it before approval.</p></div></div>
+                                <div className="onboarding-section-title"><span>02</span><div><h2>Uploaded documents</h2></div></div>
                                 <DocumentList
                                     documents={selected.documents}
                                     urlFor={(doc) => `${API}/users/admin/onboarding/${selected._id}/documents/${doc._id}`}
@@ -217,7 +215,7 @@ function AdminOnboarding() {
                             {selected.onboardingStatus === "Submitted" && (
                                 <>
                                     <section className="onboarding-card">
-                                        <div className="onboarding-section-title"><span>03</span><div><h2>Employment details</h2><p>Admin completes these details before approving the employee.</p></div></div>
+                                        <div className="onboarding-section-title"><span>03</span><div><h2>Employment details</h2><p>Fill these in before approving.</p></div></div>
                                         <div className="onboarding-grid">
                                             <label>Department<input value={employment.department} onChange={(e) => updateEmployment("department", e.target.value)} placeholder="e.g. IT" /></label>
                                             <label>Designation<input value={employment.designation} onChange={(e) => updateEmployment("designation", e.target.value)} placeholder="e.g. Software Trainee" /></label>

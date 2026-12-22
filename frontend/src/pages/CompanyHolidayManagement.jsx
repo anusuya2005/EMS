@@ -150,14 +150,13 @@ function CompanyHolidayManagement() {
 
     return (
         <div className="company-holiday-page">
-            <h1>Company Holidays</h1>
-            <p>Add and manage holidays for all employees.</p>
+            <h1>Holidays</h1>
 
             {error && <p className="holiday-error">{error}</p>}
             {message && <p className="holiday-success">{message}</p>}
 
             <section className="holiday-form-card">
-                <h2>Add a Holiday</h2>
+                <h2>Add a holiday</h2>
 
                 <form onSubmit={handleSubmit}>
                     <div className="holiday-form-group">
@@ -203,7 +202,7 @@ function CompanyHolidayManagement() {
             </section>
 
             <section className="holiday-list-card">
-                <h2>Holiday List</h2>
+                <h2>All holidays</h2>
 
                 <FilterBar
                     values={holidayFilters}

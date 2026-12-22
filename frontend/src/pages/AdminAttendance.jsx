@@ -273,15 +273,8 @@ function AdminAttendance() {
             {/* PAGE HEADER */}
             <div className="attendance-page-header">
                 <div>
-                    <div className="attendance-breadcrumb">
-                        MANAGEMENT <span>/</span> ATTENDANCE
-                    </div>
+                    <h1>Attendance</h1>
 
-                    <h1>Attendance Records</h1>
-
-                    <p>
-                        Monitor employee attendance, working hours and daily status.
-                    </p>
                 </div>
 
                 <div className="attendance-header-date">
@@ -299,62 +292,6 @@ function AdminAttendance() {
             )}
 
             {/* SUMMARY CARDS */}
-            <div className="attendance-summary">
-
-                <div className="attendance-stat-card present-card">
-                    <div className="attendance-stat-top">
-                        <span className="attendance-stat-label">
-                            Present Today
-                        </span>
-                        <span className="attendance-stat-icon">✓</span>
-                    </div>
-
-                    <h2>{presentToday}</h2>
-
-                    <p>Employees checked in</p>
-                </div>
-
-                <div className="attendance-stat-card absent-card">
-                    <div className="attendance-stat-top">
-                        <span className="attendance-stat-label">
-                            Absent Today
-                        </span>
-                        <span className="attendance-stat-icon">–</span>
-                    </div>
-
-                    <h2>{absentToday}</h2>
-
-                    <p>Employees not present</p>
-                </div>
-
-                <div className="attendance-stat-card leave-card">
-                    <div className="attendance-stat-top">
-                        <span className="attendance-stat-label">
-                            On Leave
-                        </span>
-                        <span className="attendance-stat-icon">L</span>
-                    </div>
-
-                    <h2>{onLeaveToday}</h2>
-
-                    <p>Approved leave requests</p>
-                </div>
-
-                <div className="attendance-stat-card total-card">
-                    <div className="attendance-stat-top">
-                        <span className="attendance-stat-label">
-                            Total Employees
-                        </span>
-                        <span className="attendance-stat-icon">E</span>
-                    </div>
-
-                    <h2>{selectedEmployees.length}</h2>
-
-                    <p>Employees in selected view</p>
-                </div>
-
-            </div>
-
             {/* HOLIDAY NOTICE */}
             {(isWeekend || isCompanyHoliday) && (
                 <div className="attendance-holiday-notice">
@@ -379,8 +316,7 @@ function AdminAttendance() {
 
                 <div className="attendance-filter-heading">
                     <div>
-                        <h3>Filter Records</h3>
-                        <p>Narrow down by month, employee, department, status or missing check-out.</p>
+                        
                     </div>
 
                     <span className="attendance-auto-refresh">
@@ -409,10 +345,7 @@ function AdminAttendance() {
 
                 <div className="attendance-records-heading">
                     <div>
-                        <h2>Attendance History</h2>
-                        <p>
-                            Detailed employee check-in and check-out records.
-                        </p>
+                        <h2>Records</h2>
                     </div>
 
                     <div className="attendance-record-count">

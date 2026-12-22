@@ -182,8 +182,7 @@ function AttendanceCalendar() {
 
     return (
         <div className="attendance-page">
-            <h2>My Attendance Calendar</h2>
-            <p>View your monthly attendance, leave and holidays.</p>
+            <h2>My calendar</h2>
 
             {error && <p className="attendance-error">{error}</p>}
 

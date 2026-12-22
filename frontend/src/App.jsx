@@ -170,11 +170,9 @@ function App() {
                             </button>
 
                             <div className="topbar-heading">
-                                <span>EMPLOYEEHUB</span>
+                                
                                 <strong>
-                                    {user.role === "admin"
-                                        ? "Administration"
-                                        : "Employee Portal"}
+                                    Employee Management
                                 </strong>
                             </div>
 

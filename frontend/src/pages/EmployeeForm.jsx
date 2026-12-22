@@ -86,8 +86,7 @@ function EmployeeForm() {
                 <div className="form-heading">
                     <div className="form-heading-icon">+</div>
                     <div>
-                        <h2>Create employee account</h2>
-                        <p className="form-description">Create the login account. The employee will complete personal details and documents after signing in. You will add employment details during approval.</p>
+                        <h2>Add employee</h2>
                     </div>
                 </div>
                 {error && <div className="form-error">{error}</div>}
@@ -103,7 +102,7 @@ function EmployeeForm() {
                         </div>
                     </div>
                     <div className="onboarding-info-note">
-                        Department, designation, joining date, employment type and reporting details will be entered by Admin when reviewing the completed onboarding.
+                        You add department, designation and joining date when you approve their onboarding.
                     </div>
                     <div className="form-actions">
                         <button type="button" className="form-cancel-button" onClick={() => navigate("/employees")} disabled={loading}>Cancel</button>

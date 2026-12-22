@@ -65,9 +65,7 @@ function AdminTimesheets() {
         <div className="onboarding-page">
             <div className="onboarding-header">
                 <div>
-                    <span className="onboarding-eyebrow">ADMINISTRATION</span>
-                    <h1>Employee timesheets</h1>
-                    <p>View all employee timesheets and export them to Excel.</p>
+                    <h1>Timesheets</h1>
                 </div>
                 <button type="button" className="primary-action" disabled={exporting} onClick={exportExcel}>{exporting ? "Exporting..." : "Export to Excel"}</button>
             </div>

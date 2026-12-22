@@ -236,7 +236,7 @@ function AdminAttendanceCalendar() {
 
     return (
         <div className="attendance-page admin-calendar-page">
-            <h2>Admin Attendance Calendar</h2>
+            <h2>Calendar</h2>
 
             <FilterBar
                 values={{ employee: selectedEmployee === "all" ? "" : selectedEmployee, department }}

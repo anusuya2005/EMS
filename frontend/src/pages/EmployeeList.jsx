@@ -353,12 +353,11 @@ function EmployeeList() {
             {/* Page heading */}
             <div className="employee-list-header">
                 <div>
-                    <h2>Employee Management</h2>
-                    <p>Manage and view all employee information.</p>
+                    <h2>Employees</h2>
                 </div>
 
                 <Link to="/add-employee" className="add-button">
-                    + Add Employee
+                    Add employee
                 </Link>
             </div>
 

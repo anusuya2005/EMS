@@ -165,9 +165,7 @@ function EmployeeOnboarding() {
         <div className="onboarding-page">
             <div className="onboarding-header">
                 <div>
-                    <span className="onboarding-eyebrow">EMPLOYEE ONBOARDING</span>
-                    <h1>Complete your employee profile</h1>
-                    <p>Provide your personal information, previous experience and required documents.</p>
+                    <h1>Onboarding</h1>
                 </div>
                 <span className={`onboarding-status status-${status.toLowerCase()}`}>{statusLabel}</span>
             </div>
@@ -194,7 +192,7 @@ function EmployeeOnboarding() {
             ) : (
                 <>
                     <section className="onboarding-card">
-                        <div className="onboarding-section-title"><span>01</span><div><h2>Personal information</h2><p>Enter your basic contact and identity details.</p></div></div>
+                        <div className="onboarding-section-title"><span>01</span><div><h2>Personal information</h2></div></div>
                         <div className="onboarding-grid">
                             <label>Full name<input value={form.name} onChange={(e) => update("name", e.target.value)} required /></label>
                             <label>Age<input type="number" min="18" max="100" value={form.age} onChange={(e) => update("age", e.target.value)} required /></label>
@@ -205,7 +203,7 @@ function EmployeeOnboarding() {
                     </section>
 
                     <section className="onboarding-card">
-                        <div className="onboarding-section-title"><span>02</span><div><h2>Residential address</h2><p>Enter your current residential address.</p></div></div>
+                        <div className="onboarding-section-title"><span>02</span><div><h2>Residential address</h2></div></div>
                         <div className="onboarding-grid">
                             <label className="wide">Street address<input value={form.street} onChange={(e) => update("street", e.target.value)} required /></label>
                             <label>City<input value={form.city} onChange={(e) => update("city", e.target.value)} required /></label>
@@ -216,7 +214,7 @@ function EmployeeOnboarding() {
                     </section>
 
                     <section className="onboarding-card">
-                        <div className="onboarding-section-title"><span>03</span><div><h2>Emergency contact</h2><p>Provide someone the company can contact in an emergency.</p></div></div>
+                        <div className="onboarding-section-title"><span>03</span><div><h2>Emergency contact</h2></div></div>
                         <div className="onboarding-grid">
                             <label>Contact name<input value={form.emergencyName} onChange={(e) => update("emergencyName", e.target.value)} required /></label>
                             <label>Relationship<input value={form.emergencyRelationship} onChange={(e) => update("emergencyRelationship", e.target.value)} required /></label>
@@ -225,7 +223,7 @@ function EmployeeOnboarding() {
                     </section>
 
                     <section className="onboarding-card">
-                        <div className="onboarding-section-title"><span>04</span><div><h2>Previous experience</h2><p>Select your employment background.</p></div></div>
+                        <div className="onboarding-section-title"><span>04</span><div><h2>Previous experience</h2></div></div>
                         <div className="experience-choice">
                             <label><input type="radio" checked={form.experienceType === "Fresher"} onChange={() => update("experienceType", "Fresher")} /> Fresher</label>
                             <label><input type="radio" checked={form.experienceType === "Experienced"} onChange={() => update("experienceType", "Experienced")} /> Experienced</label>
