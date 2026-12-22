@@ -72,6 +72,9 @@ attendanceSchema.index(
     { unique: true }
 );
 
+// Indexes for large companies
+attendanceSchema.index({ date: 1 });
+
 const Attendance = mongoose.model(
     "Attendance",
     attendanceSchema

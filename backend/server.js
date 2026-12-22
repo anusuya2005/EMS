@@ -32,6 +32,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use("/auth", authRoutes);
+app.use("/admin", require("./routes/adminRoutes")); // pages of data for large companies
 app.use("/users", userRoutes);
 app.use("/attendance", attendanceRoutes);
 app.use("/leave", leaveRoutes);
@@ -180,8 +181,9 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        app.listen(5000, () => {
-            console.log("Server running on port 5000");
+        const PORT = process.env.PORT || 5000;
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
         });
 
     } catch (error) {

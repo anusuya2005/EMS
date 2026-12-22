@@ -63,4 +63,9 @@ const employeeSchema = new mongoose.Schema({
     onboardingReviewedAt: { type: Date, default: null }
 }, { timestamps: true });
 
+// Indexes for large companies
+employeeSchema.index({ name: 1 });
+employeeSchema.index({ department: 1 });
+employeeSchema.index({ onboardingStatus: 1 });
+
 module.exports = mongoose.model("Employee", employeeSchema);

@@ -53,6 +53,10 @@ const leaveSchema = new mongoose.Schema(
     }
 );
 
+// Indexes for large companies
+leaveSchema.index({ status: 1, startDate: 1 });
+leaveSchema.index({ employeeId: 1, startDate: 1 });
+
 const Leave = mongoose.model("Leave", leaveSchema);
 
 module.exports = Leave;

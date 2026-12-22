@@ -1,6 +1,8 @@
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import Pagination from "../components/Pagination";
+import { PAGE_SIZE } from "../utils/usePages";
 import FilterBar from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -42,8 +44,16 @@ function EmployeeList() {
     const [employees, setEmployees] = useState([]);
     const [editingEmployee, setEditingEmployee] = useState(null);
 
-    const [filters, setFilters] = useState(EMPTY_FILTERS);
-    const setFilter = (key, value) => setFilters((previous) => ({ ...previous, [key]: value }));
+    // the dashboard can open this page already filtered to one department
+    const [searchParams] = useSearchParams();
+    const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, department: searchParams.get("department") || "" }));
+    const [page, setPage] = useState(1);
+    const [list, setList] = useState({ total: 0, pages: 1, statusCounts: {}, departments: [] });
+    const [version, setVersion] = useState(0); // change this number to load the page again
+    const setFilter = (key, value) => {
+        setFilters((previous) => ({ ...previous, [key]: value }));
+        setPage(1);
+    };
     const searchTerm = filters.q;
 
     const [loading, setLoading] = useState(true);
@@ -69,40 +79,39 @@ function EmployeeList() {
         return () => clearTimeout(timer);
     }, [toast]);
 
-    // Fetch employees
+    // Fetch one page of employees
     useEffect(() => {
-        fetchEmployees();
-    }, []);
+        const controller = new AbortController();
+        // wait until the person stops typing before asking the server
+        const timer = setTimeout(async () => {
+            try {
+                const params = new URLSearchParams({ page, limit: PAGE_SIZE, sort: sortField || "name", order: sortOrder });
+                Object.entries(filters).forEach(([key, value]) => value !== "" && params.set(key, value));
 
-    const fetchEmployees = async () => {
-        try {
-            setLoading(true);
+                const response = await fetch(`${API}/admin/employees?${params}`, {
+                    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+                    signal: controller.signal
+                });
+                if (!response.ok) throw new Error("Failed to fetch employees");
 
-            const token = localStorage.getItem("token");
+                const data = await response.json();
+                if (data.page > data.pages) return setPage(data.pages); // the last row of a page was deleted
 
-            const response = await fetch(
-                `${API}/employees`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error("Failed to fetch employees");
+                setEmployees(data.employees);
+                setList(data);
+                setLoading(false);
+            } catch (error) {
+                if (error.name === "AbortError") return;
+                setToast({ message: error.message, type: "error" });
+                setLoading(false);
             }
+        }, 250);
 
-            const data = await response.json();
-            setEmployees(data);
-
-        } catch (error) {
-            console.error("Error:", error);
-            showToast(error.message, "error");
-        } finally {
-            setLoading(false);
-        }
-    };
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [filters, page, sortField, sortOrder, version]);
 
     // Employee initials
     const getInitials = (name) => {
@@ -146,9 +155,7 @@ function EmployeeList() {
                 throw new Error(data.message || "Delete failed");
             }
 
-            setEmployees(prev =>
-                prev.filter(employee => employee._id !== id)
-            );
+            setVersion((number) => number + 1);
 
             setDeleteTarget(null);
             showToast("Employee deleted successfully!");
@@ -246,76 +253,18 @@ function EmployeeList() {
     // Department choices: the usual ones + any other department found in the data
     const departmentOptions = [
         ...BASE_DEPARTMENTS,
-        ...[...new Set(employees.map((e) => (e.department || "").trim()).filter(Boolean))]
-            .filter((d) => !BASE_DEPARTMENTS.some((b) => b.toLowerCase() === d.toLowerCase()))
-            .sort()
+        ...list.departments.filter((d) => !BASE_DEPARTMENTS.some((b) => b.toLowerCase() === d.toLowerCase()))
     ].map((d) => ({ value: d, label: d }));
     departmentOptions.push({ value: "__none__", label: "Not assigned" });
 
     const statusTabs = [
-        { value: "", label: "All", count: employees.length },
-        ...STATUS_TABS.map(([value, label]) => ({
-            value, label, count: employees.filter((e) => (e.onboardingStatus || "Approved") === value).length
-        }))
+        { value: "", label: "All", count: Object.values(list.statusCounts).reduce((sum, count) => sum + count, 0) },
+        ...STATUS_TABS.map(([value, label]) => ({ value, label, count: list.statusCounts[value] || 0 }))
     ];
-
-    // All filters together: search, onboarding status, department, type, experience, joining date, salary
-    const filteredEmployees = employees.filter(employee => {
-        const search = filters.q.trim().toLowerCase();
-        const department = (employee.department || "").trim().toLowerCase();
-        const details = employee.employmentDetails || {};
-
-        const matchesSearch = !search ||
-            (employee.name || "").toLowerCase().includes(search) ||
-            (employee.email || "").toLowerCase().includes(search) ||
-            (employee.designation || "").toLowerCase().includes(search) ||
-            department.includes(search);
-
-        const matchesDepartment = !filters.department ||
-            (filters.department === "__none__"
-                ? !department
-                : department === filters.department.trim().toLowerCase());
-
-        const matchesStatus = !filters.status || (employee.onboardingStatus || "Approved") === filters.status;
-        const matchesType = !filters.employmentType || details.employmentType === filters.employmentType;
-        const matchesExperience = !filters.experience || employee.experienceType === filters.experience;
-
-        const joined = details.joiningDate ? String(details.joiningDate).slice(0, 10) : "";
-        const matchesJoined = (!filters.joinedFrom && !filters.joinedTo) ||
-            (joined && (!filters.joinedFrom || joined >= filters.joinedFrom) && (!filters.joinedTo || joined <= filters.joinedTo));
-
-        const salary = Number(employee.salary) || 0;
-        const matchesSalary =
-            (filters.minSalary === "" || salary >= Number(filters.minSalary)) &&
-            (filters.maxSalary === "" || salary <= Number(filters.maxSalary));
-
-        return matchesSearch && matchesDepartment && matchesStatus && matchesType &&
-            matchesExperience && matchesJoined && matchesSalary;
-    });
-
-    // Sort employees
-    const sortedEmployees = [...filteredEmployees].sort((a, b) => {
-        if (!sortField) return 0;
-
-        let valueA = a[sortField];
-        let valueB = b[sortField];
-
-        if (sortField === "name") {
-            valueA = (valueA || "").toLowerCase();
-            valueB = (valueB || "").toLowerCase();
-        } else {
-            valueA = Number(valueA);
-            valueB = Number(valueB);
-        }
-
-        if (valueA < valueB) return sortOrder === "asc" ? -1 : 1;
-        if (valueA > valueB) return sortOrder === "asc" ? 1 : -1;
-
-        return 0;
-    });
 
     // Handle sorting
     const handleSort = (field) => {
+        setPage(1);
         if (sortField === field) {
             setSortOrder(prev =>
                 prev === "asc" ? "desc" : "asc"
@@ -367,8 +316,8 @@ function EmployeeList() {
                 tabKey="status"
                 values={filters}
                 onChange={setFilter}
-                onClear={() => setFilters(EMPTY_FILTERS)}
-                summary={`Showing ${filteredEmployees.length} of ${employees.length} employees`}
+                onClear={() => { setFilters(EMPTY_FILTERS); setPage(1); }}
+                summary={`${list.total} ${list.total === 1 ? "employee" : "employees"} found`}
                 fields={[
                     { key: "q", type: "search", label: "Search", placeholder: "Name, email, designation or department" },
                     { key: "department", type: "select", label: "Department", allLabel: "All departments", options: departmentOptions },
@@ -386,7 +335,7 @@ function EmployeeList() {
                 <p className="employee-loading">
                     Loading employees...
                 </p>
-            ) : sortedEmployees.length === 0 ? (
+            ) : employees.length === 0 ? (
                 <div className="employee-empty">
                     <h3>No employees found</h3>
                     <p>Try changing your search or department filter.</p>
@@ -433,7 +382,7 @@ function EmployeeList() {
                         </thead>
 
                         <tbody>
-                            {sortedEmployees.map(employee => (
+                            {employees.map(employee => (
                                 <tr key={employee._id}>
 
                                     <td>
@@ -522,6 +471,8 @@ function EmployeeList() {
 
                 </div>
             )}
+
+            <Pagination page={page} pages={list.pages} total={list.total} onChange={setPage} />
 
             {/* Edit employee form */}
             {editingEmployee && (

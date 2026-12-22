@@ -201,9 +201,6 @@ button, input, select, textarea { font-family: inherit; }
 .app-content .sec-head h2 { margin: 0; font-size: 15px; }
 .sec-head h2 span { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 20px; background: var(--warn-soft); color: var(--warn); font-size: 12px; line-height: 20px; text-align: center; }
 .sec-head a { font-size: 13px; font-weight: 600; }
-.dash-table { width: 100%; text-align: left; }
-.app-content .dash-table :is(th, td) { padding: 9px 10px; }
-.app-content .dash-table tbody tr:last-child td { border-bottom: none; }
 .person { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
 .dash .person a { color: var(--text); }
 .person-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 10.5px; font-weight: 700; }
@@ -218,9 +215,6 @@ button, input, select, textarea { font-family: inherit; }
 .todo strong { display: block; font-size: 13.5px; font-weight: 600; }
 .todo small { color: var(--muted); }
 .todo a { font-size: 13px; font-weight: 600; }
-.mini { width: 100%; }
-.app-content .mini td { padding: 9px 0; }
-.mini td:last-child { text-align: right; }
 .holidays time { min-width: 52px; padding: 3px 0; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; text-align: center; }
 .dash-empty { margin: 0; color: var(--muted); }
 
@@ -245,20 +239,16 @@ button, input, select, textarea { font-family: inherit; }
 
     /* each table row becomes a small card, nothing hidden off screen */
     .app-content .employee-table-container { overflow: visible; }
-    .app-content .employee-table, .app-content .employee-table tbody, .app-content .dash-table, .app-content .dash-table tbody { display: block; width: 100%; min-width: 0; }
-    .app-content .employee-table thead, .app-content .dash-table thead { display: none; }
-    .app-content .employee-table tr, .app-content .dash-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
-    .app-content .employee-table td, .app-content .dash-table td { display: block; width: auto; min-width: 0; padding: 0; border: none; text-align: left; overflow-wrap: anywhere; }
+    .app-content .employee-table, .app-content .employee-table tbody{ display: block; width: 100%; min-width: 0; }
+    .app-content .employee-table thead{ display: none; }
+    .app-content .employee-table tr{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+    .app-content .employee-table td{ display: block; width: auto; min-width: 0; padding: 0; border: none; text-align: left; overflow-wrap: anywhere; }
     .app-content .employee-table tr { padding: 12px; }
-    .app-content .employee-table td::before, .app-content .dash-table td::before { display: block; font-size: 11px; color: var(--muted); }
+    .app-content .employee-table td::before{ display: block; font-size: 11px; color: var(--muted); }
     .app-content .employee-table td:is(:nth-child(1), :nth-child(2), :nth-child(6)) { grid-column: 1 / -1; }
     .app-content .employee-table td:nth-child(3)::before { content: "Department"; }
     .app-content .employee-table td:nth-child(4)::before { content: "Age"; }
     .app-content .employee-table td:nth-child(5)::before { content: "Salary"; }
-    .app-content .dash-table td:first-child { grid-column: span 2; }
-    .app-content .dash-table td:nth-child(4) { grid-column: 3; grid-row: 1; justify-self: end; }
-    .app-content .dash-table td:nth-child(2)::before { content: "In"; }
-    .app-content .dash-table td:nth-child(3)::before { content: "Out"; }
 }
 
 /* a filter bar that already sits inside a box does not need its own box */
@@ -275,4 +265,15 @@ button, input, select, textarea { font-family: inherit; }
 .dash-notice { margin: 0 0 8px; padding: 8px 12px; border-radius: var(--r); background: var(--accent-soft); font-size: 13px; font-weight: 600; }
 .dash-empty, .dash-more { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
 .dash-more { margin: 10px 0 0; }
-.mini td:last-child { font-weight: 600; }
+
+/* Departments on the dashboard */
+.dept-table { width: 100%; text-align: left; }
+.app-content .dept-table :is(th, td) { padding: 9px 10px; }
+.app-content .dept-table :is(th, td):not(:first-child) { text-align: right; }
+.app-content .dept-table tbody tr:last-child td { border-bottom: none; }
+
+/* Page buttons under long lists */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 2px; font-size: 13px; color: var(--muted); }
+.pager div { display: flex; align-items: center; gap: 10px; }
+.app-content .pager button { padding: 6px 12px; background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--r); cursor: pointer; }
+.app-content .pager button:disabled { opacity: .45; cursor: default; }

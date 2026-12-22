@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import Pagination from "../components/Pagination";
+import { usePages } from "../utils/usePages";
 import FilterBar from "../components/FilterBar";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -189,6 +191,8 @@ function AdminAttendance() {
         );
         return matchesEmployee && matchesDepartment && matchesStatus && matchesOpen;
     });
+
+    const attendancePages = usePages(filteredAttendance, JSON.stringify([selectedEmployee, month, extra]));
 
     const attendanceFilterValues = {
         month,
@@ -389,7 +393,7 @@ function AdminAttendance() {
                                     </td>
                                 </tr>
                             ) : (
-                                filteredAttendance.map(record => {
+                                attendancePages.shown.map(record => {
                                     const employee =
                                         typeof record.employeeId === "object"
                                             ? record.employeeId
@@ -461,6 +465,7 @@ function AdminAttendance() {
                         </tbody>
 
                     </table>
+                    <Pagination {...attendancePages.pager} />
                 </div>
             </div>
 

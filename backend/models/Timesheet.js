@@ -14,4 +14,7 @@ const timesheetSchema = new mongoose.Schema({
     notes: { type: String, trim: true, default: "", maxlength: 500 }
 }, { timestamps: true });
 
+// Indexes for large companies
+timesheetSchema.index({ date: -1 });
+
 module.exports = mongoose.model("Timesheet", timesheetSchema);

@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 import "./LeaveManagement.css";
+import Pagination from "../components/Pagination";
+import { usePages } from "../utils/usePages";
 import FilterBar, { rangePresets } from "../components/FilterBar";
 
 const EMPTY_LEAVE_FILTERS = { status: "", q: "", leaveType: "", department: "", from: "", to: "" };
@@ -158,6 +160,8 @@ function AdminLeaveManagement() {
         }
     }
 
+    const leavePages = usePages(filteredLeaves, JSON.stringify(filters));
+
     return (
         <div className="leave-page admin-leave-page">
             <h1>Leave requests</h1>
@@ -196,7 +200,7 @@ function AdminLeaveManagement() {
                     <p>No leave requests found.</p>
                 ) : (
                     <div className="leave-list">
-                        {filteredLeaves.map(leave => (
+                        {leavePages.shown.map(leave => (
                             <div className="leave-card" key={leave._id}>
                                 <h3>
                                     {leave.employeeId?.name || "Unknown Employee"}
@@ -271,6 +275,7 @@ function AdminLeaveManagement() {
                         ))}
                     </div>
                 )}
+                <Pagination {...leavePages.pager} />
             </section>
         </div>
     );

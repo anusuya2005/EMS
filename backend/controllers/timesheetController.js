@@ -1,3 +1,4 @@
+const { paging, pageCount } = require("../utils/paging");
 const ExcelJS = require("exceljs");
 const Timesheet = require("../models/Timesheet");
 const Employee = require("../models/Employee");
@@ -150,9 +151,11 @@ const buildAdminFilter = async (query, { withProject = true, withText = true } =
     return filter;
 };
 
-const loadAdminRows = async (query) => {
+// With a "page" it returns one page; without one (Excel export) it returns everything
+const loadAdminRows = async (query, page) => {
     const filter = await buildAdminFilter(query);
-    const entries = await Timesheet.find(filter).sort({ date: -1, startTime: 1, createdAt: -1 }).populate("employeeId", "name email department");
+    const find = Timesheet.find(filter).sort({ date: -1, startTime: 1, createdAt: -1 }).populate("employeeId", "name email department");
+    const entries = await (page ? find.skip(page.skip).limit(page.limit) : find);
     return entries.map((e) => ({
         _id: e._id,
         employeeId: e.employeeId?._id,
@@ -167,10 +170,20 @@ const loadAdminRows = async (query) => {
 const getAllEntries = async (req, res) => {
     try {
         if (badRange(req.query)) return res.status(400).json({ message: "Invalid date range." });
-        const entries = await loadAdminRows(req.query);
+        const page = req.query.page ? paging(req.query) : null;
+        const entries = await loadAdminRows(req.query, page);
+        // totals cover every matching entry, not only the page on screen
+        const match = Timesheet.find(await buildAdminFilter(req.query)).cast(Timesheet);
+        const [sum] = await Timesheet.aggregate([{ $match: match }, { $group: { _id: null, total: { $sum: 1 }, hours: { $sum: "$hours" } } }]);
+        const total = sum?.total || 0;
         // project choices for the filter box (so picking one project doesn't hide the others)
         const projects = (await Timesheet.distinct("project", await buildAdminFilter(req.query, { withProject: false, withText: false }))).sort();
-        return res.json({ entries, projects, totalHours: Math.round(entries.reduce((s, e) => s + e.hours, 0) * 100) / 100 });
+        return res.json({
+            entries, projects, total,
+            page: page?.page || 1,
+            pages: page ? pageCount(total, page.limit) : 1,
+            totalHours: Math.round((sum?.hours || 0) * 100) / 100
+        });
     } catch (err) {
         return res.status(400).json({ message: "Unable to load timesheets." });
     }

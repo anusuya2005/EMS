@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import "./Onboarding.css";
 import "./Timesheet.css";
 import FilterBar, { rangePresets } from "../components/FilterBar";
+import Pagination from "../components/Pagination";
+import { PAGE_SIZE } from "../utils/usePages";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const EMPTY_FILTERS = { q: "", employeeId: "", department: "", project: "", from: "", to: "" };
@@ -14,6 +16,8 @@ function AdminTimesheets() {
     const [projects, setProjects] = useState([]);
     const [entries, setEntries] = useState([]);
     const [totalHours, setTotalHours] = useState(0);
+    const [page, setPage] = useState(1);
+    const [count, setCount] = useState({ total: 0, pages: 1 });
     const [error, setError] = useState("");
     const [exporting, setExporting] = useState(false);
 
@@ -30,16 +34,16 @@ function AdminTimesheets() {
 
     useEffect(() => {
         let active = true;
-        fetch(`${API}/timesheets/admin?${query()}`, { headers: auth })
+        fetch(`${API}/timesheets/admin?${query()}&page=${page}&limit=${PAGE_SIZE}`, { headers: auth })
             .then(async (response) => {
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.message || "Unable to load timesheets.");
-                if (active) { setEntries(data.entries); setProjects(data.projects || []); setTotalHours(data.totalHours); setError(""); }
+                if (active) { setEntries(data.entries); setProjects(data.projects || []); setTotalHours(data.totalHours); setCount({ total: data.total, pages: data.pages }); setError(""); }
             })
             .catch((err) => active && setError(err.message));
         return () => { active = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filters]);
+    }, [filters, page]);
 
     const exportExcel = async () => {
         try {
@@ -59,7 +63,10 @@ function AdminTimesheets() {
         }
     };
 
-    const setFilter = (key, value) => setFilters((previous) => ({ ...previous, [key]: value }));
+    const setFilter = (key, value) => {
+        setFilters((previous) => ({ ...previous, [key]: value }));
+        setPage(1);
+    };
 
     return (
         <div className="onboarding-page">
@@ -75,9 +82,9 @@ function AdminTimesheets() {
             <FilterBar
                 values={filters}
                 onChange={setFilter}
-                onClear={() => setFilters(EMPTY_FILTERS)}
+                onClear={() => { setFilters(EMPTY_FILTERS); setPage(1); }}
                 presets={rangePresets()}
-                summary={`${entries.length} ${entries.length === 1 ? "entry" : "entries"} · ${totalHours} hours (Excel export uses these filters)`}
+                summary={`${count.total} ${count.total === 1 ? "entry" : "entries"} · ${totalHours} hours (Excel export uses these filters)`}
                 fields={[
                     { key: "q", type: "search", label: "Search", placeholder: "Task, project or notes" },
                     { key: "employeeId", type: "select", label: "Employee", allLabel: "All employees", options: employees.map((e) => ({ value: e._id, label: e.name })) },
@@ -108,7 +115,8 @@ function AdminTimesheets() {
                         </table>
                     </div>
                 )}
-                <div className="ts-total"><span>{entries.length} {entries.length === 1 ? "entry" : "entries"}</span><span>Total hours: {totalHours}</span></div>
+                <div className="ts-total"><span>{count.total} {count.total === 1 ? "entry" : "entries"}</span><span>Total hours: {totalHours}</span></div>
+                <Pagination page={page} pages={count.pages} total={count.total} onChange={setPage} />
             </section>
         </div>
     );

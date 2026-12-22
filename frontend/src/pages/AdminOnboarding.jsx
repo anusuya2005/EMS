@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import "./Onboarding.css";
 import DocumentList from "../components/DocumentList";
+import Pagination from "../components/Pagination";
+import { usePages } from "../utils/usePages";
 import FilterBar from "../components/FilterBar";
 
 const EMPTY_QUEUE_FILTERS = { status: "", q: "", experience: "", waiting: "" };
@@ -134,6 +136,8 @@ function AdminOnboarding() {
         return matchesSearch && matchesStatus && matchesExperience && matchesWaiting;
     });
 
+    const queuePages = usePages(visibleEmployees, JSON.stringify(queueFilters), 10);
+
     if (loading) return <div className="onboarding-page"><p>Loading employee onboarding...</p></div>;
 
     return (
@@ -163,12 +167,13 @@ function AdminOnboarding() {
                             { key: "waiting", type: "select", label: "Waiting for review", allLabel: "Any time", options: [{ value: "1", label: "1 day or more" }, { value: "3", label: "3 days or more" }, { value: "7", label: "7 days or more" }] }
                         ]}
                     />
-                    {employees.length === 0 ? <p className="muted">No submitted onboarding applications yet.</p> : visibleEmployees.length === 0 ? <p className="muted">No applications match these filters.</p> : visibleEmployees.map((employee) => (
+                    {employees.length === 0 ? <p className="muted">No submitted onboarding applications yet.</p> : visibleEmployees.length === 0 ? <p className="muted">No applications match these filters.</p> : queuePages.shown.map((employee) => (
                         <button type="button" key={employee._id} className={`queue-employee ${selected?._id === employee._id ? "selected" : ""}`} onClick={() => chooseEmployee(employee)}>
                             <span className="queue-avatar">{employee.name?.charAt(0)?.toUpperCase() || "E"}</span>
                             <span className="queue-employee-info"><strong>{employee.name}</strong><small>{employee.email}</small><em>{statusText(employee.onboardingStatus)}</em></span>
                         </button>
                     ))}
+                    <Pagination {...queuePages.pager} />
                 </aside>
 
                 <main className="onboarding-review-content">
