@@ -1,7 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import "./Onboarding.css";
-import "./Timesheet.css";
-import FilterBar from "../components/FilterBar";
+import "./employee.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -12,21 +10,15 @@ const today = () => {
 };
 
 const emptyForm = () => ({ date: today(), startTime: "", endTime: "", project: "", task: "", notes: "" });
-
-// minutes between "HH:MM" and "HH:MM" (0 if not valid yet)
-const minutesBetween = (start, end) => {
-    if (!start || !end) return 0;
-    const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-    return Math.max(0, toMin(end) - toMin(start));
-};
+const niceDay = (date) => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
 function EmployeeTimesheet() {
     const token = localStorage.getItem("token");
     const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
     const [month, setMonth] = useState(today().slice(0, 7));
     const [entries, setEntries] = useState([]);
-    const [tsFilters, setTsFilters] = useState({ q: "", project: "" });
     const [form, setForm] = useState(emptyForm());
+    const [showNotes, setShowNotes] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
@@ -46,6 +38,7 @@ function EmployeeTimesheet() {
     useEffect(() => { load(); }, [load]);
 
     const update = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
+    const reset = () => { setForm(emptyForm()); setEditingId(null); setShowNotes(false); };
 
     const save = async (event) => {
         event.preventDefault();
@@ -58,8 +51,7 @@ function EmployeeTimesheet() {
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || "Unable to save.");
             setMessage(data.message);
-            setForm(emptyForm());
-            setEditingId(null);
+            reset();
             await load();
         } catch (err) {
             setError(err.message);
@@ -71,6 +63,7 @@ function EmployeeTimesheet() {
     const edit = (entry) => {
         setEditingId(entry._id);
         setForm({ date: entry.date, startTime: entry.startTime || "", endTime: entry.endTime || "", project: entry.project, task: entry.task, notes: entry.notes });
+        setShowNotes(Boolean(entry.notes));
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -88,79 +81,52 @@ function EmployeeTimesheet() {
         }
     };
 
-    const total = entries.reduce((sum, entry) => sum + entry.hours, 0);
-
-    const shownEntries = entries.filter((entry) => {
-        const search = tsFilters.q.trim().toLowerCase();
-        return (!search || (entry.task || "").toLowerCase().includes(search) || (entry.project || "").toLowerCase().includes(search)) &&
-            (!tsFilters.project || entry.project === tsFilters.project);
-    });
+    const total = Math.round(entries.reduce((sum, entry) => sum + entry.hours, 0) * 100) / 100;
 
     return (
-        <div className="onboarding-page">
-            <div className="onboarding-header">
-                <div>
-                    <h1>My timesheet</h1>
-                    <p>Task times on the same day cannot overlap.</p>
-                </div>
-            </div>
+        <div className="emp-page">
+            <div className="emp-head"><h1>Timesheet</h1></div>
 
-            {error && <div className="onboarding-alert error">{error}</div>}
-            {message && <div className="onboarding-alert success">{message}</div>}
+            {error && <div className="emp-alert error">{error}</div>}
+            {message && <div className="emp-alert ok">{message}</div>}
 
-            <form className="onboarding-card" onSubmit={save}>
-                <div className="onboarding-section-title"><div><h2>{editingId ? "Edit entry" : "Add a task"}</h2></div></div>
-                <div className="onboarding-grid">
+            <form className="emp-card" onSubmit={save}>
+                <h2>{editingId ? "Edit task" : "Add a task"}</h2>
+                <div className="emp-form">
+                    <label className="wide">What did you work on?<input value={form.task} maxLength="200" onChange={(e) => update("task", e.target.value)} required /></label>
                     <label>Date<input type="date" max={today()} value={form.date} onChange={(e) => update("date", e.target.value)} required /></label>
-                    <label>Start time<input type="time" value={form.startTime} onChange={(e) => update("startTime", e.target.value)} required /></label>
-                    <label>End time<input type="time" value={form.endTime} min={form.startTime || undefined} onChange={(e) => update("endTime", e.target.value)} required /></label>
+                    <label>From<input type="time" value={form.startTime} onChange={(e) => update("startTime", e.target.value)} required /></label>
+                    <label>To<input type="time" value={form.endTime} min={form.startTime || undefined} onChange={(e) => update("endTime", e.target.value)} required /></label>
                     <label>Project (optional)<input value={form.project} maxLength="100" onChange={(e) => update("project", e.target.value)} /></label>
-                    <label>Task<input value={form.task} maxLength="200" onChange={(e) => update("task", e.target.value)} required /></label>
-                    <label className="wide">Notes (optional)<textarea rows="2" maxLength="500" value={form.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+                    {showNotes && <label className="wide">Note<input value={form.notes} maxLength="500" onChange={(e) => update("notes", e.target.value)} /></label>}
                 </div>
-                {minutesBetween(form.startTime, form.endTime) > 0 && (
-                    <p className="ts-empty" style={{ textAlign: "left", margin: "10px 0 0" }}>
-                        Duration: {Math.floor(minutesBetween(form.startTime, form.endTime) / 60)}h {minutesBetween(form.startTime, form.endTime) % 60}m
-                    </p>
-                )}
-                <div className="onboarding-actions">
-                    {editingId && <button type="button" className="secondary-action" onClick={() => { setEditingId(null); setForm(emptyForm()); }}>Cancel edit</button>}
-                    <button type="submit" className="primary-action" disabled={saving}>{saving ? "Saving..." : editingId ? "Update entry" : "Add entry"}</button>
+                <div className="emp-actions">
+                    {showNotes ? <span /> : <button type="button" className="emp-link" onClick={() => setShowNotes(true)}>+ Add a note</button>}
+                    <div className="emp-side">
+                        {editingId && <button type="button" className="emp-btn" onClick={reset}>Cancel</button>}
+                        <button type="submit" className="emp-btn primary" disabled={saving}>{saving ? "Saving..." : editingId ? "Save changes" : "Add task"}</button>
+                    </div>
                 </div>
             </form>
 
-            <section className="onboarding-card">
-                <FilterBar
-                    values={{ month, ...tsFilters }}
-                    onChange={(key, value) => key === "month" ? setMonth(value || today().slice(0, 7)) : setTsFilters((previous) => ({ ...previous, [key]: value }))}
-                    onClear={() => { setMonth(today().slice(0, 7)); setTsFilters({ q: "", project: "" }); }}
-                    summary={`${shownEntries.length} of ${entries.length} entries`}
-                    fields={[
-                        { key: "month", type: "month", label: "Month" },
-                        { key: "q", type: "search", label: "Search", placeholder: "Task or project" },
-                        { key: "project", type: "select", label: "Project", allLabel: "All projects", options: [...new Set(entries.map((e) => e.project).filter(Boolean))].sort() }
-                    ]}
-                />
-                {entries.length === 0 ? <p className="ts-empty">No entries for this month.</p> : shownEntries.length === 0 ? <p className="ts-empty">No entries match these filters.</p> : (
-                    <div className="ts-table-wrap">
-                        <table className="ts-table">
-                            <thead><tr><th>Date</th><th>Time</th><th>Project</th><th>Task</th><th className="num">Hours</th><th /></tr></thead>
-                            <tbody>
-                                {shownEntries.map((entry) => (
-                                    <tr key={entry._id}>
-                                        <td>{entry.date}</td>
-                                        <td>{entry.startTime ? `${entry.startTime} – ${entry.endTime}` : "—"}</td>
-                                        <td>{entry.project || "—"}</td>
-                                        <td>{entry.task}{entry.notes && <div style={{ color: "#738096", fontSize: 12 }}>{entry.notes}</div>}</td>
-                                        <td className="num">{entry.hours}</td>
-                                        <td><div className="ts-row-actions"><button type="button" onClick={() => edit(entry)}>Edit</button><button type="button" className="danger" onClick={() => remove(entry)}>Delete</button></div></td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+            <section className="emp-card">
+                <div className="emp-head">
+                    <h2>{total} hours this month</h2>
+                    <input type="month" aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value || today().slice(0, 7))} />
+                </div>
+                {entries.length === 0 ? <p className="emp-muted">No tasks added for this month.</p> : entries.map((entry) => (
+                    <div className="emp-item" key={entry._id}>
+                        <div>
+                            <p><strong>{entry.task}</strong>{entry.project && ` · ${entry.project}`}</p>
+                            <p>{niceDay(entry.date)}{entry.startTime && ` · ${entry.startTime} to ${entry.endTime}`} · {entry.hours}h</p>
+                            {entry.notes && <p>{entry.notes}</p>}
+                        </div>
+                        <div className="emp-side">
+                            <button type="button" className="emp-link" onClick={() => edit(entry)}>Edit</button>
+                            <button type="button" className="emp-link danger" onClick={() => remove(entry)}>Delete</button>
+                        </div>
                     </div>
-                )}
-                <div className="ts-total"><span>Total hours this month</span><span>{total}</span></div>
+                ))}
             </section>
         </div>
     );

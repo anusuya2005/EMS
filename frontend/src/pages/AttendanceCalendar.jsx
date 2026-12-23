@@ -191,7 +191,7 @@ function AttendanceCalendar() {
     };
 
     return (
-        <div className="attendance-page">
+        <div className="attendance-page my-calendar">
             <h2>My calendar</h2>
 
             {error && <p className="attendance-error">{error}</p>}
@@ -257,7 +257,7 @@ function AttendanceCalendar() {
             </div>
 
             <div className="attendance-details">
-                <h3>Attendance Details – {selectedDate || "Select a date"}</h3>
+                <h3>{selectedDate ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "Select a date"}</h3>
 
                 {loading ? (
                     <p>Loading details...</p>

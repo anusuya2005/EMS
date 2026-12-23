@@ -1,5 +1,7 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import "./employee.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -35,23 +37,6 @@ function EmployeeDashboard() {
             hour: "2-digit",
             minute: "2-digit",
             hour12: true
-        });
-    }
-
-    function formatDate(value) {
-        if (!value) return "-";
-
-        const date = value.slice(0, 10);
-        const [year, month, day] = date.split("-");
-
-        return new Date(
-            Number(year),
-            Number(month) - 1,
-            Number(day)
-        ).toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
         });
     }
 
@@ -213,9 +198,6 @@ function EmployeeDashboard() {
 
     const isNonWorkingDay = isWeekend || Boolean(todayHoliday);
 
-    // Allow another Check-In after the previous session is completed
-    const canCheckIn = !isCurrentlyCheckedIn;
-    const canCheckOut = isCurrentlyCheckedIn;
 
     // Completed sessions plus the currently active session
     const completedTodayMinutes =
@@ -239,26 +221,8 @@ function EmployeeDashboard() {
         (todayWorkingMinutes / DAILY_TARGET_MINUTES) * 100
     );
 
-    const sortedAttendance = useMemo(() => {
-        return [...attendance].sort((a, b) =>
-            (b.date || "").localeCompare(a.date || "")
-        );
-    }, [attendance]);
-
-    const totalWorkingMinutes = attendance.reduce(
-        (total, record) => {
-            const sessions = getSessions(record);
-            return total + calculateCompletedMinutes(sessions);
-        },
-        0
-    );
-
-    const completedDays = attendance.filter(
-        record => record.checkIn || getSessions(record).length > 0
-    ).length;
-
-    const recentAttendance = sortedAttendance.slice(0, 7);
-
+    const monthMinutes = attendance.reduce((total, record) => total + calculateCompletedMinutes(getSessions(record)), 0);
+    const daysPresent = attendance.filter(record => record.checkIn || getSessions(record).length > 0).length;
     const upcomingHolidays = [...holidays]
         .filter(holiday => holiday.date?.slice(0, 10) >= today)
         .sort((a, b) => a.date.localeCompare(b.date))
@@ -326,578 +290,60 @@ function EmployeeDashboard() {
         );
     }
 
-    const employeeName = profile?.name || "Employee";
-    const firstName = employeeName.split(" ")[0];
+    const firstName = (profile?.name || "there").split(" ")[0];
+    const shortDay = (date) => new Date(`${date.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
-    const initials = employeeName
-        .split(" ")
-        .filter(Boolean)
-        .map(part => part[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase();
-
-    const firstSession = todaySessions[0];
-    const latestSession = lastSession;
+    let statusText = "You have not checked in today";
+    if (isCurrentlyCheckedIn) statusText = `Checked in at ${formatTime(lastSession.checkIn)}`;
+    else if (lastSession) statusText = `Checked out at ${formatTime(lastSession.checkOut)}`;
 
     return (
-        <div className="employee-dashboard">
-
-            {/* PAGE HEADING */}
-
-            <div className="employee-dashboard-heading">
-                <div>
-                    <h1>Home</h1>
-                </div>
-
-                <div className="employee-dashboard-date">
-                    <span>Today</span>
-                    <strong>
-                        {new Date(`${today}T00:00:00`).toLocaleDateString(
-                            "en-IN",
-                            {
-                                day: "2-digit",
-                                month: "long",
-                                year: "numeric"
-                            }
-                        )}
-                    </strong>
-                </div>
+        <div className="emp-page">
+            <div className="emp-head">
+                <h1>Hello, {firstName}</h1>
+                <span>{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</span>
             </div>
 
-            {/* WELCOME BANNER */}
+            {error && <div className="emp-alert error">{error}</div>}
+            {message && <div className="emp-alert ok">{message}</div>}
 
-            {/* MESSAGES */}
-
-            {error && (
-                <div className="employee-dashboard-alert employee-alert-error">
-                    <span>!</span>
-                    {error}
-                </div>
-            )}
-
-            {message && (
-                <div className="employee-dashboard-alert employee-alert-success">
-                    <span>✓</span>
-                    {message}
-                </div>
-            )}
-
-            {/* SUMMARY CARDS */}
-
-            {/* MAIN CONTENT GRID */}
-
-            <div className="employee-dashboard-main-grid">
-
-                {/* ATTENDANCE */}
-
-                <section className="employee-dashboard-panel employee-today-panel">
-
-                    <div className="employee-panel-heading">
-                        <div>
-                            <h2>Today's Attendance</h2>
-                        </div>
-
+            <section className="emp-card">
+                <div className="emp-today">
+                    <div>
+                        <p className="emp-muted">{statusText}</p>
+                        <p className="emp-big">{formatWorkingTime(todayWorkingMinutes)}</p>
+                        <p className="emp-muted">worked today, out of 8 hours</p>
                     </div>
+                    <button type="button" className={`emp-btn big ${isCurrentlyCheckedIn ? "" : "primary"}`} disabled={actionLoading}
+                        onClick={() => handleAttendanceAction(isCurrentlyCheckedIn ? "check-out" : "check-in")}>
+                        {actionLoading ? "Please wait..." : isCurrentlyCheckedIn ? "Check out" : "Check in"}
+                    </button>
+                </div>
+                <div className="emp-progress"><div style={{ width: `${targetProgress}%` }} /></div>
+                {todaySessions.length > 1 && (
+                    <p className="emp-muted">
+                        {todaySessions.map(session => `${formatTime(session.checkIn)} to ${session.checkOut ? formatTime(session.checkOut) : "now"}`).join("  •  ")}
+                    </p>
+                )}
+                {(todayHoliday || isWeekend) && (
+                    <p className="emp-muted">Today is {todayHoliday ? `a holiday: ${todayHoliday.name}` : "a weekend"}.</p>
+                )}
+            </section>
 
-                    {isNonWorkingDay ? (
-                        <div className="employee-holiday-message">
-                            <div className="employee-holiday-symbol">★</div>
-                            <h3>
-                                {todayHoliday
-                                    ? todayHoliday.name
-                                    : "Weekend"}
-                            </h3>
-                            <p>
-                                {todayHoliday
-                                    ? "Today is a company holiday. Attendance is unavailable."
-                                    : "Today is a weekend holiday. Attendance is unavailable."}
-                            </p>
-                        </div>
-                    ) : (
-                        <>
-                            <div className="employee-attendance-time-grid">
-
-                                <div className="employee-time-card">
-                                    <span className="employee-time-label">
-                                        FIRST CHECK IN
-                                    </span>
-
-                                    <strong>
-                                        {formatTime(firstSession?.checkIn)}
-                                    </strong>
-
-                                    <span className="employee-time-description">
-                                        Start of your workday
-                                    </span>
-                                </div>
-
-                                <div className="employee-time-card">
-                                    <span className="employee-time-label">
-                                        LATEST CHECK OUT
-                                    </span>
-
-                                    <strong>
-                                        {formatTime(latestSession?.checkOut)}
-                                    </strong>
-
-                                    <span className="employee-time-description">
-                                        Last completed session
-                                    </span>
-                                </div>
-
-                            </div>
-
-                            {/* LIVE WORKING TIMER */}
-
-                            <div className="employee-working-hours">
-                                <div>
-                                    <span>
-                                        {isCurrentlyCheckedIn
-                                            ? "Current working time"
-                                            : "Total working time"}
-                                    </span>
-
-                                    <strong>
-                                        {formatWorkingTime(todayWorkingMinutes)}
-                                    </strong>
-                                </div>
-
-                                <span>
-                                    {isCurrentlyCheckedIn
-                                        ? "● Timer running"
-                                        : "Timer paused"}
-                                </span>
-                            </div>
-
-                            {/* DAILY TARGET */}
-
-                            <div style={{
-                                marginTop: "22px",
-                                marginBottom: "22px"
-                            }}>
-                                <div style={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    alignItems: "center",
-                                    marginBottom: "10px",
-                                    gap: "12px"
-                                }}>
-                                    <strong>Daily working target</strong>
-                                    <span>
-                                        {Math.round(targetProgress)}% of 8 hours
-                                    </span>
-                                </div>
-
-                                <div style={{
-                                    height: "10px",
-                                    width: "100%",
-                                    background: "#e8edf3",
-                                    borderRadius: "20px",
-                                    overflow: "hidden"
-                                }}>
-                                    <div style={{
-                                        height: "100%",
-                                        width: `${targetProgress}%`,
-                                        background: "var(--accent)",
-                                        borderRadius: "20px",
-                                        transition: "width 0.3s ease"
-                                    }} />
-                                </div>
-
-                                <p style={{
-                                    marginTop: "8px",
-                                    fontSize: "13px",
-                                    color: "#64748b"
-                                }}>
-                                    {todayWorkingMinutes >= DAILY_TARGET_MINUTES
-                                        ? "Daily working target completed."
-                                        : `${formatWorkingTime(
-                                            DAILY_TARGET_MINUTES - todayWorkingMinutes
-                                        )} remaining to reach your daily target.`}
-                                </p>
-                            </div>
-
-                            {/* CHECK IN / CHECK OUT BUTTONS */}
-
-                            <div className="employee-attendance-actions">
-
-                                <button
-                                    type="button"
-                                    className="employee-checkin-button"
-                                    onClick={() => handleAttendanceAction("check-in")}
-                                    disabled={actionLoading || !canCheckIn}
-                                >
-                                    {actionLoading && canCheckIn
-                                        ? "Processing..."
-                                        : "Check In"}
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="employee-checkout-button"
-                                    onClick={() => handleAttendanceAction("check-out")}
-                                    disabled={actionLoading || !canCheckOut}
-                                >
-                                    {actionLoading && canCheckOut
-                                        ? "Processing..."
-                                        : "Check Out"}
-                                </button>
-
-                            </div>
-
-                            {/* SESSION HISTORY */}
-
-                            <div style={{ marginTop: "28px" }}>
-                                <h3 style={{
-                                    fontSize: "16px",
-                                    marginBottom: "14px"
-                                }}>
-                                    Today's Session History
-                                </h3>
-
-                                {todaySessions.length === 0 ? (
-                                    <p style={{
-                                        color: "#64748b",
-                                        fontSize: "14px"
-                                    }}>
-                                        No working sessions recorded today.
-                                    </p>
-                                ) : (
-                                    <div style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: "10px"
-                                    }}>
-                                        {todaySessions.map((session, index) => {
-                                            const isActive = !session.checkOut;
-
-                                            const sessionMinutes =
-                                                session.checkIn && session.checkOut
-                                                    ? Math.max(
-                                                        0,
-                                                        (
-                                                            new Date(session.checkOut).getTime() -
-                                                            new Date(session.checkIn).getTime()
-                                                        ) / 60000
-                                                    )
-                                                    : isActive
-                                                        ? Math.max(
-                                                            0,
-                                                            (
-                                                                currentTime -
-                                                                new Date(session.checkIn).getTime()
-                                                            ) / 60000
-                                                        )
-                                                        : 0;
-
-                                            return (
-                                                <div
-                                                    key={index}
-                                                    style={{
-                                                        display: "flex",
-                                                        justifyContent: "space-between",
-                                                        alignItems: "center",
-                                                        padding: "13px 15px",
-                                                        border: "1px solid #e2e8f0",
-                                                        borderRadius: "9px",
-                                                        gap: "12px",
-                                                        flexWrap: "wrap"
-                                                    }}
-                                                >
-                                                    <div>
-                                                        <strong style={{
-                                                            display: "block",
-                                                            fontSize: "14px"
-                                                        }}>
-                                                            Session {index + 1}
-                                                        </strong>
-
-                                                        <span style={{
-                                                            fontSize: "13px",
-                                                            color: "#64748b"
-                                                        }}>
-                                                            {formatTime(session.checkIn)}
-                                                            {" - "}
-                                                            {session.checkOut
-                                                                ? formatTime(session.checkOut)
-                                                                : "In progress"}
-                                                        </span>
-                                                    </div>
-
-                                                    <div style={{
-                                                        textAlign: "right"
-                                                    }}>
-                                                        <strong style={{
-                                                            display: "block",
-                                                            fontSize: "14px"
-                                                        }}>
-                                                            {formatWorkingTime(sessionMinutes)}
-                                                        </strong>
-
-                                                        <span style={{
-                                                            fontSize: "12px",
-                                                            color: isActive ? "#16a34a" : "#64748b"
-                                                        }}>
-                                                            {isActive ? "Active" : "Completed"}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                            </div>
-
-                            {todaySessions.length > 0 && !isCurrentlyCheckedIn && (
-                                <p className="employee-attendance-complete">
-                                    Checked out. Check in again if you resume work.
-                                </p>
-                            )}
-                        </>
-                    )}
+            <div className="emp-two">
+                <section className="emp-card">
+                    <h2>This month</h2>
+                    <div className="emp-line"><span>Days present</span><strong>{daysPresent}</strong></div>
+                    <div className="emp-line"><span>Hours worked</span><strong>{formatWorkingTime(monthMinutes)}</strong></div>
+                    <Link to="/attendance-calendar">Open calendar</Link>
                 </section>
-
-                {/* PROFILE */}
-
-                <section className="employee-dashboard-panel employee-profile-panel">
-
-                    <div className="employee-panel-heading">
-                        <div>
-                            <h2>My Profile</h2>
-                        </div>
-                    </div>
-
-                    <div className="employee-profile-header">
-                        <div className="employee-profile-avatar">
-                            {initials || "E"}
-                        </div>
-
-                        <div>
-                            <h3>{profile?.name || "-"}</h3>
-                            <p>
-                                {profile?.position ||
-                                    profile?.designation ||
-                                    "Employee"}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="employee-profile-details">
-                        <div>
-                            <span>Email address</span>
-                            <strong>{profile?.email || "-"}</strong>
-                        </div>
-
-                        <div>
-                            <span>Department</span>
-                            <strong>{profile?.department || "-"}</strong>
-                        </div>
-
-                        <div>
-                            <span>Designation</span>
-                            <strong>
-                                {profile?.position ||
-                                    profile?.designation ||
-                                    "-"}
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>Phone number</span>
-                            <strong>{profile?.phone || "-"}</strong>
-                        </div>
-                    </div>
+                <section className="emp-card">
+                    <h2>Next holidays</h2>
+                    {upcomingHolidays.length === 0 ? <p className="emp-muted">None added yet.</p> : upcomingHolidays.map(holiday => (
+                        <div className="emp-line" key={holiday._id || holiday.date}><span>{holiday.name}</span><strong>{shortDay(holiday.date)}</strong></div>
+                    ))}
                 </section>
             </div>
-
-            {/* BOTTOM GRID */}
-
-            <div className="employee-dashboard-bottom-grid">
-
-                {/* ATTENDANCE HISTORY */}
-
-                <section className="employee-dashboard-panel employee-history-panel">
-
-                    <div className="employee-panel-heading">
-                        <div>
-                            <h2>Attendance this month</h2>
-                        </div>
-
-                        <span className="employee-record-count">
-                            {attendance.length} records
-                        </span>
-                    </div>
-
-                    {recentAttendance.length === 0 ? (
-                        <div className="employee-empty-state">
-                            <span>◷</span>
-                            <h3>No attendance records yet</h3>
-                            <p>Your attendance history will appear here.</p>
-                        </div>
-                    ) : (
-                        <div className="employee-history-table-wrapper">
-                            <table className="employee-history-table">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Sessions</th>
-                                        <th>First Check In</th>
-                                        <th>Last Check Out</th>
-                                        <th>Working Time</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {recentAttendance.map((record, index) => {
-                                        const sessions = getSessions(record);
-
-                                        const isToday =
-                                            record.date?.slice(0, 10) === today;
-
-                                        const active = Boolean(
-                                            isToday &&
-                                            sessions.length > 0 &&
-                                            !sessions[sessions.length - 1].checkOut
-                                        );
-
-                                        const firstCheckIn = sessions[0]?.checkIn;
-
-                                        const lastCompletedSession =
-                                            [...sessions]
-                                                .reverse()
-                                                .find(session => session.checkOut);
-
-                                        // Calculate live working time for today's active record.
-                                        // Previous dates use their saved working time.
-                                        const recentWorkingMinutes = active
-                                            ? calculateCompletedMinutes(sessions) +
-                                                Math.max(
-                                                    0,
-                                                    (
-                                                        currentTime -
-                                                        new Date(
-                                                            sessions[sessions.length - 1].checkIn
-                                                        ).getTime()
-                                                    ) / 60000
-                                                )
-                                            : record.totalWorkingMinutes ?? 0;
-
-                                        return (
-                                            <tr key={record._id || index}>
-                                                <td className="employee-history-date">
-                                                    {formatDate(record.date)}
-                                                </td>
-
-                                                <td>
-                                                    {sessions.length}
-                                                </td>
-
-                                                <td>
-                                                    {formatTime(firstCheckIn)}
-                                                </td>
-
-                                                <td>
-                                                    {formatTime(
-                                                        lastCompletedSession?.checkOut
-                                                    )}
-                                                </td>
-
-                                                <td>
-                                                    <strong>
-                                                        {formatWorkingTime(
-                                                            recentWorkingMinutes
-                                                        )}
-                                                    </strong>
-
-                                                    {active && (
-                                                        <span style={{
-                                                            display: "block",
-                                                            fontSize: "11px",
-                                                            color: "#16a34a",
-                                                            marginTop: "3px"
-                                                        }}>
-                                                            Updating live
-                                                        </span>
-                                                    )}
-                                                </td>
-
-                                                <td>
-                                                    <span className={`employee-history-status ${
-                                                        active
-                                                            ? "status-in-progress"
-                                                            : sessions.length > 0
-                                                                ? "status-completed"
-                                                                : "status-pending"
-                                                    }`}>
-                                                        {active
-                                                            ? "In progress"
-                                                            : sessions.length > 0
-                                                                ? "Completed"
-                                                                : "Pending"}
-                                                    </span>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </section>
-
-                {/* HOLIDAYS */}
-
-                <section className="employee-dashboard-panel employee-holidays-panel">
-
-                    <div className="employee-panel-heading">
-                        <div>
-                            <h2>Upcoming Holidays</h2>
-                        </div>
-                    </div>
-
-                    {upcomingHolidays.length === 0 ? (
-                        <div className="employee-empty-state employee-holiday-empty">
-                            <span>▣</span>
-                            <p>No upcoming holidays listed.</p>
-                        </div>
-                    ) : (
-                        <div className="employee-holiday-list">
-                            {upcomingHolidays.map((holiday, index) => (
-                                <div
-                                    className="employee-holiday-item"
-                                    key={holiday._id || index}
-                                >
-                                    <div className="employee-holiday-date">
-                                        <strong>
-                                            {new Date(
-                                                `${holiday.date.slice(0, 10)}T00:00:00`
-                                            ).getDate()}
-                                        </strong>
-
-                                        <span>
-                                            {new Date(
-                                                `${holiday.date.slice(0, 10)}T00:00:00`
-                                            ).toLocaleDateString("en-IN", {
-                                                month: "short"
-                                            })}
-                                        </span>
-                                    </div>
-
-                                    <div className="employee-holiday-info">
-                                        <strong>{holiday.name}</strong>
-                                        <span>
-                                            {formatDate(holiday.date)}
-                                        </span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
-            </div>
-
         </div>
     );
 }

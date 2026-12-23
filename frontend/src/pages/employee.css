@@ -1,0 +1,66 @@
+/* One simple look for every employee page */
+.app-content .emp-page { max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+.emp-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.app-content .emp-head h1 { margin: 0; font-size: 22px; }
+.emp-head span, .emp-muted { color: var(--muted); font-size: 13.5px; margin: 0; }
+.emp-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 20px; }
+.app-content .emp-card h2 { margin: 0 0 12px; font-size: 15px; }
+.emp-card a { display: inline-block; margin-top: 10px; color: var(--accent); font-size: 13.5px; text-decoration: none; }
+.emp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+
+/* lines of "label ... value" */
+.emp-line { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.emp-line:first-of-type { border-top: none; }
+.emp-line span { color: var(--muted); }
+.emp-line strong { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+/* today card */
+.emp-today { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.app-content .emp-big { font-size: 34px; font-weight: 700; margin: 4px 0 0; line-height: 1.2; }
+.emp-progress { height: 8px; border-radius: 8px; background: var(--accent-soft); margin: 14px 0 10px; overflow: hidden; }
+.emp-progress div { height: 100%; background: var(--accent); }
+
+/* buttons */
+.app-content .emp-btn { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); border-radius: var(--r); padding: 9px 18px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; width: auto; margin: 0; }
+.app-content .emp-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.app-content .emp-btn.big { padding: 13px 34px; font-size: 15px; }
+.app-content .emp-btn:disabled { opacity: .6; cursor: default; }
+.app-content .emp-link { border: none; background: none; padding: 0; margin: 0; width: auto; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+.app-content .emp-link.danger { color: var(--bad); }
+
+/* forms */
+.emp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.app-content .emp-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 0; }
+.app-content .emp-form .wide { grid-column: 1 / -1; }
+.app-content .emp-page input, .app-content .emp-page select { box-sizing: border-box; width: 100%; height: 40px; margin: 0; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; }
+.app-content .emp-head input { width: auto; }
+.emp-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+
+/* list rows */
+.emp-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.emp-item:first-of-type { border-top: none; }
+.emp-item p { margin: 0; overflow-wrap: anywhere; }
+.emp-item p + p { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.emp-side { display: flex; align-items: center; gap: 14px; flex: none; }
+.emp-tag { border-radius: 20px; padding: 3px 11px; font-size: 12px; font-weight: 600; background: var(--warn-soft); color: var(--warn); }
+.emp-tag.approved { background: var(--good-soft); color: var(--good); }
+.emp-tag.rejected { background: var(--bad-soft); color: var(--bad); }
+.emp-alert { border-radius: var(--r); padding: 10px 14px; font-size: 13.5px; }
+.emp-alert.ok { background: var(--good-soft); color: var(--good); }
+.emp-alert.error { background: var(--bad-soft); color: var(--bad); }
+
+@media (max-width: 640px) {
+    .emp-two { grid-template-columns: 1fr; }
+    .emp-today .emp-btn { width: 100% !important; }
+    .emp-item { align-items: flex-start; flex-direction: column; gap: 8px; }
+}
+
+/* change password: one border per box, shown as a normal card */
+.app-content > div.change-password-page { position: static; width: auto; max-width: 860px; padding: 26px 28px 0; }
+.app-content .change-password-card { max-width: 420px; margin: 0; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.app-content .change-password-content { padding: 0; }
+.app-content .change-password-input svg { display: none; }
+.app-content .change-password-card .change-password-input input { min-width: 0; flex: 1; border: none; box-shadow: none; outline: none; background: transparent; padding: 0 12px; }
+
+/* my calendar: same width as the other employee pages */
+.app-content .my-calendar { max-width: 860px; }
