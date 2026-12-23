@@ -1,66 +1,65 @@
-/* One simple look for every employee page */
-.app-content .emp-page { max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
-.emp-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-.app-content .emp-head h1 { margin: 0; font-size: 22px; }
-.emp-head span, .emp-muted { color: var(--muted); font-size: 13.5px; margin: 0; }
-.emp-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 20px; }
-.app-content .emp-card h2 { margin: 0 0 12px; font-size: 15px; }
-.emp-card a { display: inline-block; margin-top: 10px; color: var(--accent); font-size: 13.5px; text-decoration: none; }
-.emp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+/* Employee pages use the admin dashboard's layout classes (.dash, .summary, .dash-grid).
+   Only the extra pieces are here. */
+.dash button.btn { justify-content: center; font-family: inherit; cursor: pointer; }
+.dash button.btn:disabled { opacity: .6; cursor: default; }
+.emp .summary > div { padding: 16px 20px; border-left: 1px solid var(--line); }
+.emp .summary > div:first-child { border-left: none; }
+.emp .holidays strong, .emp .holidays small { display: block; }
+.emp .holidays small { color: var(--muted); }
 
-/* lines of "label ... value" */
-.emp-line { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
-.emp-line:first-of-type { border-top: none; }
-.emp-line span { color: var(--muted); }
-.emp-line strong { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
-
-/* today card */
-.emp-today { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.app-content .emp-big { font-size: 34px; font-weight: 700; margin: 4px 0 0; line-height: 1.2; }
-.emp-progress { height: 8px; border-radius: 8px; background: var(--accent-soft); margin: 14px 0 10px; overflow: hidden; }
-.emp-progress div { height: 100%; background: var(--accent); }
-
-/* buttons */
-.app-content .emp-btn { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); border-radius: var(--r); padding: 9px 18px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; width: auto; margin: 0; }
-.app-content .emp-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.app-content .emp-btn.big { padding: 13px 34px; font-size: 15px; }
-.app-content .emp-btn:disabled { opacity: .6; cursor: default; }
-.app-content .emp-link { border: none; background: none; padding: 0; margin: 0; width: auto; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
-.app-content .emp-link.danger { color: var(--bad); }
+/* tables */
+.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.app-content .data th { text-align: left; padding: 8px 10px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--hover); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.app-content .data td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.app-content .data tbody tr:last-child td { border-bottom: none; }
+.app-content .data .num { text-align: right; }
+.data small { display: block; color: var(--muted); }
+.state.approved { background: var(--good-soft); color: var(--good); }
+.state.pending { background: var(--warn-soft); color: var(--warn); }
+.state.absent, .state.rejected { background: var(--bad-soft); color: var(--bad); }
 
 /* forms */
-.emp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
-.app-content .emp-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 0; }
-.app-content .emp-form .wide { grid-column: 1 / -1; }
-.app-content .emp-page input, .app-content .emp-page select { box-sizing: border-box; width: 100%; height: 40px; margin: 0; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; }
-.app-content .emp-head input { width: auto; }
-.emp-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+.emp-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.app-content .emp-form label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.emp-form .wide { grid-column: 1 / -1; }
+.app-content .emp :is(input, select, textarea) { box-sizing: border-box; width: 100%; height: 36px; margin: 0; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 400; }
+.app-content .emp textarea { height: auto; padding: 8px 10px; resize: vertical; }
+.app-content .emp :is(.dash-header input, .sec-head input) { width: auto; }
+.emp-form .btn { width: 100%; }
 
-/* list rows */
-.emp-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
-.emp-item:first-of-type { border-top: none; }
-.emp-item p { margin: 0; overflow-wrap: anywhere; }
-.emp-item p + p { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-.emp-side { display: flex; align-items: center; gap: 14px; flex: none; }
-.emp-tag { border-radius: 20px; padding: 3px 11px; font-size: 12px; font-weight: 600; background: var(--warn-soft); color: var(--warn); }
-.emp-tag.approved { background: var(--good-soft); color: var(--good); }
-.emp-tag.rejected { background: var(--bad-soft); color: var(--bad); }
-.emp-alert { border-radius: var(--r); padding: 10px 14px; font-size: 13.5px; }
+/* small buttons */
+.emp-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.app-content .emp-tabs button { width: auto; margin: 0; padding: 3px 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.app-content .emp-tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.app-content .emp-link { width: auto; margin: 0; padding: 0; border: none; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.app-content .emp-link + .emp-link { margin-left: 12px; }
+.app-content .emp-link.danger { color: var(--bad); }
+.emp-alert { margin-bottom: 14px; padding: 10px 14px; border-radius: var(--r); font-size: 13.5px; }
 .emp-alert.ok { background: var(--good-soft); color: var(--good); }
 .emp-alert.error { background: var(--bad-soft); color: var(--bad); }
 
-@media (max-width: 640px) {
-    .emp-two { grid-template-columns: 1fr; }
-    .emp-today .emp-btn { width: 100% !important; }
-    .emp-item { align-items: flex-start; flex-direction: column; gap: 8px; }
+/* pages with a form on the right */
+@media (min-width: 1101px) {
+    .emp.emp-split .dash-grid { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+@media (max-width: 1100px) {
+    .emp .summary > div:nth-child(odd) { border-left: none; }
+    .emp .summary > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .emp.emp-split .dash-side { order: -1; }
+}
+
+/* phones: each table row becomes a small block */
+@media (max-width: 700px) {
+    .data thead { display: none; }
+    .data, .data tbody { display: block; width: 100%; }
+    .data tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .app-content .data td { padding: 0; border: none; text-align: left; overflow-wrap: anywhere; }
+    .data td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); }
 }
 
 /* change password: one border per box, shown as a normal card */
-.app-content > div.change-password-page { position: static; width: auto; max-width: 860px; padding: 26px 28px 0; }
+.app-content > div.change-password-page { position: static; width: auto; max-width: 1360px; padding: 26px 28px 0; }
 .app-content .change-password-card { max-width: 420px; margin: 0; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
 .app-content .change-password-content { padding: 0; }
 .app-content .change-password-input svg { display: none; }
 .app-content .change-password-card .change-password-input input { min-width: 0; flex: 1; border: none; box-shadow: none; outline: none; background: transparent; padding: 0 12px; }
-
-/* my calendar: same width as the other employee pages */
-.app-content .my-calendar { max-width: 860px; }

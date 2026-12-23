@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
+import { todayIso, niceDate, countDays } from "../utils/format";
 import "./employee.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const TYPES = ["Casual", "Sick", "Personal", "Other"];
+const TABS = ["All", "Pending", "Approved", "Rejected"];
+const DATE = { day: "numeric", month: "short", year: "numeric" };
 const emptyForm = () => ({ leaveType: "Casual", startDate: "", endDate: "", reason: "" });
-
-const niceDay = (date) => new Date(`${date.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-const countDays = (start, end) => Math.round((new Date(end) - new Date(start)) / 86400000) + 1;
 
 function EmployeeLeave() {
     const [leaves, setLeaves] = useState([]);
     const [form, setForm] = useState(emptyForm());
+    const [tab, setTab] = useState("All");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -60,47 +61,79 @@ function EmployeeLeave() {
         }
     };
 
+    const count = (status) => leaves.filter((leave) => leave.status === status).length;
+    const approvedDays = leaves
+        .filter((leave) => leave.status === "Approved" && leave.startDate.startsWith(todayIso().slice(0, 4)))
+        .reduce((sum, leave) => sum + countDays(leave.startDate, leave.endDate), 0);
+    const shown = tab === "All" ? leaves : leaves.filter((leave) => leave.status === tab);
+
     return (
-        <div className="emp-page">
-            <div className="emp-head"><h1>Leave</h1></div>
+        <div className="dash emp emp-split">
+            <header className="dash-header">
+                <div>
+                    <h1>Leave</h1>
+                    <p>Apply for leave and follow your requests</p>
+                </div>
+            </header>
 
             {error && <div className="emp-alert error">{error}</div>}
             {message && <div className="emp-alert ok">{message}</div>}
 
-            <form className="emp-card" onSubmit={submit}>
-                <h2>Ask for leave</h2>
-                <div className="emp-form">
-                    <label>Type
-                        <select value={form.leaveType} onChange={(e) => update("leaveType", e.target.value)}>
-                            {TYPES.map((type) => <option key={type}>{type}</option>)}
-                        </select>
-                    </label>
-                    <label>From<input type="date" value={form.startDate} onChange={(e) => update("startDate", e.target.value)} required /></label>
-                    <label>To<input type="date" value={form.endDate} min={form.startDate || undefined} onChange={(e) => update("endDate", e.target.value)} required /></label>
-                    <label className="wide">Reason<input value={form.reason} onChange={(e) => update("reason", e.target.value)} required /></label>
-                </div>
-                <div className="emp-actions">
-                    <span />
-                    <button type="submit" className="emp-btn primary" disabled={saving}>{saving ? "Sending..." : "Send request"}</button>
-                </div>
-            </form>
+            <div className="summary">
+                <div><span>Pending</span><strong>{count("Pending")}</strong><small>waiting for approval</small></div>
+                <div><span>Approved</span><strong>{count("Approved")}</strong><small>requests</small></div>
+                <div><span>Rejected</span><strong>{count("Rejected")}</strong><small>requests</small></div>
+                <div><span>Days taken</span><strong>{approvedDays}</strong><small>approved this year</small></div>
+            </div>
 
-            <section className="emp-card">
-                <h2>My requests</h2>
-                {loading ? <p className="emp-muted">Loading...</p> : leaves.length === 0 ? <p className="emp-muted">You have not asked for leave yet.</p> : (
-                    leaves.map((leave) => (
-                        <div className="emp-item" key={leave._id}>
-                            <div>
-                                <p>
-                                    <strong>{niceDay(leave.startDate)}{leave.endDate !== leave.startDate && ` to ${niceDay(leave.endDate)}`}</strong>
-                                </p>
-                                <p>{leave.leaveType} · {countDays(leave.startDate, leave.endDate)} day(s) · {leave.reason}</p>
+            <div className="dash-grid">
+                <div className="dash-main">
+                    <section>
+                        <div className="sec-head">
+                            <h2>My requests</h2>
+                            <div className="emp-tabs">
+                                {TABS.map((name) => (
+                                    <button type="button" key={name} className={tab === name ? "on" : ""} onClick={() => setTab(name)}>{name}</button>
+                                ))}
                             </div>
-                            <span className={`emp-tag ${leave.status.toLowerCase()}`}>{leave.status}</span>
                         </div>
-                    ))
-                )}
-            </section>
+                        {loading ? <p className="dash-empty">Loading...</p> : shown.length === 0 ? <p className="dash-empty">No requests here.</p> : (
+                            <table className="data">
+                                <thead><tr><th>Type</th><th>From</th><th>To</th><th className="num">Days</th><th>Reason</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    {shown.map((leave) => (
+                                        <tr key={leave._id}>
+                                            <td data-label="Type">{leave.leaveType}</td>
+                                            <td data-label="From">{niceDate(leave.startDate, DATE)}</td>
+                                            <td data-label="To">{niceDate(leave.endDate, DATE)}</td>
+                                            <td data-label="Days" className="num">{countDays(leave.startDate, leave.endDate)}</td>
+                                            <td data-label="Reason">{leave.reason}</td>
+                                            <td data-label="Status"><span className={`state ${leave.status.toLowerCase()}`}>{leave.status}</span></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </section>
+                </div>
+
+                <aside className="dash-side">
+                    <section>
+                        <div className="sec-head"><h2>Apply for leave</h2></div>
+                        <form className="emp-form" onSubmit={submit}>
+                            <label className="wide">Leave type
+                                <select value={form.leaveType} onChange={(e) => update("leaveType", e.target.value)}>
+                                    {TYPES.map((type) => <option key={type}>{type}</option>)}
+                                </select>
+                            </label>
+                            <label>From<input type="date" value={form.startDate} onChange={(e) => update("startDate", e.target.value)} required /></label>
+                            <label>To<input type="date" value={form.endDate} min={form.startDate || undefined} onChange={(e) => update("endDate", e.target.value)} required /></label>
+                            <label className="wide">Reason<textarea rows="3" value={form.reason} onChange={(e) => update("reason", e.target.value)} required /></label>
+                            <button type="submit" className="btn wide" disabled={saving}>{saving ? "Sending..." : "Send request"}</button>
+                        </form>
+                    </section>
+                </aside>
+            </div>
         </div>
     );
 }

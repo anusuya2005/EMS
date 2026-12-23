@@ -1,24 +1,18 @@
 import { useEffect, useState, useCallback } from "react";
+import { todayIso, niceDate } from "../utils/format";
 import "./employee.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
-
-// today as YYYY-MM-DD in the user's own time zone
-const today = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-const emptyForm = () => ({ date: today(), startTime: "", endTime: "", project: "", task: "", notes: "" });
-const niceDay = (date) => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+const emptyForm = () => ({ date: todayIso(), startTime: "", endTime: "", project: "", task: "", notes: "" });
+const round = (value) => Math.round(value * 100) / 100;
 
 function EmployeeTimesheet() {
     const token = localStorage.getItem("token");
     const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
-    const [month, setMonth] = useState(today().slice(0, 7));
+    const [month, setMonth] = useState(todayIso().slice(0, 7));
     const [entries, setEntries] = useState([]);
+    const [search, setSearch] = useState("");
     const [form, setForm] = useState(emptyForm());
-    const [showNotes, setShowNotes] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
@@ -38,7 +32,7 @@ function EmployeeTimesheet() {
     useEffect(() => { load(); }, [load]);
 
     const update = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
-    const reset = () => { setForm(emptyForm()); setEditingId(null); setShowNotes(false); };
+    const reset = () => { setForm(emptyForm()); setEditingId(null); };
 
     const save = async (event) => {
         event.preventDefault();
@@ -63,7 +57,6 @@ function EmployeeTimesheet() {
     const edit = (entry) => {
         setEditingId(entry._id);
         setForm({ date: entry.date, startTime: entry.startTime || "", endTime: entry.endTime || "", project: entry.project, task: entry.task, notes: entry.notes });
-        setShowNotes(Boolean(entry.notes));
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -81,53 +74,79 @@ function EmployeeTimesheet() {
         }
     };
 
-    const total = Math.round(entries.reduce((sum, entry) => sum + entry.hours, 0) * 100) / 100;
+    const total = round(entries.reduce((sum, entry) => sum + entry.hours, 0));
+    const days = new Set(entries.map((entry) => entry.date)).size;
+    const words = search.trim().toLowerCase();
+    const shown = entries.filter((entry) => `${entry.task} ${entry.project || ""}`.toLowerCase().includes(words));
 
     return (
-        <div className="emp-page">
-            <div className="emp-head"><h1>Timesheet</h1></div>
+        <div className="dash emp emp-split">
+            <header className="dash-header">
+                <div>
+                    <h1>Timesheet</h1>
+                    <p>Task times on the same day cannot overlap</p>
+                </div>
+                <input type="month" aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value || todayIso().slice(0, 7))} />
+            </header>
 
             {error && <div className="emp-alert error">{error}</div>}
             {message && <div className="emp-alert ok">{message}</div>}
 
-            <form className="emp-card" onSubmit={save}>
-                <h2>{editingId ? "Edit task" : "Add a task"}</h2>
-                <div className="emp-form">
-                    <label className="wide">What did you work on?<input value={form.task} maxLength="200" onChange={(e) => update("task", e.target.value)} required /></label>
-                    <label>Date<input type="date" max={today()} value={form.date} onChange={(e) => update("date", e.target.value)} required /></label>
-                    <label>From<input type="time" value={form.startTime} onChange={(e) => update("startTime", e.target.value)} required /></label>
-                    <label>To<input type="time" value={form.endTime} min={form.startTime || undefined} onChange={(e) => update("endTime", e.target.value)} required /></label>
-                    <label>Project (optional)<input value={form.project} maxLength="100" onChange={(e) => update("project", e.target.value)} /></label>
-                    {showNotes && <label className="wide">Note<input value={form.notes} maxLength="500" onChange={(e) => update("notes", e.target.value)} /></label>}
-                </div>
-                <div className="emp-actions">
-                    {showNotes ? <span /> : <button type="button" className="emp-link" onClick={() => setShowNotes(true)}>+ Add a note</button>}
-                    <div className="emp-side">
-                        {editingId && <button type="button" className="emp-btn" onClick={reset}>Cancel</button>}
-                        <button type="submit" className="emp-btn primary" disabled={saving}>{saving ? "Saving..." : editingId ? "Save changes" : "Add task"}</button>
-                    </div>
-                </div>
-            </form>
+            <div className="summary">
+                <div><span>Total hours</span><strong>{total}</strong><small>in this month</small></div>
+                <div><span>Tasks</span><strong>{entries.length}</strong><small>added</small></div>
+                <div><span>Days filled</span><strong>{days}</strong><small>with at least one task</small></div>
+                <div><span>Average</span><strong>{days ? round(total / days) : 0}</strong><small>hours a day</small></div>
+            </div>
 
-            <section className="emp-card">
-                <div className="emp-head">
-                    <h2>{total} hours this month</h2>
-                    <input type="month" aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value || today().slice(0, 7))} />
+            <div className="dash-grid">
+                <div className="dash-main">
+                    <section>
+                        <div className="sec-head">
+                            <h2>Tasks</h2>
+                            <input type="search" placeholder="Search task or project" value={search} onChange={(e) => setSearch(e.target.value)} />
+                        </div>
+                        {shown.length === 0 ? <p className="dash-empty">{entries.length ? "No tasks match your search." : "No tasks added for this month."}</p> : (
+                            <table className="data">
+                                <thead><tr><th>Date</th><th>Time</th><th>Task</th><th>Project</th><th className="num">Hours</th><th /></tr></thead>
+                                <tbody>
+                                    {shown.map((entry) => (
+                                        <tr key={entry._id}>
+                                            <td data-label="Date">{niceDate(entry.date)}</td>
+                                            <td data-label="Time">{entry.startTime ? `${entry.startTime} – ${entry.endTime}` : "—"}</td>
+                                            <td data-label="Task">{entry.task}{entry.notes && <small>{entry.notes}</small>}</td>
+                                            <td data-label="Project">{entry.project || "—"}</td>
+                                            <td data-label="Hours" className="num">{entry.hours}</td>
+                                            <td className="num">
+                                                <button type="button" className="emp-link" onClick={() => edit(entry)}>Edit</button>
+                                                <button type="button" className="emp-link danger" onClick={() => remove(entry)}>Delete</button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </section>
                 </div>
-                {entries.length === 0 ? <p className="emp-muted">No tasks added for this month.</p> : entries.map((entry) => (
-                    <div className="emp-item" key={entry._id}>
-                        <div>
-                            <p><strong>{entry.task}</strong>{entry.project && ` · ${entry.project}`}</p>
-                            <p>{niceDay(entry.date)}{entry.startTime && ` · ${entry.startTime} to ${entry.endTime}`} · {entry.hours}h</p>
-                            {entry.notes && <p>{entry.notes}</p>}
+
+                <aside className="dash-side">
+                    <section>
+                        <div className="sec-head">
+                            <h2>{editingId ? "Edit task" : "Add a task"}</h2>
+                            {editingId && <button type="button" className="emp-link" onClick={reset}>Cancel</button>}
                         </div>
-                        <div className="emp-side">
-                            <button type="button" className="emp-link" onClick={() => edit(entry)}>Edit</button>
-                            <button type="button" className="emp-link danger" onClick={() => remove(entry)}>Delete</button>
-                        </div>
-                    </div>
-                ))}
-            </section>
+                        <form className="emp-form" onSubmit={save}>
+                            <label className="wide">Task<input value={form.task} maxLength="200" onChange={(e) => update("task", e.target.value)} required /></label>
+                            <label className="wide">Date<input type="date" max={todayIso()} value={form.date} onChange={(e) => update("date", e.target.value)} required /></label>
+                            <label>From<input type="time" value={form.startTime} onChange={(e) => update("startTime", e.target.value)} required /></label>
+                            <label>To<input type="time" value={form.endTime} min={form.startTime || undefined} onChange={(e) => update("endTime", e.target.value)} required /></label>
+                            <label className="wide">Project (optional)<input value={form.project} maxLength="100" onChange={(e) => update("project", e.target.value)} /></label>
+                            <label className="wide">Notes (optional)<textarea rows="2" maxLength="500" value={form.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+                            <button type="submit" className="btn wide" disabled={saving}>{saving ? "Saving..." : editingId ? "Save changes" : "Add task"}</button>
+                        </form>
+                    </section>
+                </aside>
+            </div>
         </div>
     );
 }

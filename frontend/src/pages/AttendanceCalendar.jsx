@@ -191,7 +191,7 @@ function AttendanceCalendar() {
     };
 
     return (
-        <div className="attendance-page my-calendar">
+        <div className="attendance-page">
             <h2>My calendar</h2>
 
             {error && <p className="attendance-error">{error}</p>}
