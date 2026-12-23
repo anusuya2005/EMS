@@ -174,7 +174,7 @@ function NewJoinerDetail() {
                 <section className="onboarding-card">
                     <h2>Account created</h2>
                     {account ? (
-                        <p>Sign-in email: <strong>{account.email}</strong><br />Temporary password: <strong>{account.temporaryPassword}</strong><br />Note it now. It is not shown again.</p>
+                        <p>Company email id: <strong>{account.email}</strong><br />Temporary password: <strong>{account.temporaryPassword}</strong><br />Note it now. It is not shown again.</p>
                     ) : (
                         <p>The documents and details are now in the employee record.</p>
                     )}
@@ -310,8 +310,9 @@ function NewJoinerDetail() {
                         <div className="onboarding-section-title"><span>3</span><div><h2>Create account</h2>
                             <p>{joiner.status === "Ready" ? "All documents are approved." : "Possible after all required documents are approved."}</p></div></div>
                         <div className="onboarding-grid">
-                            <label>Sign-in email
-                                <input type="email" required value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} placeholder="Company email, or their personal email" />
+                            <label>New company email id
+                                <input type="email" required value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} placeholder="firstname.lastname@yourcompany.com" />
+                                <small>Their login. The id and a temporary password are emailed to {joiner.personalEmail}.</small>
                             </label>
                         </div>
                         <div className="onboarding-actions">

@@ -105,16 +105,16 @@ const reminderEmail = (joiner, { missing, rejected }) => {
 // ---------- 3. The account is ready ----------
 const accountEmail = (joiner, email, password) => ({
     to: joiner.personalEmail,
-    subject: `Your employee account - ${joiner.name}`,
+    subject: `Your company email id and password - ${joiner.name}`,
     text: [
         `Dear ${joiner.name},`,
         "",
         "Your employee account is ready.",
         "",
-        `Sign-in email: ${email}`,
+        `Company email id: ${email}`,
         `Temporary password: ${password}`,
         "",
-        "You will be asked to choose a new password when you first sign in.",
+        "Use these to sign in to the employee portal. You will be asked to choose a new password the first time.",
         "",
         "Regards,",
         "HR Team"
@@ -123,9 +123,9 @@ const accountEmail = (joiner, email, password) => ({
         "Your employee account is ready",
         hello(joiner)
         + paragraph("<strong>Welcome to the team!</strong> Your documents are approved and your account has been created.")
-        + box(`Sign-in email<br><strong>${safe(email)}</strong>
+        + box(`Company email id<br><strong>${safe(email)}</strong>
             <br><br>Temporary password<br><strong style="font-family:Consolas,monospace;font-size:17px;letter-spacing:1px">${safe(password)}</strong>`)
-        + `<p style="margin:18px 0 0">You will be asked to <strong>choose a new password</strong> when you first sign in. Please do not share this password with anyone.</p>`,
+        + `<p style="margin:18px 0 0">Use these to sign in to the employee portal. You will be asked to <strong>choose a new password</strong> the first time. Please do not share this password with anyone.</p>`,
         `Reference: <strong>${reference(joiner)}</strong>`
     )
 });

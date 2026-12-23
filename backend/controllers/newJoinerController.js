@@ -286,7 +286,8 @@ const createJoinerAccount = withJoiner(async (req, res, joiner) => {
     if (problem) return res.status(400).json({ message: problem });
 
     const workEmail = text(req.body.workEmail).toLowerCase();
-    if (!EMAIL_PATTERN.test(workEmail)) return res.status(400).json({ message: "Enter a valid sign-in email address." });
+    if (!EMAIL_PATTERN.test(workEmail)) return res.status(400).json({ message: "Enter a valid company email id." });
+    if (workEmail === joiner.personalEmail) return res.status(400).json({ message: "Enter the new company email id, not their personal email." });
     if (await User.exists({ email: workEmail }) || await Employee.exists({ email: workEmail })) {
         return res.status(409).json({ message: "Another account already uses this email." });
     }
