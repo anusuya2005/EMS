@@ -13,16 +13,10 @@ const LABELS = {
     relievingLetter: "Relieving letter"
 };
 
-// Documents the new joiner MUST send
-const getRequiredDocuments = (experienceType) =>
-    experienceType === "Experienced"
-        ? [...BASE_REQUIRED, "experienceCertificate"]
-        : [...BASE_REQUIRED];
-
-// Documents the new joiner is ALLOWED to send (required + optional)
+// Documents the new joiner is ALLOWED to send (HR picks from these)
 const getAllowedDocuments = (experienceType) =>
     experienceType === "Experienced"
         ? [...BASE_REQUIRED, "experienceCertificate", "relievingLetter"]
         : [...BASE_REQUIRED];
 
-module.exports = { LABELS, getRequiredDocuments, getAllowedDocuments };
+module.exports = { LABELS, getAllowedDocuments };

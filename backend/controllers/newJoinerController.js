@@ -4,7 +4,7 @@ const NewJoiner = require("../models/NewJoiner");
 const Employee = require("../models/Employee");
 const User = require("../models/User");
 const { fileMatchesType, removeUploadedFiles } = require("../middleware/documentUpload");
-const { LABELS, getRequiredDocuments, getAllowedDocuments } = require("../utils/documentRules");
+const { LABELS, getAllowedDocuments } = require("../utils/documentRules");
 const { deleteStoredFile, sendStoredDocument } = require("../utils/documentFiles");
 const { sendMail } = require("../utils/mailer");
 const { createAccount } = require("../utils/createAccount");
@@ -246,10 +246,10 @@ const createJoiner = async (req, res) => {
             return res.status(409).json({ message: "You are already collecting documents from this email." });
         }
 
-        // The required documents are always asked. HR may add the optional ones.
-        const required = getRequiredDocuments(experienceType);
-        const extra = Array.isArray(documents) ? documents : [];
-        const askedDocuments = getAllowedDocuments(experienceType).filter((type) => required.includes(type) || extra.includes(type));
+        // HR chooses which documents to ask for
+        const chosen = Array.isArray(documents) ? documents : [];
+        const askedDocuments = getAllowedDocuments(experienceType).filter((type) => chosen.includes(type));
+        if (!askedDocuments.length) return res.status(400).json({ message: "Tick at least one document to ask for." });
 
         const joiner = await NewJoiner.create({ name, personalEmail, experienceType, dueDate, askedDocuments });
         const mail = await email(joiner, requestEmail(joiner));
