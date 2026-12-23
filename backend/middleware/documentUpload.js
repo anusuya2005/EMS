@@ -2,6 +2,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
+const { LABELS } = require("../utils/documentRules");
 
 // Private folder. It is NOT served by express.static, so nobody can open
 // files by typing a URL. Files are only sent through our protected API.
@@ -26,7 +27,7 @@ const documentUpload = multer({
     storage,
     limits: {
         fileSize: 5 * 1024 * 1024,
-        files: 6
+        files: Object.keys(LABELS).length
     },
     fileFilter: (req, file, callback) => {
         if (!allowedTypes[file.mimetype]) {
@@ -34,14 +35,7 @@ const documentUpload = multer({
         }
         callback(null, true);
     }
-}).fields([
-    { name: "aadhaar", maxCount: 1 },
-    { name: "pan", maxCount: 1 },
-    { name: "resume", maxCount: 1 },
-    { name: "educationCertificate", maxCount: 1 },
-    { name: "experienceCertificate", maxCount: 1 },
-    { name: "relievingLetter", maxCount: 1 }
-]);
+}).fields(Object.keys(LABELS).map((name) => ({ name, maxCount: 1 })));
 
 // Same upload, but with a readable message when a file is refused
 const handleDocumentUpload = (req, res, next) => {

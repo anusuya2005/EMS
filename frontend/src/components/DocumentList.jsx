@@ -8,7 +8,18 @@ export const DOCUMENT_LABELS = {
     resume: "Resume",
     educationCertificate: "Education certificate",
     experienceCertificate: "Experience certificate",
-    relievingLetter: "Relieving letter"
+    relievingLetter: "Relieving letter",
+    tenthMarksheet: "10th mark sheet",
+    twelfthMarksheet: "12th mark sheet",
+    passportPhoto: "Passport-size photo",
+    passport: "Passport",
+    addressProof: "Address proof",
+    cancelledCheque: "Cancelled cheque",
+    offerLetter: "Signed offer letter",
+    medicalCertificate: "Medical certificate",
+    policeVerification: "Police verification",
+    salarySlips: "Salary slips (3 months, in one PDF)",
+    form16: "Form 16"
 };
 
 const statusText = {

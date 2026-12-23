@@ -11,7 +11,10 @@ import { MailResult, StatusBadge } from "../components/JoinerParts";
 const REQUIRED = ["aadhaar", "pan", "resume", "educationCertificate"];
 // What can be asked for, and what is ticked at the start
 const usualFor = (experience) => experience === "Experienced" ? [...REQUIRED, "experienceCertificate"] : REQUIRED;
-const documentsFor = (experience) => experience === "Experienced" ? [...usualFor(experience), "relievingLetter"] : REQUIRED;
+const OTHERS = ["tenthMarksheet", "twelfthMarksheet", "passportPhoto", "passport", "addressProof", "cancelledCheque", "offerLetter", "medicalCertificate", "policeVerification"];
+const documentsFor = (experience) => experience === "Experienced"
+    ? [...usualFor(experience), "relievingLetter", "salarySlips", "form16", ...OTHERS]
+    : [...REQUIRED, ...OTHERS];
 const STATUSES = ["Waiting", "Received", "Correction needed", "Ready", "Account created"];
 const inDays = (days) => new Date(Date.now() + days * 86400000).toLocaleDateString("en-CA");
 const emptyForm = () => ({ name: "", personalEmail: "", experienceType: "Fresher", dueDate: inDays(7), documents: usualFor("Fresher") });

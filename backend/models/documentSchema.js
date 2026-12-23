@@ -1,8 +1,9 @@
 const mongoose = require("mongoose");
+const { LABELS } = require("../utils/documentRules");
 
 // One uploaded file. Used by both employees and new joiners.
 module.exports = new mongoose.Schema({
-    type: { type: String, enum: ["aadhaar", "pan", "resume", "educationCertificate", "experienceCertificate", "relievingLetter"], required: true },
+    type: { type: String, enum: Object.keys(LABELS), required: true },
     originalName: { type: String, required: true },
     storedName: { type: String, required: true },
     mimeType: { type: String, required: true },
