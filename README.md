@@ -18,6 +18,6 @@ React (Vite) frontend + Node/Express backend + MongoDB.
 Stop with `docker compose down` (data is kept). `docker compose down -v` also deletes the database and uploads. See `DOCKER.md` to learn how it works.
 
 ## Features
-Admin/employee login (JWT), employee directory and details, onboarding with private document upload and admin review, attendance (multiple sessions), leave, company holidays, My Profile.
+Admin/employee login (JWT), employee directory and details, new joiners (admin collects and checks documents, then creates the account), attendance (multiple sessions), leave, company holidays, My Profile.
 
 See `LEARNING_NOTES.md` for how it works.

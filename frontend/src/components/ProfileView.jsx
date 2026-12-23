@@ -10,14 +10,6 @@ const formatDate = (value) =>
 // "EMP-" + last 6 characters of the database id. Only for display.
 export const displayEmployeeId = (employee) => `EMP-${String(employee._id).slice(-6).toUpperCase()}`;
 
-const statusLabels = {
-    NotStarted: "Not started",
-    InProgress: "In progress",
-    Submitted: "Under Admin review",
-    CorrectionRequired: "Corrections required",
-    Approved: "Approved"
-};
-
 // One label + value. If the value is empty, show "Not provided".
 function Field({ label, value, wide }) {
     const empty = value === null || value === undefined || value === "";
@@ -46,7 +38,6 @@ function Card({ title, subtitle, children }) {
 // documentUrl   : function(doc) -> protected API address for that document
 // showSalary    : only the Admin sees salary
 function ProfileView({ employee, documentUrl, showSalary = false }) {
-    const status = employee.onboardingStatus || "Approved";
     const address = [
         employee.address?.street,
         employee.address?.city,
@@ -67,7 +58,6 @@ function ProfileView({ employee, documentUrl, showSalary = false }) {
                     </p>
                     <small>{displayEmployeeId(employee)} · {employee.email}</small>
                 </div>
-                <span className={`onboarding-status status-${status.toLowerCase()}`}>{statusLabels[status] || status}</span>
             </div>
 
             <div className="pv-grid">
@@ -136,20 +126,6 @@ function ProfileView({ employee, documentUrl, showSalary = false }) {
                     <p className="pv-note">
                         {isExperienced ? "No previous employment added." : "Fresher – no previous employment."}
                     </p>
-                )}
-            </Card>
-
-            <Card title="Onboarding">
-                <div className="pv-fields">
-                    <Field label="Status" value={statusLabels[status] || status} />
-                    <Field label="Submitted on" value={formatDate(employee.onboardingSubmittedAt)} />
-                    <Field label="Approved on" value={formatDate(employee.onboardingApprovedAt)} />
-                </div>
-                {employee.onboardingRemarks && (
-                    <div className="pv-remark">
-                        <strong>Admin remarks / corrections required</strong>
-                        <p>{employee.onboardingRemarks}</p>
-                    </div>
                 )}
             </Card>
 

@@ -37,7 +37,7 @@ function MyProfile() {
     return (
         <ProfileView
             employee={employee}
-            documentUrl={(doc) => `${API}/users/my-onboarding/documents/${doc._id}`}
+            documentUrl={(doc) => `${API}/users/my-documents/${doc._id}`}
         />
     );
 }

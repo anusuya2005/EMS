@@ -7,7 +7,7 @@ const SORT_FIELDS = ["name", "age", "salary"];
 const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ""));
 
 // Turns the filter boxes on the screen into a database query
-const buildFilter = (query, { withStatus = true } = {}) => {
+const buildFilter = (query) => {
     const all = [];
     const text = String(query.q || "").trim().slice(0, 100);
 
@@ -18,10 +18,6 @@ const buildFilter = (query, { withStatus = true } = {}) => {
     if (query.department === "__none__") all.push({ department: { $in: ["", null] } });
     else if (query.department) all.push({ department: new RegExp(`^${escapeRegex(String(query.department).trim())}$`, "i") });
 
-    // Records made before onboarding existed have no status, so they count as approved
-    if (withStatus && query.status) {
-        all.push({ onboardingStatus: query.status === "Approved" ? { $in: ["Approved", null] } : String(query.status) });
-    }
     if (query.employmentType) all.push({ "employmentDetails.employmentType": String(query.employmentType) });
     if (query.experience) all.push({ experienceType: String(query.experience) });
 
@@ -43,14 +39,9 @@ const listEmployees = async (req, res) => {
         const sortField = SORT_FIELDS.includes(req.query.sort) ? req.query.sort : "name";
         const direction = req.query.order === "desc" ? -1 : 1;
 
-        const [employees, total, statuses, departments] = await Promise.all([
+        const [employees, total, departments] = await Promise.all([
             Employee.find(filter).collation({ locale: "en" }).sort({ [sortField]: direction, _id: 1 }).skip(skip).limit(limit),
             Employee.countDocuments(filter),
-            // numbers for the status tabs
-            Employee.aggregate([
-                { $match: buildFilter(req.query, { withStatus: false }) },
-                { $group: { _id: { $ifNull: ["$onboardingStatus", "Approved"] }, count: { $sum: 1 } } }
-            ]),
             Employee.distinct("department")
         ]);
 
@@ -59,7 +50,6 @@ const listEmployees = async (req, res) => {
             total,
             page,
             pages: pageCount(total, limit),
-            statusCounts: Object.fromEntries(statuses.map((item) => [item._id, item.count])),
             departments: departments.filter(Boolean).sort()
         });
     } catch (error) {

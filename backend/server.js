@@ -1,7 +1,7 @@
 
 require("dotenv").config();
 
-const onboardingRoutes = require("./routes/onboardingRoutes");
+const documentRoutes = require("./routes/documentRoutes");
 const companyHolidayRoutes = require("./routes/companyHolidayRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
@@ -35,7 +35,7 @@ app.use("/users", userRoutes);
 app.use("/attendance", attendanceRoutes);
 app.use("/leave", leaveRoutes);
 app.use("/company-holidays", companyHolidayRoutes);
-app.use("/users", onboardingRoutes);
+app.use("/users", documentRoutes);
 app.use("/timesheets", require("./routes/timesheetRoutes"));
 
 // Test route
@@ -93,7 +93,7 @@ app.put(
     async (req, res) => {
         try {
             // Only allow these fields to be edited here. This stops a request
-            // from changing things like onboardingStatus or documents.
+            // from changing things like documents.
             const allowedFields = ["name", "age", "email", "department", "designation", "salary"];
             const updates = {};
             allowedFields.forEach((field) => {

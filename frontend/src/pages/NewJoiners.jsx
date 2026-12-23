@@ -16,7 +16,6 @@ const niceDate = (date) => new Date(`${date}T00:00:00`).toLocaleDateString("en-I
 
 function NewJoiners() {
     const [joiners, setJoiners] = useState([]);
-    const [oldForm, setOldForm] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [form, setForm] = useState(null); // null = the "add" form is closed
@@ -27,7 +26,6 @@ function NewJoiners() {
     const load = () => api("/admin/new-joiners")
         .then((data) => {
             setJoiners(data.joiners);
-            setOldForm(data.oldForm);
         })
         .catch((err) => setError(err.message))
         .finally(() => setLoading(false));
@@ -81,11 +79,6 @@ function NewJoiners() {
             </div>
 
             {error && <div className="onboarding-alert error">{error}</div>}
-            {oldForm > 0 && (
-                <div className="onboarding-alert warning">
-                    {oldForm} {oldForm === 1 ? "account is" : "accounts are"} still on the old onboarding form. <Link to="/admin-onboarding">View</Link>
-                </div>
-            )}
             <MailResult mail={mail} onClose={() => setMail(null)} />
 
             {form && (

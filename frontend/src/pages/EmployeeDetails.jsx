@@ -57,7 +57,7 @@ function EmployeeDetails() {
             <ProfileView
                 employee={employee}
                 showSalary
-                documentUrl={(doc) => `${API}/users/admin/onboarding/${employee._id}/documents/${doc._id}`}
+                documentUrl={(doc) => `${API}/users/admin/employees/${employee._id}/documents/${doc._id}`}
             />
         </>
     );

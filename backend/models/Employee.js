@@ -40,22 +40,11 @@ const employeeSchema = new mongoose.Schema({
         employmentType: { type: String, enum: ["", "Full-time", "Part-time", "Intern", "Contract"], default: "" },
         manager: { type: String, trim: true, default: "" },
         workLocation: { type: String, trim: true, default: "" }
-    },
-    onboardingStatus: {
-        type: String,
-        enum: ["NotStarted", "InProgress", "Submitted", "CorrectionRequired", "Approved"],
-        default: "Approved"
-    },
-    onboardingSubmittedAt: { type: Date, default: null },
-    onboardingApprovedAt: { type: Date, default: null },
-    onboardingApprovedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
-    onboardingRemarks: { type: String, default: "" },
-    onboardingReviewedAt: { type: Date, default: null }
+    }
 }, { timestamps: true });
 
 // Indexes for large companies
 employeeSchema.index({ name: 1 });
 employeeSchema.index({ department: 1 });
-employeeSchema.index({ onboardingStatus: 1 });
 
 module.exports = mongoose.model("Employee", employeeSchema);

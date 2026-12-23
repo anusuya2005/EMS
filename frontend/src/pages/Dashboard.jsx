@@ -68,12 +68,6 @@ function Dashboard() {
             title: `${leave.name} asked for ${leave.leaveType.toLowerCase()} leave`,
             detail: `${shortDate(leave.startDate)} to ${shortDate(leave.endDate)}${leave.reason ? ` · ${leave.reason}` : ""}`
         })),
-        ...data.submitted.map((item) => ({
-            key: item._id,
-            title: `${item.name} sent onboarding details`,
-            detail: item.sentOn ? `Sent ${shortDate(item.sentOn)}` : "Waiting for your review",
-            to: "/admin-onboarding", action: "Review"
-        })),
         ...data.incomplete.map((item) => ({
             key: `missing-${item._id}`,
             title: `${item.name}'s record is incomplete`,
@@ -81,7 +75,7 @@ function Dashboard() {
             to: `/employees/${item._id}`, action: "Open"
         }))
     ];
-    const taskCount = data.pendingLeaveCount + data.submittedCount + data.incompleteCount;
+    const taskCount = data.pendingLeaveCount + data.incompleteCount;
 
     return (
         <div className="dash">
@@ -101,7 +95,7 @@ function Dashboard() {
                 <Link to="/employees">
                     <span>Employees</span>
                     <strong>{totals.employees}</strong>
-                    <small>{totals.onboarding ? `${totals.onboarding} still onboarding` : "All onboarded"}</small>
+                    <small>{data.departments.length} {data.departments.length === 1 ? "department" : "departments"}</small>
                 </Link>
                 <Link to="/admin-attendance">
                     <span>Present today</span>
@@ -153,8 +147,7 @@ function Dashboard() {
                         )}
                         {taskCount > 6 && (
                             <p className="dash-more">
-                                And {taskCount - Math.min(tasks.length, 6)} more in <Link to="/admin-leaves">leave requests</Link>,{" "}
-                                <Link to="/admin-onboarding">onboarding</Link> and <Link to="/employees">employees</Link>.
+                                And {taskCount - Math.min(tasks.length, 6)} more in <Link to="/admin-leaves">leave requests</Link> and <Link to="/employees">employees</Link>.
                             </p>
                         )}
                     </section>

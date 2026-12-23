@@ -2,10 +2,9 @@ const express = require("express");
 const router = express.Router();
 const c = require("../controllers/timesheetController");
 const { verifyToken, authorizeRole, requirePasswordChanged } = require("../middleware/authMiddleware");
-const { requireOnboardingApproved } = require("../middleware/onboardingMiddleware");
 
 // Employee (must be approved, like attendance and leave)
-const employee = [verifyToken, authorizeRole("employee"), requirePasswordChanged, requireOnboardingApproved];
+const employee = [verifyToken, authorizeRole("employee"), requirePasswordChanged];
 router.post("/", ...employee, c.createEntry);
 router.get("/my", ...employee, c.getMyEntries);
 router.put("/:id", ...employee, c.updateEntry);

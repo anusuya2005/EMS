@@ -15,7 +15,6 @@ const addDays = (day, amount) => {
     return date.toISOString().slice(0, 10);
 };
 const weekDayOf = (day) => new Date(`${day}T00:00:00Z`).getUTCDay(); // 0 = Sunday
-const approved = (employee) => !employee.onboardingStatus || employee.onboardingStatus === "Approved";
 
 const hoursBetween = async (from, to) => {
     const [result] = await Timesheet.aggregate([
@@ -29,7 +28,7 @@ const getSummary = async (req, res) => {
     try {
         const today = indiaDay();
         const [employees, holidays] = await Promise.all([
-            Employee.find().select("name department salary onboardingStatus onboardingSubmittedAt createdAt employmentDetails.joiningDate").lean(),
+            Employee.find().select("name department salary createdAt employmentDetails.joiningDate").lean(),
             CompanyHoliday.find().select("name date").sort({ date: 1 }).lean()
         ]);
 
@@ -80,10 +79,8 @@ const getSummary = async (req, res) => {
         });
 
         // ---------- things to chase ----------
-        const submitted = employees.filter((employee) => employee.onboardingStatus === "Submitted");
-        const incomplete = employees.filter((employee) => approved(employee) && (!employee.department || !employee.salary));
+        const incomplete = employees.filter((employee) => (!employee.department || !employee.salary));
         const missing = employees.filter((employee) =>
-            approved(employee) &&
             indiaDay(employee.employmentDetails?.joiningDate || employee.createdAt || 0) <= lastWorkDay &&
             !leaveLastDay.has(String(employee._id)) &&
             !loggedIds.has(String(employee._id)));
@@ -95,7 +92,6 @@ const getSummary = async (req, res) => {
             lastWorkDay,
             totals: {
                 employees: employees.length,
-                onboarding: employees.filter((employee) => !approved(employee)).length,
                 present: presentCount,
                 onLeave: leaveCount,
                 weekHours,
@@ -108,8 +104,6 @@ const getSummary = async (req, res) => {
                 startDate: leave.startDate, endDate: leave.endDate, reason: leave.reason
             })),
             pendingLeaveCount,
-            submitted: submitted.slice(0, SHOW).map((employee) => ({ ...brief(employee), sentOn: employee.onboardingSubmittedAt })),
-            submittedCount: submitted.length,
             incomplete: incomplete.slice(0, SHOW).map((employee) => ({
                 ...brief(employee),
                 missing: [!employee.department && "No department", !employee.salary && "No salary"].filter(Boolean).join(", ")

@@ -48,16 +48,12 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
         { to: "/company-holidays", icon: "holidays", label: "Holidays", group: "Company" }
     ];
 
-    const employeeLinks = (!user?.onboardingStatus || user?.onboardingStatus === "Approved")
-        ? [
+    const employeeLinks = [
             { to: "/employee-dashboard", icon: "dashboard", label: "Home" },
             { to: "/my-profile", icon: "profile", label: "Profile" },
             { to: "/my-leave", icon: "leave", label: "Leave" },
             { to: "/my-timesheet", icon: "timesheet", label: "Timesheet" },
             { to: "/attendance-calendar", icon: "calendar", label: "Calendar" }
-        ]
-        : [
-            { to: "/onboarding", icon: "onboarding", label: "Onboarding" }
         ];
 
     const links = user?.role === "admin" ? adminLinks : employeeLinks;

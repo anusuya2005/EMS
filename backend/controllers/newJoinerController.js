@@ -223,12 +223,8 @@ const email = async (joiner, message) => {
 
 const listJoiners = async (req, res) => {
     try {
-        const [joiners, oldForm] = await Promise.all([
-            NewJoiner.find().sort({ createdAt: -1 }),
-            // accounts made before this page existed, still filling the old form
-            Employee.countDocuments({ onboardingStatus: { $in: ["NotStarted", "InProgress", "Submitted", "CorrectionRequired"] } })
-        ]);
-        res.json({ joiners: joiners.map(summary), oldForm });
+        const joiners = await NewJoiner.find().sort({ createdAt: -1 });
+        res.json({ joiners: joiners.map(summary) });
     } catch (error) {
         res.status(500).json({ message: "Unable to load new joiners." });
     }
@@ -368,10 +364,7 @@ const createJoinerAccount = withJoiner(async (req, res, joiner) => {
         experiences: joiner.experienceType === "Experienced"
             ? d.experiences.map((item) => ({ ...item, endDate: item.endDate || undefined }))
             : [],
-        documents: joiner.documents.map((doc) => doc.toObject()),
-        onboardingStatus: "Approved",
-        onboardingApprovedAt: new Date(),
-        onboardingApprovedBy: req.user._id
+        documents: joiner.documents.map((doc) => doc.toObject())
     });
 
     // The files and details now belong to the employee record, so don't keep a second copy

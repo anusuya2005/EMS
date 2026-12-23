@@ -13,22 +13,16 @@ const LABELS = {
     relievingLetter: "Relieving letter"
 };
 
-// Documents the employee MUST upload
+// Documents the new joiner MUST send
 const getRequiredDocuments = (experienceType) =>
     experienceType === "Experienced"
         ? [...BASE_REQUIRED, "experienceCertificate"]
         : [...BASE_REQUIRED];
 
-// Documents the employee is ALLOWED to upload (required + optional)
+// Documents the new joiner is ALLOWED to send (required + optional)
 const getAllowedDocuments = (experienceType) =>
     experienceType === "Experienced"
         ? [...BASE_REQUIRED, "experienceCertificate", "relievingLetter"]
         : [...BASE_REQUIRED];
 
-// Which required documents are still missing?
-const getMissingDocuments = (experienceType, documents = []) => {
-    const uploaded = new Set(documents.map((doc) => doc.type));
-    return getRequiredDocuments(experienceType).filter((type) => !uploaded.has(type));
-};
-
-module.exports = { LABELS, getRequiredDocuments, getAllowedDocuments, getMissingDocuments };
+module.exports = { LABELS, getRequiredDocuments, getAllowedDocuments };

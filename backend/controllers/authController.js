@@ -48,7 +48,7 @@ const login = async (req, res) => {
         let employee = null;
         if (user.role === "employee") {
             employee = await Employee.findById(user.employeeId)
-                .select("name onboardingStatus");
+                .select("name");
         }
 
         return res.status(200).json({
@@ -60,8 +60,7 @@ const login = async (req, res) => {
                 email: user.email,
                 role: user.role,
                 employeeId: user.employeeId,
-                mustChangePassword: user.mustChangePassword,
-                onboardingStatus: employee?.onboardingStatus || "NotStarted"
+                mustChangePassword: user.mustChangePassword
             }
         });
 

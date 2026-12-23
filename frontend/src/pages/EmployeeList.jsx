@@ -8,17 +8,10 @@ import FilterBar from "../components/FilterBar";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const EMPTY_FILTERS = {
-    q: "", status: "", department: "", employmentType: "", experience: "",
+    q: "", department: "", employmentType: "", experience: "",
     joinedFrom: "", joinedTo: "", minSalary: "", maxSalary: ""
 };
 const BASE_DEPARTMENTS = ["IT", "HR", "Finance", "Marketing", "Sales", "Operations"];
-const STATUS_TABS = [
-    ["Approved", "Approved"],
-    ["Submitted", "Awaiting review"],
-    ["CorrectionRequired", "Needs correction"],
-    ["InProgress", "In progress"],
-    ["NotStarted", "Not started"]
-];
 
 // Highlight matching search text
 function HighlightText({ text, search }) {
@@ -48,7 +41,7 @@ function EmployeeList() {
     const [searchParams] = useSearchParams();
     const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, department: searchParams.get("department") || "" }));
     const [page, setPage] = useState(1);
-    const [list, setList] = useState({ total: 0, pages: 1, statusCounts: {}, departments: [] });
+    const [list, setList] = useState({ total: 0, pages: 1, departments: [] });
     const [version, setVersion] = useState(0); // change this number to load the page again
     const setFilter = (key, value) => {
         setFilters((previous) => ({ ...previous, [key]: value }));
@@ -257,11 +250,6 @@ function EmployeeList() {
     ].map((d) => ({ value: d, label: d }));
     departmentOptions.push({ value: "__none__", label: "Not assigned" });
 
-    const statusTabs = [
-        { value: "", label: "All", count: Object.values(list.statusCounts).reduce((sum, count) => sum + count, 0) },
-        ...STATUS_TABS.map(([value, label]) => ({ value, label, count: list.statusCounts[value] || 0 }))
-    ];
-
     // Handle sorting
     const handleSort = (field) => {
         setPage(1);
@@ -310,10 +298,8 @@ function EmployeeList() {
                 </Link>
             </div>
 
-            {/* Filters: search, onboarding status, department, type, experience, joining date, salary */}
+            {/* Filters: search, department, type, experience, joining date, salary */}
             <FilterBar
-                tabs={statusTabs}
-                tabKey="status"
                 values={filters}
                 onChange={setFilter}
                 onClear={() => { setFilters(EMPTY_FILTERS); setPage(1); }}
