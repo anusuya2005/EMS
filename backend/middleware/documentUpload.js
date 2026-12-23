@@ -43,6 +43,20 @@ const documentUpload = multer({
     { name: "relievingLetter", maxCount: 1 }
 ]);
 
+// Same upload, but with a readable message when a file is refused
+const handleDocumentUpload = (req, res, next) => {
+    documentUpload(req, res, (error) => {
+        if (error) {
+            return res.status(400).json({
+                message: error.code === "LIMIT_FILE_SIZE"
+                    ? "Each document must be 5 MB or smaller."
+                    : error.message || "Document upload failed."
+            });
+        }
+        next();
+    });
+};
+
 // The browser's "mimetype" can be faked. So we also look at the first bytes
 // of the saved file (its "magic number") to confirm it really is that type.
 const fileMatchesType = (filePath, mimetype) => {
@@ -66,4 +80,4 @@ const removeUploadedFiles = (files) => {
     });
 };
 
-module.exports = { documentUpload, uploadDirectory, fileMatchesType, removeUploadedFiles };
+module.exports = { documentUpload, handleDocumentUpload, uploadDirectory, fileMatchesType, removeUploadedFiles };

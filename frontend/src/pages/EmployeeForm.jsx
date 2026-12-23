@@ -62,15 +62,12 @@ function EmployeeForm() {
                         <p>{createdAccount.email}</p>
                         <p><strong>Temporary password</strong></p>
                         <p>{createdAccount.temporaryPassword}</p>
-                        <p>The employee must change this password and complete onboarding before accessing work features.</p>
+                        <p>The employee must change this password when they first sign in.</p>
                         <button type="button" onClick={() => navigator.clipboard.writeText(createdAccount.temporaryPassword)}>
                             Copy temporary password
                         </button>
                     </div>
                     <div className="form-actions">
-                        <button className="form-submit-button" onClick={() => navigate("/admin-onboarding")}>
-                            View onboarding
-                        </button>
                         <button className="form-cancel-button" onClick={() => navigate("/employees")}>
                             Employee directory
                         </button>
@@ -102,7 +99,7 @@ function EmployeeForm() {
                         </div>
                     </div>
                     <div className="onboarding-info-note">
-                        You add department, designation and joining date when you approve their onboarding.
+                        Use this for people who already work here. For someone who is joining, use New joiners.
                     </div>
                     <div className="form-actions">
                         <button type="button" className="form-cancel-button" onClick={() => navigate("/employees")} disabled={loading}>Cancel</button>

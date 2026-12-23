@@ -42,7 +42,7 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
         { to: "/", icon: "dashboard", label: "Dashboard", end: true, group: "General" },
         { to: "/employees", icon: "employees", label: "Employees", group: "People" },
         { to: "/add-employee", icon: "add", label: "Add employee", group: "People" },
-        { to: "/admin-onboarding", icon: "onboarding", label: "Onboarding", group: "People" },
+        { to: "/new-joiners", icon: "onboarding", label: "New joiners", group: "People" },
         { to: "/admin-leaves", icon: "leave", label: "Leave requests", group: "Time" },
         { to: "/admin-timesheets", icon: "timesheet", label: "Timesheets", group: "Time" },
         { to: "/admin-attendance", icon: "attendance", label: "Attendance", group: "Time" },

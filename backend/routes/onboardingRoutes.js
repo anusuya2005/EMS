@@ -9,20 +9,7 @@ const {
     getDocument
 } = require("../controllers/onboardingController");
 
-const { documentUpload } = require("../middleware/documentUpload");
-
-const handleDocumentUpload = (req, res, next) => {
-    documentUpload(req, res, (error) => {
-        if (error) {
-            return res.status(400).json({
-                message: error.code === "LIMIT_FILE_SIZE"
-                    ? "Each document must be 5 MB or smaller."
-                    : error.message || "Document upload failed."
-            });
-        }
-        next();
-    });
-};
+const { handleDocumentUpload } = require("../middleware/documentUpload");
 const { verifyToken, authorizeRole, requirePasswordChanged } = require("../middleware/authMiddleware");
 
 router.get(

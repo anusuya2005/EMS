@@ -24,6 +24,8 @@ import EmployeeDashboard from "./pages/EmployeeDashboard";
 import ChangePassword from "./pages/ChangePassword";
 import EmployeeOnboarding from "./pages/EmployeeOnboarding";
 import AdminOnboarding from "./pages/AdminOnboarding";
+import NewJoiners from "./pages/NewJoiners";
+import NewJoinerDetail from "./pages/NewJoinerDetail";
 import MyProfile from "./pages/MyProfile";
 import EmployeeTimesheet from "./pages/EmployeeTimesheet";
 import AdminTimesheets from "./pages/AdminTimesheets";
@@ -254,6 +256,24 @@ function App() {
                                             role="admin"
                                         >
                                             <EmployeeForm />
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                <Route
+                                    path="/new-joiners"
+                                    element={
+                                        <ProtectedRoute token={token} user={user} role="admin">
+                                            <NewJoiners />
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                <Route
+                                    path="/new-joiners/:id"
+                                    element={
+                                        <ProtectedRoute token={token} user={user} role="admin">
+                                            <NewJoinerDetail />
                                         </ProtectedRoute>
                                     }
                                 />

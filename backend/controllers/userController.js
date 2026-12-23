@@ -1,11 +1,9 @@
 const User = require("../models/User");
 const Employee = require("../models/Employee");
-const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
+const { createAccount } = require("../utils/createAccount");
 const { serializeEmployee } = require("../utils/serializeEmployee");
 
 const createEmployeeWithAccount = async (req, res) => {
-    let savedEmployee = null;
 
     try {
         const { name, email } = req.body;
@@ -19,36 +17,21 @@ const createEmployeeWithAccount = async (req, res) => {
             return res.status(409).json({ message: "An employee account with this email already exists." });
         }
 
-        const temporaryPassword = crypto.randomBytes(9).toString("base64url");
-        const hashedPassword = await bcrypt.hash(temporaryPassword, 10);
-
-        savedEmployee = await Employee.create({
-            name: name.trim(),
-            email: normalizedEmail,
-            onboardingStatus: "NotStarted"
-        });
-
-        await User.create({
-            email: normalizedEmail,
-            password: hashedPassword,
-            role: "employee",
-            employeeId: savedEmployee._id,
-            mustChangePassword: true
-        });
+        // For people who already work here. New joiners use the "New joiners" page.
+        const { employee, temporaryPassword } = await createAccount({ name: name.trim(), email: normalizedEmail });
 
         return res.status(201).json({
             message: "Employee account created successfully.",
             employee: {
-                _id: savedEmployee._id,
-                name: savedEmployee.name,
-                email: savedEmployee.email,
-                onboardingStatus: savedEmployee.onboardingStatus
+                _id: employee._id,
+                name: employee.name,
+                email: employee.email,
+                onboardingStatus: employee.onboardingStatus
             },
             temporaryPassword
         });
     } catch (error) {
         console.error("Employee creation error:", error);
-        if (savedEmployee) await Employee.findByIdAndDelete(savedEmployee._id);
         return res.status(500).json({ message: "Failed to create employee account." });
     }
 };

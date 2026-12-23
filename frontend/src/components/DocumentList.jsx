@@ -21,7 +21,7 @@ const formatSize = (bytes) => `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 
 // Shows a list of documents with View + Download buttons.
 // `urlFor(doc)` must return the protected API address of that document.
-function DocumentList({ documents = [], urlFor }) {
+function DocumentList({ documents = [], urlFor, extraActions }) {
     const token = localStorage.getItem("token");
     const [viewer, setViewer] = useState(null); // { doc, blobUrl }
     const [busyId, setBusyId] = useState("");
@@ -102,6 +102,7 @@ function DocumentList({ documents = [], urlFor }) {
                     <div className="doc-actions">
                         <button type="button" disabled={busyId === doc._id} onClick={() => handleView(doc)}>View</button>
                         <button type="button" disabled={busyId === doc._id} onClick={() => handleDownload(doc)}>Download</button>
+                        {extraActions?.(doc)}
                     </div>
                 </div>
             ))}

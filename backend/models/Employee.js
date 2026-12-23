@@ -1,15 +1,5 @@
 const mongoose = require("mongoose");
-
-const documentSchema = new mongoose.Schema({
-    type: { type: String, enum: ["aadhaar", "pan", "resume", "educationCertificate", "experienceCertificate", "relievingLetter"], required: true },
-    originalName: { type: String, required: true },
-    storedName: { type: String, required: true },
-    mimeType: { type: String, required: true },
-    size: { type: Number, required: true },
-    uploadedAt: { type: Date, default: Date.now },
-    verificationStatus: { type: String, enum: ["Pending", "Verified", "CorrectionRequired"], default: "Pending" },
-    reviewRemark: { type: String, default: "" }
-});
+const documentSchema = require("./documentSchema");
 
 const experienceSchema = new mongoose.Schema({
     companyName: { type: String, trim: true },

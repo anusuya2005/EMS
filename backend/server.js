@@ -17,6 +17,7 @@ const User = require("./models/User");
 const Timesheet = require("./models/Timesheet");
 const Attendance = require("./models/Attendance");
 const Leave = require("./models/Leave");
+const NewJoiner = require("./models/NewJoiner");
 const fs = require("fs");
 const path = require("path");
 const authRoutes = require("./routes/authRoutes");
@@ -172,7 +173,8 @@ app.delete(
                 User.deleteMany({ employeeId: id }),
                 Timesheet.deleteMany({ employeeId: id }),
                 Attendance.deleteMany({ employeeId: id }),
-                Leave.deleteMany({ employeeId: id })
+                Leave.deleteMany({ employeeId: id }),
+                NewJoiner.deleteMany({ employeeId: id })
             ]);
 
             const uploadDir = path.join(__dirname, "private-uploads");
