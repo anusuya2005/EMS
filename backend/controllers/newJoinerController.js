@@ -7,6 +7,7 @@ const { fileMatchesType, removeUploadedFiles } = require("../middleware/document
 const { LABELS, getAllowedDocuments } = require("../utils/documentRules");
 const { deleteStoredFile, sendStoredDocument } = require("../utils/documentFiles");
 const { sendMail } = require("../utils/mailer");
+const { requestEmail, reminderEmail, accountEmail } = require("../utils/emails");
 const { createAccount } = require("../utils/createAccount");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -16,7 +17,6 @@ const JOB_TYPES = ["Full-time", "Part-time", "Intern", "Contract"];
 
 const text = (value) => String(value ?? "").trim();
 const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, this computer's time
-const niceDate = (date) => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const isDate = (value) => !Number.isNaN(new Date(value).getTime());
 
 const getAge = (dateOfBirth) => {
@@ -70,62 +70,6 @@ const full = (joiner) => ({
         return safe;
     }),
     details: joiner.details || {}
-});
-
-// ---------- The three emails ----------
-const reference = (joiner) => `ONB-${String(joiner._id).slice(-5).toUpperCase()}`;
-const list = (types) => types.map((type, index) => `${index + 1}. ${LABELS[type]}`);
-const HOW_TO_SEND = "Attach PDF, JPG or PNG files, each smaller than 5 MB.";
-
-const requestEmail = (joiner) => ({
-    to: joiner.personalEmail,
-    subject: `Documents required before joining - ${joiner.name} (${reference(joiner)})`,
-    text: [
-        `Dear ${joiner.name},`,
-        "",
-        `Welcome! Please reply to this email by ${niceDate(joiner.dueDate)} with these documents:`,
-        "",
-        ...list(joiner.askedDocuments),
-        "",
-        HOW_TO_SEND,
-        "",
-        "Please also fill in these details in your reply:",
-        "Phone number:",
-        "Current address:",
-        "Emergency contact name:",
-        "Relation to you:",
-        "Emergency contact phone:",
-        "",
-        "Regards,",
-        "HR Team"
-    ].join("\n")
-});
-
-const reminderEmail = (joiner) => {
-    const { missing, rejected } = getPending(joiner);
-    const lines = [`Dear ${joiner.name},`, "", "These documents are still pending."];
-    if (missing.length) lines.push("", "Not received yet:", ...list(missing));
-    if (rejected.length) lines.push("", "Please send again:", ...rejected.map((doc) => `- ${LABELS[doc.type]}: ${doc.reviewRemark}`));
-    lines.push("", `Please reply to this email by ${niceDate(joiner.dueDate)}.`, HOW_TO_SEND, "", "Regards,", "HR Team");
-    return { to: joiner.personalEmail, subject: `Reminder: documents pending - ${joiner.name} (${reference(joiner)})`, text: lines.join("\n") };
-};
-
-const accountEmail = (joiner, email, password) => ({
-    to: joiner.personalEmail,
-    subject: `Your employee account - ${joiner.name}`,
-    text: [
-        `Dear ${joiner.name},`,
-        "",
-        "Your employee account is ready.",
-        "",
-        `Sign-in email: ${email}`,
-        `Temporary password: ${password}`,
-        "",
-        "You will be asked to choose a new password when you first sign in.",
-        "",
-        "Regards,",
-        "HR Team"
-    ].join("\n")
 });
 
 // ---------- Details typed by HR ----------
@@ -330,7 +274,7 @@ const remind = withJoiner(async (req, res, joiner) => {
     const { missing, rejected } = getPending(joiner);
     if (!missing.length && !rejected.length) return res.status(409).json({ message: "Nothing is pending from this person." });
 
-    const mail = await email(joiner, reminderEmail(joiner));
+    const mail = await email(joiner, reminderEmail(joiner, getPending(joiner)));
     res.json({ joiner: full(joiner), mail });
 });
 
