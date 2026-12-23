@@ -214,18 +214,7 @@ function App() {
 
                                 <Route
                                     path="/change-password"
-                                    element={
-                                        <Navigate
-                                            to={
-                                                user.role === "admin"
-                                                    ? "/"
-                                                    : (!user.onboardingStatus || user.onboardingStatus === "Approved")
-                                                        ? "/employee-dashboard"
-                                                        : "/onboarding"
-                                            }
-                                            replace
-                                        />
-                                    }
+                                    element={<ChangePassword voluntary onPasswordChanged={handlePasswordChanged} />}
                                 />
 
                                 {/* ADMIN DASHBOARD */}

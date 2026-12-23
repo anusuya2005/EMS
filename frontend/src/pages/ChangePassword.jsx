@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-function ChangePassword({ onPasswordChanged }) {
+// voluntary = opened from the menu; otherwise it is the forced first-login step
+function ChangePassword({ onPasswordChanged, voluntary = false }) {
     const navigate = useNavigate();
 
     const [currentPassword, setCurrentPassword] = useState("");
@@ -17,6 +18,7 @@ function ChangePassword({ onPasswordChanged }) {
 
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [saved, setSaved] = useState(false);
 
     const passwordValid = newPassword.length >= 8;
     const passwordsMatch =
@@ -26,6 +28,7 @@ function ChangePassword({ onPasswordChanged }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+        setSaved(false);
 
         if (newPassword.length < 8) {
             setError("New password must contain at least 8 characters.");
@@ -65,6 +68,14 @@ function ChangePassword({ onPasswordChanged }) {
                 );
             }
 
+            if (voluntary) {
+                setSaved(true);
+                setCurrentPassword("");
+                setNewPassword("");
+                setConfirmPassword("");
+                return;
+            }
+
             onPasswordChanged();
 
             navigate("/onboarding", {
@@ -102,7 +113,7 @@ function ChangePassword({ onPasswordChanged }) {
                     value={value}
                     onChange={(e) => setter(e.target.value)}
                     placeholder={placeholder}
-                    autoComplete="new-password"
+                    autoComplete={id === "current-password" ? "current-password" : "new-password"}
                     required
                 />
 
@@ -127,7 +138,7 @@ function ChangePassword({ onPasswordChanged }) {
                         <h2>Change your password</h2>
 
                         <p>
-                            Choose a new password to continue.
+                            {voluntary ? "Enter your current password, then a new one." : "Choose a new password to continue."}
                         </p>
                     </div>
 
@@ -136,12 +147,12 @@ function ChangePassword({ onPasswordChanged }) {
                         onSubmit={handleSubmit}
                     >
                         {renderPasswordField(
-                            "Temporary password",
+                            voluntary ? "Current password" : "Temporary password",
                             currentPassword,
                             setCurrentPassword,
                             showCurrent,
                             () => setShowCurrent(!showCurrent),
-                            "Enter your temporary password",
+                            voluntary ? "Enter your current password" : "Enter your temporary password",
                             "current-password"
                         )}
 
@@ -185,6 +196,8 @@ function ChangePassword({ onPasswordChanged }) {
                                 Passwords must match
                             </div>
                         </div>
+
+                        {saved && <div className="change-password-success" role="status">Your password has been changed.</div>}
 
                         {error && (
                             <div className="change-password-error">

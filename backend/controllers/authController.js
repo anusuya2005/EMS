@@ -105,7 +105,7 @@ const changePassword = async (req, res) => {
         );
 
         if (!isPasswordValid) {
-            return res.status(401).json({
+            return res.status(400).json({
                 message: "Current password is incorrect."
             });
         }

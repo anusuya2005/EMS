@@ -476,6 +476,7 @@ function EmployeeList() {
 
             {/* Edit employee form */}
             {editingEmployee && (
+                <div className="edit-overlay">
                 <div className="edit-form">
 
                     <h3>Edit Employee</h3>
@@ -569,6 +570,7 @@ function EmployeeList() {
 
                     </div>
 
+                </div>
                 </div>
             )}
 

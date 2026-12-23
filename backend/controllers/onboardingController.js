@@ -50,67 +50,63 @@ const saveMyOnboarding = async (req, res) => {
             experienceType, experiences, submit
         } = req.body;
 
-        if (!name || name.trim().length < 3) {
-            return res.status(400).json({ message: "Please enter your full name (at least 3 characters)." });
+        // "Save as draft" accepts a half-filled form. "Submit" needs everything.
+        const isSubmit = submit === "true";
+        const text = (value) => String(value || "").trim();
+        const phonePattern = /^[0-9+\-\s()]{7,20}$/;
+        const reject = (message) => res.status(400).json({ message });
+
+        if (isSubmit) {
+            if (text(name).length < 3) return reject("Please enter your full name (at least 3 characters).");
+            if (!text(phone)) return reject("Please enter a valid phone number.");
+            if (!dateOfBirth) return reject("Please enter a valid date of birth.");
+            if (!age) return reject("Please enter a valid age (18–100).");
+            if (!text(street) || !text(city) || !text(state) || !text(postalCode)) return reject("Please complete your address.");
+            if (!text(emergencyName) || !text(emergencyRelationship) || !text(emergencyPhone)) return reject("Please complete your emergency contact details.");
+            if (!["Fresher", "Experienced"].includes(experienceType)) return reject("Please select Fresher or Experienced.");
         }
-        if (!phone || !/^[0-9+\-\s()]{7,20}$/.test(phone.trim())) {
-            return res.status(400).json({ message: "Please enter a valid phone number." });
-        }
-        if (!dateOfBirth || Number.isNaN(new Date(dateOfBirth).getTime())) {
-            return res.status(400).json({ message: "Please enter a valid date of birth." });
-        }
-        if (!age || Number(age) < 18 || Number(age) > 100) {
-            return res.status(400).json({ message: "Please enter a valid age (18–100)." });
-        }
-        if (!street || !city || !state || !postalCode) {
-            return res.status(400).json({ message: "Please complete your address." });
-        }
-        if (!emergencyName || !emergencyRelationship || !emergencyPhone) {
-            return res.status(400).json({ message: "Please complete your emergency contact details." });
-        }
-        if (!["Fresher", "Experienced"].includes(experienceType)) {
-            return res.status(400).json({ message: "Please select Fresher or Experienced." });
-        }
+
+        // Whatever has been typed must still make sense, draft or not
+        if (text(phone) && !phonePattern.test(text(phone))) return reject("Please enter a valid phone number.");
+        if (dateOfBirth && Number.isNaN(new Date(dateOfBirth).getTime())) return reject("Please enter a valid date of birth.");
+        if (age && !(Number(age) >= 18 && Number(age) <= 100)) return reject("Please enter a valid age (18–100).");
 
         let parsedExperiences = [];
         try {
             parsedExperiences = experiences ? JSON.parse(experiences) : [];
         } catch {
-            return res.status(400).json({ message: "Experience details are invalid." });
+            return reject("Experience details are invalid.");
         }
+        if (!Array.isArray(parsedExperiences)) return reject("Experience details are invalid.");
 
-        if (experienceType === "Experienced") {
-            if (!Array.isArray(parsedExperiences) || parsedExperiences.length === 0) {
-                return res.status(400).json({ message: "Add at least one previous employment record." });
-            }
+        if (experienceType !== "Experienced") {
+            parsedExperiences = [];
+        } else if (isSubmit) {
+            if (parsedExperiences.length === 0) return reject("Add at least one previous employment record.");
             const incomplete = parsedExperiences.some((item) =>
                 !item.companyName?.trim() || !item.designation?.trim() || !item.startDate
             );
-            if (incomplete) {
-                return res.status(400).json({ message: "Complete the company, designation and start date for each experience." });
-            }
-        } else {
-            parsedExperiences = [];
+            if (incomplete) return reject("Complete the company, designation and start date for each experience.");
         }
 
-        employee.name = name.trim();
-        employee.age = Number(age);
-        employee.phone = phone.trim();
-        employee.dateOfBirth = new Date(dateOfBirth);
+        if (text(name).length >= 3) employee.name = text(name);
+        employee.age = age ? Number(age) : undefined;
+        employee.phone = text(phone);
+        employee.dateOfBirth = dateOfBirth ? new Date(dateOfBirth) : null;
         employee.gender = gender || "";
         employee.address = {
-            street: street.trim(),
-            city: city.trim(),
-            state: state.trim(),
-            postalCode: postalCode.trim(),
-            country: (country || "India").trim()
+            street: text(street),
+            city: text(city),
+            state: text(state),
+            postalCode: text(postalCode),
+            country: text(country) || "India"
         };
         employee.emergencyContact = {
-            name: emergencyName.trim(),
-            relationship: emergencyRelationship.trim(),
-            phone: emergencyPhone.trim()
+            name: text(emergencyName),
+            relationship: text(emergencyRelationship),
+            phone: text(emergencyPhone)
         };
-        employee.experienceType = experienceType;
+        employee.experienceType = experienceType || "NotSelected";
         employee.experiences = parsedExperiences;
 
         const allowedNow = getAllowedDocuments(experienceType);

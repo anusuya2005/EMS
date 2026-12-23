@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Onboarding.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -29,6 +29,12 @@ function EmployeeOnboarding() {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
+    const noticeRef = useRef(null);
+
+    // The buttons are at the bottom and the message is at the top, so scroll to it
+    useEffect(() => {
+        if (error || message) noticeRef.current?.scrollIntoView({ block: "center" });
+    }, [error, message]);
     const [employee, setEmployee] = useState(null);
     const [files, setFiles] = useState({});
     const [form, setForm] = useState({
@@ -173,8 +179,10 @@ function EmployeeOnboarding() {
             {employee.onboardingRemarks && status === "CorrectionRequired" && (
                 <div className="onboarding-alert warning"><strong>Admin's correction request:</strong> {employee.onboardingRemarks}</div>
             )}
-            {error && <div className="onboarding-alert error">{error}</div>}
-            {message && <div className="onboarding-alert success">{message}</div>}
+            <div ref={noticeRef}>
+                {error && <div className="onboarding-alert error">{error}</div>}
+                {message && <div className="onboarding-alert success">{message}</div>}
+            </div>
 
             {status === "Approved" ? (
                 <section className="onboarding-card approved-card">

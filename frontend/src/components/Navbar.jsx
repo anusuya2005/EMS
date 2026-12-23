@@ -14,6 +14,7 @@ function Icon({ type }) {
         onboarding: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2.8h6V4" /><path d="m9 13 2 2 4-4" /></>,
         timesheet: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></>,
         profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" /></>,
+        password: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
         logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
         menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
         close: <><path d="m18 6-12 12M6 6l12 12" /></>
@@ -111,12 +112,23 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
                         </div>
                     </div>
 
+                    <NavLink
+                        to="/change-password"
+                        title="Change password"
+                        onClick={onCloseMobile}
+                        className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
+                    >
+                        <span className="sidebar-icon"><Icon type="password" /></span>
+                        <span className="sidebar-link-label">Change password</span>
+                    </NavLink>
+
                     <button
                         type="button"
                         className="sidebar-logout"
                         onClick={onLogout}
                         title="Sign out"
                     >
+                        <span className="sidebar-icon"><Icon type="logout" /></span>
                         <span className="sidebar-link-label">Sign out</span>
                     </button>
                 </div>

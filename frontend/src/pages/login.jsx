@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -9,6 +9,9 @@ function Login({ onLogin }) {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [sessionEnded] = useState(() => sessionStorage.getItem("sessionEnded") === "yes");
+
+    useEffect(() => sessionStorage.removeItem("sessionEnded"), []);
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -129,7 +132,11 @@ function Login({ onLogin }) {
                                 </div>
                             </div>
 
-                            {error && (
+                            {sessionEnded && !error && (
+                            <div className="login-notice" role="status">Your session ended. Please sign in again.</div>
+                        )}
+
+                        {error && (
                                 <div className="login-error">
                                     <span>!</span>
                                     {error}

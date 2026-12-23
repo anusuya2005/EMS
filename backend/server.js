@@ -111,6 +111,21 @@ app.put(
                 if (req.body[field] !== undefined) updates[field] = req.body[field];
             });
 
+            // The email is also the login name, so both records must change together
+            let email;
+            if (updates.email !== undefined) {
+                email = String(updates.email).trim().toLowerCase();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    return res.status(400).json({ message: "Please enter a valid email address." });
+                }
+                const taken = await User.exists({ email, employeeId: { $ne: req.params.id } })
+                    || await Employee.exists({ email, _id: { $ne: req.params.id } });
+                if (taken) {
+                    return res.status(409).json({ message: "Another account already uses this email." });
+                }
+                updates.email = email;
+            }
+
             const employee = await Employee.findByIdAndUpdate(
                 req.params.id,
                 updates,
@@ -122,6 +137,8 @@ app.put(
                     message: "Employee not found"
                 });
             }
+
+            if (email) await User.updateOne({ employeeId: employee._id }, { email });
 
             res.status(200).json(serializeEmployee(employee));
 
