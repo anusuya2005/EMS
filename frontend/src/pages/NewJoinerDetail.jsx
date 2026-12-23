@@ -56,7 +56,8 @@ function NewJoinerDetail() {
 
     useEffect(() => {
         api(base)
-            .then(({ joiner: data }) => {
+            .then(({ joiner: data, suggestedEmail }) => {
+                setWorkEmail(suggestedEmail || "");
                 setJoiner(data);
                 setDetails({ ...EMPTY_DETAILS, ...data.details });
             })
@@ -312,7 +313,7 @@ function NewJoinerDetail() {
                         <div className="onboarding-grid">
                             <label>New company email id
                                 <input type="email" required value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} placeholder="firstname.lastname@yourcompany.com" />
-                                <small>Their login. The id and a temporary password are emailed to {joiner.personalEmail}.</small>
+                                <small>Suggested from their name, and you can change it. It is emailed with a temporary password to {joiner.personalEmail}.</small>
                             </label>
                         </div>
                         <div className="onboarding-actions">

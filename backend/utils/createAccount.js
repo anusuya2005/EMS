@@ -26,4 +26,18 @@ const createAccount = async (details) => {
     return { employee, temporaryPassword };
 };
 
-module.exports = { createAccount };
+// Suggests firstname.lastname@yourcompany, adding a number if someone already has it.
+// The company part comes from COMPANY_EMAIL_DOMAIN in backend/.env
+const suggestCompanyEmail = async (name) => {
+    const domain = process.env.COMPANY_EMAIL_DOMAIN || "company.com";
+    const words = name.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+    const base = words.length > 1 ? `${words[0]}.${words[words.length - 1]}` : words[0] || "employee";
+
+    let email = `${base}@${domain}`;
+    for (let number = 2; await User.exists({ email }) || await Employee.exists({ email }); number++) {
+        email = `${base}${number}@${domain}`;
+    }
+    return email;
+};
+
+module.exports = { createAccount, suggestCompanyEmail };

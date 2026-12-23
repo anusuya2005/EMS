@@ -8,7 +8,7 @@ const { LABELS, getAllowedDocuments } = require("../utils/documentRules");
 const { deleteStoredFile, sendStoredDocument } = require("../utils/documentFiles");
 const { sendMail } = require("../utils/mailer");
 const { requestEmail, reminderEmail, accountEmail } = require("../utils/emails");
-const { createAccount } = require("../utils/createAccount");
+const { createAccount, suggestCompanyEmail } = require("../utils/createAccount");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[0-9+\-\s()]{7,20}$/;
@@ -205,7 +205,8 @@ const createJoiner = async (req, res) => {
 };
 
 const getJoiner = withJoiner(async (req, res, joiner) => {
-    res.json({ joiner: full(joiner) });
+    const suggestedEmail = joiner.employeeId ? "" : await suggestCompanyEmail(joiner.name);
+    res.json({ joiner: full(joiner), suggestedEmail });
 }, { open: false });
 
 const saveDetails = withJoiner(async (req, res, joiner) => {
