@@ -63,3 +63,22 @@
 .app-content .change-password-content { padding: 0; }
 .app-content .change-password-input svg { display: none; }
 .app-content .change-password-card .change-password-input input { min-width: 0; flex: 1; border: none; box-shadow: none; outline: none; background: transparent; padding: 0 12px; }
+
+/* today's check in / check out card */
+.dash section.punch { display: grid; grid-template-columns: minmax(190px, 1.4fr) repeat(3, minmax(105px, 1fr)) auto; align-items: center; gap: 16px; margin-bottom: 16px; border-left: 6px solid var(--warn); }
+.dash section.punch.in { border-left-color: var(--good); background: var(--good-soft); }
+.dash section.punch.out { border-left-color: var(--muted); }
+.punch span { display: block; font-size: 12.5px; color: var(--muted); }
+.punch strong { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.punch small { font-size: 12.5px; color: var(--muted); }
+.punch .punch-status strong { font-size: 22px; color: var(--warn); }
+.punch.in .punch-status strong { color: var(--good); }
+.punch.out .punch-status strong { color: var(--text); }
+.punch p { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--muted); }
+.dash button.btn.big { height: 44px; min-width: 150px; font-size: 15px; }
+.dash button.btn.stop, .dash button.btn.stop:hover { border-color: var(--bad); background: var(--bad); }
+@media (max-width: 700px) {
+    .dash section.punch { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+    .punch .punch-status, .punch .btn { grid-column: 1 / -1; }
+    .punch strong { font-size: 15px; }
+}

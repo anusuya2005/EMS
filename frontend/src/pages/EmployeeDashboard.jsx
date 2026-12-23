@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { startDate } from "../utils/startDate";
 import { todayIso, niceDate, clock, hoursText, countDays } from "../utils/format";
@@ -16,11 +16,21 @@ const minutesOf = (sessions, now) => sessions.reduce((total, { checkIn, checkOut
     return end ? total + Math.max(0, Math.floor((end - new Date(checkIn).getTime()) / 60000)) : total;
 }, 0);
 
+// "1h 05m 09s", so you can see the clock running
+const timerText = (sessions, now) => {
+    const seconds = sessions.reduce((total, { checkIn, checkOut }) =>
+        total + Math.max(0, Math.floor(((checkOut ? new Date(checkOut).getTime() : now) - new Date(checkIn).getTime()) / 1000)), 0);
+    const two = (value) => String(value).padStart(2, "0");
+    return `${Math.floor(seconds / 3600)}h ${two(Math.floor(seconds / 60) % 60)}m ${two(seconds % 60)}s`;
+};
+
 function EmployeeDashboard() {
     const token = localStorage.getItem("token");
     const [data, setData] = useState(null);
     const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
     const [busy, setBusy] = useState(false);
+    const sending = useRef(false);
     const [now, setNow] = useState(Date.now());
     const today = todayIso();
     const month = today.slice(0, 7);
@@ -57,21 +67,27 @@ function EmployeeDashboard() {
 
     // keeps today's working time moving
     useEffect(() => {
-        const timer = setInterval(() => setNow(Date.now()), 30000);
+        const timer = setInterval(() => setNow(Date.now()), 1000);
         return () => clearInterval(timer);
     }, []);
 
     const mark = async (action) => {
+        // a fast double click must not send two requests
+        if (sending.current) return;
+        sending.current = true;
         setError("");
+        setMessage("");
         setBusy(true);
         try {
             const response = await fetch(`${API}/attendance/${action}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
             const body = await response.json();
             if (!response.ok) throw new Error(body.message || "Attendance action failed.");
             await load();
+            setMessage(`You ${action === "check-in" ? "checked in" : "checked out"} at ${clock(Date.now())}.`);
         } catch (err) {
             setError(err.message);
         } finally {
+            sending.current = false;
             setBusy(false);
         }
     };
@@ -100,7 +116,6 @@ function EmployeeDashboard() {
     const todaySessions = sessionsOf(recordOn.get(today));
     const last = todaySessions.at(-1);
     const checkedIn = Boolean(last && !last.checkOut);
-    const todayNote = checkedIn ? `Checked in at ${clock(last.checkIn)}` : last ? `Checked out at ${clock(last.checkOut)}` : "Not checked in";
 
     const presentDates = records.filter((record) => sessionsOf(record).length).map((record) => record.date.slice(0, 10));
     const monthMinutes = records.reduce((sum, record) => sum + minutesOf(sessionsOf(record), record.date.slice(0, 10) === today ? now : 0), 0);
@@ -111,6 +126,24 @@ function EmployeeDashboard() {
         .reduce((sum, leave) => sum + countDays(leave.startDate, leave.endDate), 0);
     const onLeave = (date) => leaves.some((leave) =>
         leave.status === "Approved" && date >= leave.startDate.slice(0, 10) && date <= leave.endDate.slice(0, 10));
+
+    const punch = checkedIn
+        ? { style: "in", title: "Checked in", note: `Working since ${clock(last.checkIn)}` }
+        : last
+            ? { style: "out", title: "Checked out", note: `You checked out at ${clock(last.checkOut)}` }
+            : { style: "idle", title: "Not checked in", note: "You have not started today" };
+    const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+    const holidayToday = holidays.find((holiday) => holiday.date.slice(0, 10) === today);
+    const closed = weekday === 0 || weekday === 6 ? "It is the weekend, so check in is closed."
+        : holidayToday ? `${holidayToday.name} is a holiday, so check in is closed.`
+            : onLeave(today) ? "You are on approved leave today, so check in is closed." : "";
+    const absent = workingDays.filter((date) => date < today && !presentDates.includes(date) && !onLeave(date)).length;
+
+    const toggle = () => {
+        if (!checkedIn) return mark("check-in");
+        // ask first, so one wrong click does not end your day
+        if (window.confirm(`Check out now? You have worked ${hoursText(minutesOf(todaySessions, now))} today.`)) mark("check-out");
+    };
 
     // newest 7 days for the attendance table
     const rows = [...new Set([...workingDays, ...presentDates])].sort().reverse().slice(0, 7).map((date) => {
@@ -140,23 +173,40 @@ function EmployeeDashboard() {
                         {[niceDate(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), profile.designation, profile.department].filter(Boolean).join(" · ")}
                     </p>
                 </div>
-                <button type="button" className="btn" disabled={busy} onClick={() => mark(checkedIn ? "check-out" : "check-in")}>
-                    {busy ? "Please wait..." : checkedIn ? "Check out" : "Check in"}
-                </button>
             </header>
 
             {error && <div className="emp-alert error">{error}</div>}
+            {message && <div className="emp-alert ok" role="status">{message}</div>}
+
+            <section className={`punch ${punch.style}`} aria-label="Today's attendance">
+                <div className="punch-status">
+                    <span>Your status today</span>
+                    <strong>{punch.title}</strong>
+                    <small>{closed && !checkedIn ? closed : punch.note}</small>
+                </div>
+                <div><span>First check in</span><strong>{clock(todaySessions[0]?.checkIn)}</strong></div>
+                <div><span>Last check out</span><strong>{checkedIn ? "—" : clock(last?.checkOut)}</strong></div>
+                <div><span>Worked today</span><strong>{timerText(todaySessions, now)}</strong></div>
+                <button type="button" className={`btn big ${checkedIn ? "stop" : ""}`} disabled={busy || (!checkedIn && Boolean(closed))} onClick={toggle}>
+                    {busy ? "Please wait..." : checkedIn ? "Check out" : last ? "Check in again" : "Check in"}
+                </button>
+                {todaySessions.length > 1 && (
+                    <p>
+                        Today's sessions: {todaySessions.map((session) => `${clock(session.checkIn)} to ${session.checkOut ? clock(session.checkOut) : "now"}`).join("  •  ")}
+                    </p>
+                )}
+            </section>
 
             <nav className="summary" aria-label="Your month at a glance">
-                <Link to="/attendance-calendar">
-                    <span>Worked today</span>
-                    <strong>{hoursText(minutesOf(todaySessions, now))}</strong>
-                    <small>{todayNote}</small>
-                </Link>
                 <Link to="/attendance-calendar">
                     <span>Days present</span>
                     <strong>{presentDates.length}</strong>
                     <small>of {workingDays.length} working days this month</small>
+                </Link>
+                <Link to="/attendance-calendar">
+                    <span>Absent days</span>
+                    <strong>{absent}</strong>
+                    <small>before today, this month</small>
                 </Link>
                 <Link to="/attendance-calendar">
                     <span>Hours this month</span>
