@@ -335,7 +335,7 @@ function AdminAttendance() {
                     onClear={clearAttendanceFilters}
                     summary={`Showing ${filteredAttendance.length} of ${attendance.length} records`}
                     fields={[
-                        { key: "month", type: "month", label: "Month" },
+                        { key: "month", type: "month", label: "Month", defaultValue: getToday().slice(0, 7) },
                         { key: "employee", type: "select", label: "Employee", allLabel: "All employees", options: employees.map(employee => ({ value: employee._id, label: employee.name })) },
                         { key: "department", type: "select", label: "Department", allLabel: "All departments", options: departments },
                         { key: "status", type: "select", label: "Status", allLabel: "Any status", options: ["Present", "Leave", "Holiday"] },

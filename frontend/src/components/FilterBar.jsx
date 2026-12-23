@@ -30,7 +30,7 @@ const asOption = (option) => (typeof option === "string" ? { value: option, labe
 
 /*
   One filter bar used on every list page.
-    fields   : [{ key, label, type: "search"|"select"|"date"|"number", options, placeholder, allLabel }]
+    fields   : [{ key, label, type: "search"|"select"|"date"|"month"|"number", options, placeholder, allLabel, defaultValue }]
     values   : current filter values (an object)
     onChange : (key, value) => void     (use a functional setState: setFilters(p => ({...p, [key]: value})))
     onClear  : () => void
@@ -44,10 +44,12 @@ function FilterBar({ fields = [], values, onChange, onClear, tabs, tabKey, prese
     const hidden = fields.length - visible.length;
 
     const chips = fields
-        .filter((field) => values[field.key] !== "" && values[field.key] != null)
+        // a field that always has a value (like Month) is only a filter once it is changed
+        .filter((field) => values[field.key] !== "" && values[field.key] != null && values[field.key] !== field.defaultValue)
         .map((field) => {
             const option = (field.options || []).map(asOption).find((o) => o.value === values[field.key]);
-            const shown = option ? option.label : field.type === "search" ? `"${values[field.key]}"` : values[field.key];
+            let shown = option ? option.label : field.type === "search" ? `"${values[field.key]}"` : values[field.key];
+            if (field.type === "month") shown = new Date(`${shown}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
             return { key: field.key, label: field.label, shown };
         });
 
