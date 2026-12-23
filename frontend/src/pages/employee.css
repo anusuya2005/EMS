@@ -1,4 +1,4 @@
-/* Employee pages use the admin dashboard's layout classes (.dash, .summary, .dash-grid).
+/* Pages that use the dashboard layout classes (.dash, .summary, .dash-grid).
    Only the extra pieces are here. */
 .dash button.btn { justify-content: center; font-family: inherit; cursor: pointer; }
 .dash button.btn:disabled { opacity: .6; cursor: default; }

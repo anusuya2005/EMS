@@ -1,292 +1,129 @@
-
 import { useEffect, useState } from "react";
+import MonthCalendar, { MonthNav, isWeekend, monthDates } from "../components/MonthCalendar";
+import { startDate } from "../utils/startDate";
+import { todayIso, niceDate, clock, hoursText } from "../utils/format";
+import "./employee.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
-import "./AttendanceCalendar.css";
-import { startDate } from "../utils/startDate";
+const STATE = { Present: "present", Absent: "absent", "On leave": "on-leave" };
 
 function AttendanceCalendar() {
-    const [attendance, setAttendance] = useState([]);
-    const [leaves, setLeaves] = useState([]);
-    const [holidays, setHolidays] = useState([]);
-    const [currentMonth, setCurrentMonth] = useState(() => {
-        const now = new Date();
-        return new Date(now.getFullYear(), now.getMonth(), 1);
-    });
-    const [selectedDate, setSelectedDate] = useState("");
-    const [joinedOn, setJoinedOn] = useState("");
-    const [loading, setLoading] = useState(true);
+    const today = todayIso();
+    const [month, setMonth] = useState(today.slice(0, 7));
+    const [selected, setSelected] = useState(today);
+    const [data, setData] = useState(null);
     const [error, setError] = useState("");
-
-    const year = currentMonth.getFullYear();
-    const month = currentMonth.getMonth();
-
-    const monthValue =
-        `${year}-${String(month + 1).padStart(2, "0")}`;
-
-    const today = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Kolkata",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).format(new Date());
-
-    useEffect(() => {
-        setSelectedDate(today);
-    }, []);
-
-    useEffect(() => {
-        const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
-        fetch(`${API}/users/my-profile`, { headers })
-            .then((response) => (response.ok ? response.json() : null))
-            .then((profile) => setJoinedOn(startDate(profile)))
-            .catch(() => {});
-    }, []);
 
     useEffect(() => {
         let active = true;
-
-        const fetchCalendarData = async () => {
-            try {
-                setLoading(true);
-                setError("");
-
-                const token = localStorage.getItem("token");
-                const headers = {
-                    Authorization: `Bearer ${token}`
-                };
-
-                const [attendanceResponse, leaveResponse, holidayResponse] =
-                    await Promise.all([
-                        fetch(
-                            `${API}/attendance/my-attendance?month=${monthValue}`,
-                            { headers }
-                        ),
-                        fetch(
-                            `${API}/leave/my-requests`,
-                            { headers }
-                        ),
-                        fetch(
-                            `${API}/company-holidays`,
-                            { headers }
-                        )
-                    ]);
-
-                const [attendanceData, leaveData, holidayData] =
-                    await Promise.all([
-                        attendanceResponse.json(),
-                        leaveResponse.json(),
-                        holidayResponse.json()
-                    ]);
-
-                if (!attendanceResponse.ok) {
-                    throw new Error(
-                        attendanceData.message || "Failed to load attendance."
-                    );
-                }
-
-                if (!leaveResponse.ok) {
-                    throw new Error(
-                        leaveData.message || "Failed to load leave requests."
-                    );
-                }
-
-                if (!holidayResponse.ok) {
-                    throw new Error(
-                        holidayData.message || "Failed to load holidays."
-                    );
-                }
-
-                if (active) {
-                    setAttendance(attendanceData.attendance || []);
-                    setLeaves(leaveData.leaves || []);
-                    setHolidays(holidayData.holidays || []);
-                }
-            } catch (err) {
-                if (active) setError(err.message);
-            } finally {
-                if (active) setLoading(false);
-            }
+        const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
+        const get = async (path) => {
+            const response = await fetch(`${API}${path}`, { headers });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body.message || "Unable to load your calendar.");
+            return body;
         };
+        Promise.all([
+            get(`/attendance/my-attendance?month=${month}`),
+            get("/leave/my-requests"),
+            get("/company-holidays"),
+            get("/users/my-profile")
+        ])
+            .then(([attendance, leaves, holidays, profile]) => active && setData({
+                month,
+                records: attendance.attendance || [],
+                leaves: leaves.leaves || [],
+                holidays: holidays.holidays || [],
+                joined: startDate(profile)
+            }))
+            .catch((err) => active && setError(err.message));
+        return () => { active = false; };
+    }, [month]);
 
-        fetchCalendarData();
-
-        return () => {
-            active = false;
-        };
-    }, [monthValue]);
-
-    const formatDate = (day) =>
-        `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-
-    const getRecord = (date) =>
-        attendance.find(record => record.date.slice(0, 10) === date);
-
-    const getHoliday = (date) =>
-        holidays.find(holiday => holiday.date === date);
-
-    const getApprovedLeave = (date) =>
-        leaves.find(leave =>
-            leave.status === "Approved" &&
-            leave.startDate <= date &&
-            leave.endDate >= date
-        );
-
-    const getDayStatus = (date) => {
-        const record = getRecord(date);
-
-        // Actual attendance takes priority over calendar classifications.
-        if (record?.status === "Present") return "present";
-
-        const holiday = getHoliday(date);
-        if (holiday) return "holiday";
-
-        const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-        if (weekday === 0 || weekday === 6) return "holiday";
-
-        if (getApprovedLeave(date)) return "leave";
-
-        if (date < today && date >= joinedOn) return "absent";
-
-        return "";
+    const changeMonth = (next) => {
+        setMonth(next);
+        setSelected(next === today.slice(0, 7) ? today : `${next}-01`);
     };
 
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const firstDay = new Date(year, month, 1).getDay();
-
-    const calendarDays = [
-        ...Array(firstDay).fill(null),
-        ...Array.from({ length: daysInMonth }, (_, index) => index + 1)
-    ];
-
-    const selectedRecord = selectedDate ? getRecord(selectedDate) : null;
-    const selectedHoliday = selectedDate ? getHoliday(selectedDate) : null;
-    const selectedLeave = selectedDate ? getApprovedLeave(selectedDate) : null;
-    const selectedWeekday = selectedDate
-        ? new Date(`${selectedDate}T00:00:00Z`).getUTCDay()
-        : -1;
-
-    const formatTime = (value) => {
-        if (!value) return "Not recorded";
-
-        return new Date(value).toLocaleTimeString("en-IN", {
-            timeZone: "Asia/Kolkata",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true
-        });
+    // what happened on one date
+    const dayOf = (date) => {
+        if (data?.month !== month) return { status: "" };
+        const record = data.records.find((item) => item.date.slice(0, 10) === date);
+        const holiday = data.holidays.find((item) => item.date.slice(0, 10) === date);
+        const leave = data.leaves.find((item) =>
+            item.status === "Approved" && item.startDate.slice(0, 10) <= date && item.endDate.slice(0, 10) >= date);
+        if (record?.checkIn) return { status: "Present", record };
+        if (holiday) return { status: "Holiday", holiday, off: true };
+        if (isWeekend(date)) return { status: "Weekend", off: true };
+        if (leave) return { status: "On leave", leave };
+        if (date < today && date >= data.joined) return { status: "Absent" };
+        return { status: "" };
     };
 
-    const formatMinutes = (minutes) => {
-        if (minutes === null || minutes === undefined) return "Not available";
-        return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+    const cell = (date) => {
+        const { status, record, holiday, off } = dayOf(date);
+        const lines = [];
+        if (record) {
+            lines.push({ tone: "good", text: "Present" });
+            lines.push({ tone: "plain", text: record.totalWorkingMinutes ? hoursText(record.totalWorkingMinutes) : clock(record.checkIn) });
+        }
+        if (holiday) lines.push({ tone: "info", text: holiday.name });
+        if (status === "On leave") lines.push({ tone: "warn", text: "Leave" });
+        if (status === "Absent") lines.push({ tone: "bad", text: "Absent" });
+        return { off, lines };
     };
 
-    const changeMonth = (amount) => {
-        const next = new Date(year, month + amount, 1);
-        setCurrentMonth(next);
-        setSelectedDate(
-            `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-01`
-        );
-    };
+    const statuses = monthDates(month).map((date) => dayOf(date).status);
+    const count = (status) => statuses.filter((item) => item === status).length;
+    const day = dayOf(selected);
 
     return (
-        <div className="attendance-page">
-            <h2>My calendar</h2>
-
-            {error && <p className="attendance-error">{error}</p>}
-
-            <div className="attendance-calendar">
-                <div className="calendar-header">
-                    <button onClick={() => changeMonth(-1)}>←</button>
-                    <h3>
-                        {currentMonth.toLocaleDateString("en-IN", {
-                            month: "long",
-                            year: "numeric"
-                        })}
-                    </h3>
-                    <button onClick={() => changeMonth(1)}>→</button>
+        <div className="dash emp cal-page">
+            <header className="dash-header">
+                <div>
+                    <h1>My calendar</h1>
+                    <p>Your attendance, leave and holidays</p>
                 </div>
+                <MonthNav month={month} thisMonth={today.slice(0, 7)} onChange={changeMonth} />
+            </header>
 
-                {loading ? (
-                    <p>Loading attendance...</p>
-                ) : (
-                    <div className="calendar-grid">
-                        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
-                            <div className="calendar-weekday" key={day}>
-                                {day}
-                            </div>
-                        ))}
+            {error && <div className="emp-alert error">{error}</div>}
 
-                        {calendarDays.map((day, index) => {
-                            if (!day) {
-                                return (
-                                    <div
-                                        className="calendar-empty"
-                                        key={`empty-${index}`}
-                                    />
-                                );
-                            }
-
-                            const date = formatDate(day);
-                            const status = getDayStatus(date);
-
-                            return (
-                                <button
-                                    key={date}
-                                    className={`calendar-day ${status} ${
-                                        date === today ? "today" : ""
-                                    } ${
-                                        date === selectedDate ? "selected" : ""
-                                    }`}
-                                    onClick={() => setSelectedDate(date)}
-                                >
-                                    {day}
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-
-                <div className="calendar-legend">
-                    <span><i className="present-dot"></i> Present</span>
-                    <span><i className="absent-dot"></i> Absent</span>
-                    <span><i className="leave-dot"></i> Approved Leave</span>
-                    <span><i className="holiday-dot"></i> Holiday</span>
-                </div>
+            <div className="summary">
+                <div><span>Present</span><strong>{count("Present")}</strong><small>days this month</small></div>
+                <div><span>Absent</span><strong>{count("Absent")}</strong><small>days this month</small></div>
+                <div><span>On leave</span><strong>{count("On leave")}</strong><small>approved days</small></div>
+                <div><span>Holidays</span><strong>{count("Holiday")}</strong><small>besides weekends</small></div>
             </div>
 
-            <div className="attendance-details">
-                <h3>{selectedDate ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "Select a date"}</h3>
+            <div className="dash-grid">
+                <div className="dash-main">
+                    <section>
+                        <MonthCalendar month={month} today={today} selected={selected} onSelect={setSelected} dayInfo={cell} />
+                    </section>
+                </div>
 
-                {loading ? (
-                    <p>Loading details...</p>
-                ) : selectedRecord ? (
-                    <div className="details-grid">
-                        <p><strong>Status:</strong> {selectedRecord.status}</p>
-                        <p><strong>Check-in:</strong> {formatTime(selectedRecord.checkIn)}</p>
-                        <p><strong>Check-out:</strong> {formatTime(selectedRecord.checkOut)}</p>
-                        <p>
-                            <strong>Working time:</strong>{" "}
-                            {formatMinutes(selectedRecord.totalWorkingMinutes)}
-                        </p>
-                    </div>
-                ) : selectedHoliday ? (
-                    <p>Company holiday: {selectedHoliday.name}</p>
-                ) : selectedWeekday === 0 || selectedWeekday === 6 ? (
-                    <p>Weekend holiday.</p>
-                ) : selectedLeave ? (
-                    <p>
-                        Approved {selectedLeave.leaveType} leave.
-                        {selectedLeave.reason ? ` Reason: ${selectedLeave.reason}` : ""}
-                    </p>
-                ) : selectedDate < today ? (
-                    <p>Absent – No attendance record found.</p>
-                ) : selectedDate === today ? (
-                    <p>No attendance record yet for today.</p>
-                ) : (
-                    <p>This date is in the future.</p>
-                )}
+                <aside className="dash-side">
+                    <section>
+                        <div className="sec-head">
+                            <h2>{niceDate(selected, { weekday: "long", day: "numeric", month: "long" })}</h2>
+                            {day.status && <span className={`state ${STATE[day.status] || ""}`}>{day.status}</span>}
+                        </div>
+                        {day.record ? (
+                            <div className="day-lines">
+                                <div><span>Check in</span><strong>{clock(day.record.checkIn)}</strong></div>
+                                <div><span>Check out</span><strong>{clock(day.record.checkOut)}</strong></div>
+                                <div><span>Worked</span><strong>{hoursText(day.record.totalWorkingMinutes || 0)}</strong></div>
+                            </div>
+                        ) : day.leave ? (
+                            <p className="dash-empty">{day.leave.leaveType} leave. {day.leave.reason}</p>
+                        ) : day.holiday ? (
+                            <p className="dash-empty">{day.holiday.name}</p>
+                        ) : (
+                            <p className="dash-empty">{selected > today ? "This day has not come yet." : "No check in on this day."}</p>
+                        )}
+                    </section>
+                </aside>
             </div>
         </div>
     );
