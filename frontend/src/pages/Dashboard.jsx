@@ -93,7 +93,7 @@ function Dashboard() {
                         {dayOff && ` · ${dayOff}`}
                     </p>
                 </div>
-                <Link to="/add-employee" className="btn">Add employee</Link>
+                <Link to="/new-joiners" className="btn">New joiners</Link>
             </header>
 
             {/* Four numbers; each one opens its page */}

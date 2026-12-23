@@ -305,8 +305,8 @@ function EmployeeList() {
                     <h2>Employees</h2>
                 </div>
 
-                <Link to="/add-employee" className="add-button">
-                    Add employee
+                <Link to="/new-joiners" className="add-button">
+                    New joiners
                 </Link>
             </div>
 

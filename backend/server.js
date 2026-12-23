@@ -5,9 +5,6 @@ const onboardingRoutes = require("./routes/onboardingRoutes");
 const companyHolidayRoutes = require("./routes/companyHolidayRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
-const {
-    createEmployeeWithAccount
-} = require("./controllers/userController");
 const userRoutes = require("./routes/userRoutes");
 const express = require("express");
 const cors = require("cors");
@@ -45,15 +42,6 @@ app.use("/timesheets", require("./routes/timesheetRoutes"));
 app.get("/", (req, res) => {
     res.send("Employee Management System Backend is running!");
 });
-
-// Add Employee - Admin Only
-// Add Employee and Create Login Account - Admin Only
-app.post(
-    "/employees",
-    verifyToken,
-    authorizeRole("admin"),
-    createEmployeeWithAccount
-);
 
 // Get All Employees - Admin Only
 app.get(

@@ -6,7 +6,6 @@ function Icon({ type }) {
     const paths = {
         dashboard: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
         employees: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="10" cy="7" r="4" /><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
-        add: <><path d="M12 5v14M5 12h14" /></>,
         leave: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
         attendance: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
         calendar: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /><path d="m9 15 2 2 4-4" /></>,
@@ -41,7 +40,6 @@ function Navbar({ user, onLogout, collapsed, mobileOpen, onCloseMobile }) {
     const adminLinks = [
         { to: "/", icon: "dashboard", label: "Dashboard", end: true, group: "General" },
         { to: "/employees", icon: "employees", label: "Employees", group: "People" },
-        { to: "/add-employee", icon: "add", label: "Add employee", group: "People" },
         { to: "/new-joiners", icon: "onboarding", label: "New joiners", group: "People" },
         { to: "/admin-leaves", icon: "leave", label: "Leave requests", group: "Time" },
         { to: "/admin-timesheets", icon: "timesheet", label: "Timesheets", group: "Time" },

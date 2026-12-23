@@ -4,7 +4,7 @@ const Employee = require("../models/Employee");
 const User = require("../models/User");
 
 // Makes the employee record and the login together.
-// Used by "Add employee" and by "New joiners".
+// Used by "New joiners".
 const createAccount = async (details) => {
     const temporaryPassword = crypto.randomBytes(9).toString("base64url");
     const password = await bcrypt.hash(temporaryPassword, 10);

@@ -17,7 +17,6 @@ import AdminAttendance from "./pages/AdminAttendance";
 import AttendanceCalendar from "./pages/AttendanceCalendar";
 import Dashboard from "./pages/Dashboard";
 import EmployeeList from "./pages/EmployeeList";
-import EmployeeForm from "./pages/EmployeeForm";
 import EmployeeDetails from "./pages/EmployeeDetails";
 import Login from "./pages/login";
 import EmployeeDashboard from "./pages/EmployeeDashboard";
@@ -243,19 +242,6 @@ function App() {
                                             role="admin"
                                         >
                                             <EmployeeList />
-                                        </ProtectedRoute>
-                                    }
-                                />
-
-                                <Route
-                                    path="/add-employee"
-                                    element={
-                                        <ProtectedRoute
-                                            token={token}
-                                            user={user}
-                                            role="admin"
-                                        >
-                                            <EmployeeForm />
                                         </ProtectedRoute>
                                     }
                                 />

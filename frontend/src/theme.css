@@ -57,7 +57,7 @@ button, input, select, textarea { font-family: inherit; }
     background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); transform: none;
 }
 .app-content :is(.onboarding-card, .holiday-form-card, .holiday-list-card, .leave-form-container, .leave-list-container, .attendance-records-section, .attendance-details, .employee-dashboard-panel) { padding: 20px; margin: 0 0 16px; }
-.attendance-stat-icon, .employee-stat-icon, .form-heading-icon, .review-symbol, .change-password-icon { display: none; }
+.attendance-stat-icon, .employee-stat-icon, .review-symbol, .change-password-icon { display: none; }
 
 /* ---------- 5. buttons and forms ---------- */
 .app-content button, .app-content .add-button, .login-submit-button { border-radius: var(--r); box-shadow: none; transform: none; }
@@ -111,10 +111,6 @@ button, input, select, textarea { font-family: inherit; }
 .app-content .company-holiday-page > section { width: auto; max-width: none; margin: 0; }
 
 /* add employee: title like other pages, form in a box */
-.app-content .employee-form-card { max-width: 760px; margin: 0; padding: 0; background: none; border: none; box-shadow: none; }
-.app-content .employee-form-card .form-heading { border: none; padding: 0; margin: 0 0 16px; }
-.app-content .employee-form-card .form-heading h2 { font-size: 22px; font-weight: 700; margin: 0; }
-.app-content .employee-form-card form { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 20px; }
 
 /* my timesheet: date, start, end, project on one row */
 .app-content .onboarding-page:has(.ts-table-wrap, .ts-empty) form .onboarding-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
