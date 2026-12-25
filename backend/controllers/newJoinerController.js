@@ -338,6 +338,16 @@ const cancelJoiner = withJoiner(async (req, res, joiner) => {
 }, { open: false });
 
 // ---------- Automatic mail check ----------
+// One button for everything that passed the check. HR still decides to press it.
+const approveChecked = withJoiner(async (req, res, joiner) => {
+    const ready = joiner.documents.filter((doc) => doc.autoChecked && doc.verificationStatus === "Pending");
+    if (!ready.length) return res.status(409).json({ message: "There is nothing to approve together." });
+
+    ready.forEach((doc) => { doc.verificationStatus = "Verified"; });
+    await joiner.save();
+    res.json({ message: `${ready.length} approved.`, joiner: full(joiner) });
+});
+
 const startMailCheck = (req, res) => {
     if (!process.env.MAIL_USER || !process.env.MAIL_PASSWORD) return res.status(400).json({ message: "Email is not set up yet." });
     const { id } = req.params; // set when HR checks one person only
@@ -376,7 +386,7 @@ const sortFile = withJoiner(async (req, res, joiner) => {
 });
 
 module.exports = {
-    startMailCheck, getMailCheck, viewUnsorted, sortFile,
+    startMailCheck, getMailCheck, viewUnsorted, sortFile, approveChecked,
     listJoiners, createJoiner, getJoiner, saveDetails, uploadDocuments,
     reviewDocument, viewDocument, remind, createJoinerAccount, cancelJoiner
 };

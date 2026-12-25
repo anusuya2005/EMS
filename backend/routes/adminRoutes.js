@@ -27,6 +27,7 @@ router.post("/new-joiners/:id/account", joiners.createJoinerAccount);
 router.get("/mail-check", joiners.getMailCheck);
 router.post("/mail-check", joiners.startMailCheck);
 router.post("/new-joiners/:id/check-mail", joiners.startMailCheck);
+router.post("/new-joiners/:id/approve-checked", joiners.approveChecked);
 router.get("/new-joiners/:id/unsorted/:fileId", joiners.viewUnsorted);
 router.patch("/new-joiners/:id/unsorted/:fileId", joiners.sortFile);
 

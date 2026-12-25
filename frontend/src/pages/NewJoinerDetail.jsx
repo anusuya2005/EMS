@@ -5,6 +5,7 @@ import DocumentList, { DOCUMENT_LABELS } from "../components/DocumentList";
 import { MailResult, StatusBadge } from "../components/JoinerParts";
 import MailCheckCard from "../components/MailCheckCard";
 import { api, apiUrl } from "../utils/api";
+import { guessType } from "../utils/guessType";
 
 const DEPARTMENTS = ["IT", "HR", "Finance", "Marketing", "Sales", "Operations"];
 const EMPTY_JOB = { companyName: "", designation: "", startDate: "", endDate: "", currentlyWorking: false, responsibilities: "" };
@@ -13,29 +14,6 @@ const EMPTY_DETAILS = {
     emergencyName: "", emergencyRelationship: "", emergencyPhone: "",
     department: "", designation: "", salary: "", joiningDate: "", employmentType: "Full-time", manager: "", workLocation: "",
     experiences: []
-};
-
-// Pick a document type from the file name. HR can change it before uploading.
-const guessType = (fileName) => {
-    const name = fileName.toLowerCase();
-    if (/aadh?aa?r/.test(name)) return "aadhaar";
-    if (/(^|[^a-z])pan([^a-z]|$)/.test(name)) return "pan";
-    if (/resume|(^|[^a-z])cv([^a-z]|$)/.test(name)) return "resume";
-    if (/relieving/.test(name)) return "relievingLetter";
-    if (/experience/.test(name)) return "experienceCertificate";
-    if (/salary|pay ?slip/.test(name)) return "salarySlips";
-    if (/form[ _-]?16/.test(name)) return "form16";
-    if (/10th|tenth|sslc/.test(name)) return "tenthMarksheet";
-    if (/12th|twelfth|hsc/.test(name)) return "twelfthMarksheet";
-    if (/offer/.test(name)) return "offerLetter";
-    if (/medical|fitness/.test(name)) return "medicalCertificate";
-    if (/police|(^|[^a-z])pcc([^a-z]|$)/.test(name)) return "policeVerification";
-    if (/photo/.test(name)) return "passportPhoto";
-    if (/passport/.test(name)) return "passport";
-    if (/address|electricity/.test(name)) return "addressProof";
-    if (/cheque|passbook/.test(name)) return "cancelledCheque";
-    if (/education|degree|mark ?sheet|certificate/.test(name)) return "educationCertificate";
-    return "";
 };
 
 function NewJoinerDetail() {
@@ -78,7 +56,14 @@ function NewJoinerDetail() {
             if (!state || state.running) return;
             setChecking(false);
             setMessage(state.text);
-            api(base).then((data) => setJoiner(data.joiner)).catch((err) => setError(err.message));
+            api(base).then((data) => {
+                setJoiner(data.joiner);
+                // show details filled from their reply, without touching what is already typed
+                setDetails((typed) => ({
+                    ...typed,
+                    ...Object.fromEntries(Object.entries(data.joiner.details).filter(([key, value]) => value && !typed[key]?.length))
+                }));
+            }).catch((err) => setError(err.message));
         }, 5000);
         return () => clearInterval(timer);
     }, [checking, base]);
@@ -125,6 +110,11 @@ function NewJoinerDetail() {
         await api(`${base}/check-mail`, { method: "POST" });
         setChecking(true);
     });
+
+    const approveChecked = () => {
+        if (!window.confirm("Approve all documents that passed the check? Gemma cannot tell if a document is genuine.")) return;
+        run(async () => apply(await api(`${base}/approve-checked`, { method: "POST" })));
+    };
 
     const remind = () => run(async () => apply(await api(`${base}/remind`, { method: "POST" })));
 
@@ -173,6 +163,7 @@ function NewJoinerDetail() {
 
     const created = Boolean(joiner.employeeId);
     const somethingPending = joiner.status === "Waiting" || joiner.status === "Correction needed";
+    const passed = joiner.documents.filter((doc) => doc.autoChecked && doc.verificationStatus === "Pending").length;
 
     return (
         <div className="onboarding-page">
@@ -261,6 +252,7 @@ function NewJoinerDetail() {
 
                         {checking && <p className="muted">Reading their mail. Gemma takes a few minutes for each file.</p>}
                         <div className="onboarding-actions">
+                            {passed > 0 && <button type="button" className="primary-action" disabled={busy} onClick={approveChecked}>Approve all that passed ({passed})</button>}
                             <button type="button" className="secondary-action" disabled={busy || checking} onClick={checkTheirMail}>{checking ? "Checking..." : "Check their mail"}</button>
                             {somethingPending && <button type="button" className="secondary-action" disabled={busy} onClick={remind}>Send reminder</button>}
                             {picked.length > 0 && <button type="button" className="primary-action" disabled={busy} onClick={upload}>Upload {picked.length} {picked.length === 1 ? "file" : "files"}</button>}

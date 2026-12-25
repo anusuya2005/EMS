@@ -11,7 +11,7 @@ const niceDate = (date) => new Date(`${date}T00:00:00`).toLocaleDateString("en-I
 const reference = (joiner) => `ONB-${String(joiner._id).slice(-5).toUpperCase()}`;
 const numbered = (types) => types.map((type, index) => `${index + 1}. ${LABELS[type]}`);
 const HOW_TO_SEND = "Attach PDF, JPG or PNG files, each smaller than 5 MB.";
-const DETAILS = ["Phone number", "Current address", "Emergency contact name", "Relation to you", "Emergency contact phone"];
+const DETAILS = ["Phone number", "Date of birth (DD/MM/YYYY)", "Gender", "Street", "City", "State", "PIN code", "Emergency contact name", "Relation to you", "Emergency contact phone"];
 
 // ---------- Small building blocks of the design ----------
 // Email apps ignore style sheets, so every style is written on the tag itself

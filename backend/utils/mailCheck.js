@@ -10,6 +10,8 @@ const { checkReplyEmail } = require("./emails");
 const { sendMail } = require("./mailer");
 const { askGemma } = require("./gemma");
 const { readMailFrom } = require("./mailInbox");
+const { readDetails } = require("./replyDetails");
+const { pdfToPicture } = require("./pdfImage");
 
 const MAX_AUTO_MAILS = 2; // after this, HR takes over, so nobody is mailed again and again
 const EXTENSIONS = { "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png" };
@@ -28,12 +30,27 @@ const lookAt = async (file, joiner, ask) => {
         deleteStoredFile(storedName);
         return { action: "bad", name, note: "it is not a real PDF, JPG or PNG file" };
     }
-    if (file.mimeType === "application/pdf") return { action: "hr", name, stored, note: "PDF file: please check it yourself." };
+    const pdf = file.mimeType === "application/pdf";
+    let picture = filePathOf(storedName);
+    if (pdf) {
+        try {
+            picture = await pdfToPicture(picture);
+        } catch {
+            return { action: "hr", name, stored, note: "This PDF could not be opened (it may have a password). Please check it yourself." };
+        }
+    }
     try {
-        return { name, stored, ...decide(await ask(filePathOf(storedName)), joiner, name) };
+        const result = decide(await ask(picture), joiner, name);
+        if (!pdf) return { name, stored, ...result };
+        // Only page 1 of a PDF is seen, so a PDF is never sent back automatically
+        return result.action === "resend"
+            ? { action: "hr", name, stored, note: `Page 1 of this PDF looked unclear to Gemma. Please check it yourself.` }
+            : { name, stored, ...result, note: `${result.note} (page 1 of the PDF)` };
     } catch (error) {
         deleteStoredFile(storedName);
         throw error;
+    } finally {
+        if (pdf) fs.rmSync(picture, { force: true }); // the temporary picture
     }
 };
 
@@ -60,13 +77,21 @@ const handleMail = async (joinerId, mail, { ask = askGemma, send = sendMail } = 
     const problems = [];
     const notes = [];
     const replaced = [];
+
+    // Fill only the boxes that are still empty, so nothing HR typed is changed
+    const details = joiner.details || {};
+    const filled = Object.entries(readDetails(mail.text)).filter(([key]) => !details[key]);
+    if (filled.length) {
+        joiner.details = { ...details, ...Object.fromEntries(filled) };
+        notes.push(`Filled ${filled.length} ${filled.length === 1 ? "detail" : "details"} from their reply. Please check them.`);
+    }
     for (const result of results) {
         const label = LABELS[result.type];
         const approved = joiner.documents.some((doc) => doc.type === result.type && doc.verificationStatus === "Verified");
         if (result.action === "save" && !approved) {
             replaced.push(...joiner.documents.filter((doc) => doc.type === result.type).map((doc) => doc.storedName));
             joiner.documents = joiner.documents.filter((doc) => doc.type !== result.type);
-            joiner.documents.push({ type: result.type, ...result.stored });
+            joiner.documents.push({ type: result.type, ...result.stored, autoChecked: Boolean(result.passed) });
             notes.push(`${label} saved from "${result.name}". ${result.note}`);
         } else if (result.action === "save" || result.action === "hr") {
             const note = approved ? `A new copy of ${label}, which you already approved.` : result.note;
@@ -78,7 +103,7 @@ const handleMail = async (joinerId, mail, { ask = askGemma, send = sendMail } = 
             notes.push(`"${result.name}" not accepted: ${result.note}.`);
         }
     }
-    if (!mail.files.length) notes.push("A mail arrived with no documents attached.");
+    if (!mail.files.length && !filled.length) notes.push("A mail arrived with no documents attached.");
 
     // ask for what is missing only when no file is still waiting for HR, or it may be that one
     const missing = mail.files.length && !joiner.unsorted.length

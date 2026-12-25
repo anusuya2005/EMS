@@ -10,5 +10,6 @@ module.exports = new mongoose.Schema({
     size: { type: Number, required: true },
     uploadedAt: { type: Date, default: Date.now },
     verificationStatus: { type: String, enum: ["Pending", "Verified", "CorrectionRequired"], default: "Pending" },
-    reviewRemark: { type: String, default: "" }
+    reviewRemark: { type: String, default: "" },
+    autoChecked: { type: Boolean, default: false } // passed the automatic mail check
 });

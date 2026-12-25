@@ -22,6 +22,22 @@ const readAll = async (stream) => {
     return Buffer.concat(chunks);
 };
 
+// The words of the mail: the plain text part, or the HTML part without its tags
+const textPart = (node, type) => {
+    if (!node) return null;
+    if (!node.childNodes) return node.type === type && node.disposition !== "attachment" ? node : null;
+    return node.childNodes.map((child) => textPart(child, type)).find(Boolean) || null;
+};
+
+const readText = async (client, uid, structure) => {
+    const plain = textPart(structure, "text/plain");
+    const part = plain || textPart(structure, "text/html");
+    if (!part) return "";
+    const { content } = await client.download(uid, part.part || "1", { uid: true, maxBytes: 100000 });
+    const text = (await readAll(content)).toString("utf8");
+    return plain ? text : text.replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+};
+
 // Reads ONLY mails sent from this address, after the request went out. Other mails are not opened.
 const readMailFrom = async (address, since, seen) => {
     const client = new ImapFlow({
@@ -53,7 +69,7 @@ const readMailFrom = async (address, since, seen) => {
                     const data = await readAll(content);
                     files.push({ name: attachment.name, mimeType: attachment.mimeType, data: data.length <= MAX_BYTES ? data : null });
                 }
-                mails.push({ id, files });
+                mails.push({ id, files, text: await readText(client, uid, message.bodyStructure).catch(() => "") });
             }
         } finally {
             lock.release();

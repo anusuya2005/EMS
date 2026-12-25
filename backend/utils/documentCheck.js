@@ -35,7 +35,8 @@ const decide = (answer, joiner, fileName) => {
     if (answer.name && !sameName(answer.name, joiner.name)) {
         return { action: "save", type, note: `Please check the name: the document reads "${String(answer.name).slice(0, 60)}".` };
     }
-    return { action: "save", type, note: "Gemma: right type and readable." };
+    // "passed" = type, clarity and name all fine, so HR may approve these together
+    return { action: "save", type, passed: Boolean(answer.name), note: "Gemma: right type and readable." };
 };
 
 module.exports = { decide, whichDocument, sameName };
