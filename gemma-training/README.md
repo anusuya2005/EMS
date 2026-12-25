@@ -23,6 +23,18 @@ The five answers it learned: Aadhaar, PAN, Marksheet, Experience letter, Other.
 | Before training | 26 of 50 (52%) |
 | After training | 45 of 50 (90%) |
 
+## Result on the HR laptop (10 of the test pictures, in Ollama)
+
+| Picture | Plain Gemma 3 | Fine-tuned |
+|---|---|---|
+| Clear and tilted (5) | 4 right | 5 right |
+| Blurry (2) | 0 right | 1 right |
+| Cut off (3) | 0 right | 0 right |
+| **All 10** | **4 right** | **6 right** |
+
+The laptop score is lower than in Colab. Ten pictures are a small sample, and the
+cause of the difference has not been checked. Cut-off pictures are the weak point.
+
 ## Files
 
 | File | What it does |
