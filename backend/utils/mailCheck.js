@@ -40,7 +40,9 @@ const lookAt = async (file, joiner, ask) => {
         }
     }
     try {
-        const result = decide(await ask(picture), joiner, name);
+        const answer = await ask(picture);
+        const result = decide(answer, joiner, name);
+        if (answer.model) result.note += ` Read by ${answer.model}.`;
         if (!pdf) return { name, stored, ...result };
         // Only page 1 of a PDF is seen, so a PDF is never sent back automatically
         return result.action === "resend"
