@@ -108,13 +108,14 @@ const handleMail = async (joinerId, mail, { ask = askGemma, send = sendMail } = 
     return { notes, message };
 };
 
-const checkMail = async () => {
+// With an id, only that one person's mail is checked
+const checkMail = async (onlyId) => {
     if (state.running) return;
     state.running = true;
     try {
         let count = 0;
         let problem = "";
-        const joiners = await NewJoiner.find({ employeeId: null });
+        const joiners = await NewJoiner.find(onlyId ? { _id: onlyId, employeeId: null } : { employeeId: null });
         for (const joiner of joiners) {
             try { // one person's problem must not stop the others
                 const mails = await readMailFrom(joiner.personalEmail, joiner.createdAt, new Set(joiner.mailSeen));
@@ -124,7 +125,7 @@ const checkMail = async () => {
                 }
             } catch (error) {
                 console.error("Mail check:", error.message);
-                problem = `Could not finish for ${joiner.name}: ${error.message}`;
+                problem = `Could not finish for ${joiner.name}: ${error.responseText || error.message}`;
             }
         }
         state.text = [count ? `${count} new mail${count === 1 ? "" : "s"} checked.` : "No new mails.", problem].filter(Boolean).join(" ");

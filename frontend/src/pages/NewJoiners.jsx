@@ -53,9 +53,12 @@ function NewJoiners() {
         return () => clearInterval(timer);
     }, [checking]);
 
-    const checkMail = () => api("/admin/mail-check", { method: "POST" })
-        .then(setMailCheck)
-        .catch((err) => setError(err.message));
+    const checkMail = () => {
+        if (!window.confirm("This reads mail from EVERY new joiner in the list and may email them. Continue?")) return;
+        api("/admin/mail-check", { method: "POST" })
+            .then(setMailCheck)
+            .catch((err) => setError(err.message));
+    };
 
     const update = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
 

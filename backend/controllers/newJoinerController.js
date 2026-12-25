@@ -340,7 +340,10 @@ const cancelJoiner = withJoiner(async (req, res, joiner) => {
 // ---------- Automatic mail check ----------
 const startMailCheck = (req, res) => {
     if (!process.env.MAIL_USER || !process.env.MAIL_PASSWORD) return res.status(400).json({ message: "Email is not set up yet." });
-    if (!mailState.running) checkMail(); // it takes minutes, so do not wait for it
+    const { id } = req.params; // set when HR checks one person only
+    if (id && !mongoose.isValidObjectId(id)) return res.status(404).json({ message: "New joiner not found." });
+    if (id && mailState.running) return res.status(409).json({ message: "A mail check is already running. Try again when it finishes." });
+    if (!mailState.running) checkMail(id); // it takes minutes, so do not wait for it
     res.status(202).json({ running: true, text: "Checking mail..." });
 };
 

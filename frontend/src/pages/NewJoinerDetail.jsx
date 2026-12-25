@@ -54,6 +54,7 @@ function NewJoinerDetail() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const noticeRef = useRef(null);
+    const [checking, setChecking] = useState(false); // this person's mail is being checked
 
     useEffect(() => {
         api(base)
@@ -68,6 +69,19 @@ function NewJoinerDetail() {
     useEffect(() => {
         if (error || message) noticeRef.current?.scrollIntoView({ block: "nearest" });
     }, [error, message]);
+
+    // while their mail is being checked, ask every few seconds if it has finished
+    useEffect(() => {
+        if (!checking) return;
+        const timer = setInterval(async () => {
+            const state = await api("/admin/mail-check").catch(() => null);
+            if (!state || state.running) return;
+            setChecking(false);
+            setMessage(state.text);
+            api(base).then((data) => setJoiner(data.joiner)).catch((err) => setError(err.message));
+        }, 5000);
+        return () => clearInterval(timer);
+    }, [checking, base]);
 
     // Every button uses this: clear old messages, call the server, show what happened
     const run = async (action) => {
@@ -105,6 +119,11 @@ function NewJoinerDetail() {
         picked.forEach((item) => form.append(item.type, item.file));
         apply(await api(`${base}/documents`, { method: "POST", form }));
         setPicked([]);
+    });
+
+    const checkTheirMail = () => run(async () => {
+        await api(`${base}/check-mail`, { method: "POST" });
+        setChecking(true);
     });
 
     const remind = () => run(async () => apply(await api(`${base}/remind`, { method: "POST" })));
@@ -240,7 +259,9 @@ function NewJoinerDetail() {
                             ))}
                         </div>
 
+                        {checking && <p className="muted">Reading their mail. Gemma takes a few minutes for each file.</p>}
                         <div className="onboarding-actions">
+                            <button type="button" className="secondary-action" disabled={busy || checking} onClick={checkTheirMail}>{checking ? "Checking..." : "Check their mail"}</button>
                             {somethingPending && <button type="button" className="secondary-action" disabled={busy} onClick={remind}>Send reminder</button>}
                             {picked.length > 0 && <button type="button" className="primary-action" disabled={busy} onClick={upload}>Upload {picked.length} {picked.length === 1 ? "file" : "files"}</button>}
                         </div>
