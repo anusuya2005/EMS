@@ -21,4 +21,4 @@ const sendStoredDocument = (res, document, download) => {
     return res.sendFile(filePath);
 };
 
-module.exports = { deleteStoredFile, sendStoredDocument };
+module.exports = { filePathOf, deleteStoredFile, sendStoredDocument };

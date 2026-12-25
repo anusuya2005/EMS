@@ -130,4 +130,24 @@ const accountEmail = (joiner, email, password) => ({
     )
 });
 
-module.exports = { requestEmail, reminderEmail, accountEmail };
+// ---------- 4. Reply after the automatic check of the documents ----------
+const checkReplyEmail = (joiner, problems, missing) => {
+    const lines = [`Dear ${joiner.name},`, "", "Thank you. We checked the documents you sent."];
+    if (problems.length) lines.push("", "Please send these again:", ...problems.map((item) => `- ${item}`));
+    if (missing.length) lines.push("", "Still needed:", ...numbered(missing));
+    lines.push("", `Please reply to this email by ${niceDate(joiner.dueDate)}.`, HOW_TO_SEND, "", "Regards,", "HR Team");
+
+    let body = hello(joiner) + paragraph("Thank you. We checked the documents you sent.");
+    if (problems.length) body += heading("Please send these again") + box(items("ul", problems.map(safe)));
+    if (missing.length) body += heading("Still needed") + box(items("ol", missing.map((type) => `<strong>${LABELS[type]}</strong>`)));
+    body += `<p style="margin:18px 0 0">Please send them by ${byDate(joiner)}.</p>` + howToSend();
+
+    return {
+        to: joiner.personalEmail,
+        subject: `Documents checked: action needed - ${joiner.name} (${reference(joiner)})`,
+        text: lines.join("\n"),
+        html: layout("We checked your documents", body, `Reference: <strong>${reference(joiner)}</strong>`)
+    };
+};
+
+module.exports = { requestEmail, reminderEmail, accountEmail, checkReplyEmail };

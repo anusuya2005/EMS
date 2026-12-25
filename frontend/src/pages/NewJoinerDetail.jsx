@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import "./Onboarding.css";
 import DocumentList, { DOCUMENT_LABELS } from "../components/DocumentList";
 import { MailResult, StatusBadge } from "../components/JoinerParts";
+import MailCheckCard from "../components/MailCheckCard";
 import { api, apiUrl } from "../utils/api";
 
 const DEPARTMENTS = ["IT", "HR", "Finance", "Marketing", "Sales", "Operations"];
@@ -186,8 +187,10 @@ function NewJoinerDetail() {
                 </section>
             ) : (
                 <>
+                    <MailCheckCard joiner={joiner} base={base} onChange={apply} />
+
                     <section className="onboarding-card">
-                        <div className="onboarding-section-title"><span>1</span><div><h2>Documents</h2><p>Download the files from the email, then add them here.</p></div></div>
+                        <div className="onboarding-section-title"><span>1</span><div><h2>Documents</h2><p>Files found by the mail check appear here. You can also add them yourself.</p></div></div>
 
                         {joiner.missing.length > 0 && (
                             <p className="nj-missing">Not received: {joiner.missing.map((type) => DOCUMENT_LABELS[type]).join(", ")}</p>

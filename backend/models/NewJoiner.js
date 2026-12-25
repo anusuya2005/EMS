@@ -12,6 +12,14 @@ const newJoinerSchema = new mongoose.Schema({
     // What HR types in. It is checked before the account is created.
     details: { type: mongoose.Schema.Types.Mixed, default: {} },
     lastEmailedAt: { type: Date, default: null },
+    // Automatic mail check
+    mailSeen: { type: [String], default: [] }, // mails already handled
+    mailNotes: { type: [{ at: Date, text: String }], default: [] },
+    autoMails: { type: Number, default: 0 },
+    unsorted: { // files waiting for HR to say what they are
+        type: [{ originalName: String, storedName: String, mimeType: String, size: Number, note: String }],
+        default: []
+    },
     employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", default: null }
 }, { timestamps: true, minimize: false });
 

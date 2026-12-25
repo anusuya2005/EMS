@@ -19,6 +19,7 @@ const fs = require("fs");
 const path = require("path");
 const authRoutes = require("./routes/authRoutes");
 const { serializeEmployee } = require("./utils/serializeEmployee");
+const { startMailTimer } = require("./utils/mailCheck");
 const {
     verifyToken,
     authorizeRole
@@ -191,6 +192,7 @@ const startServer = async () => {
         const PORT = process.env.PORT || 5000;
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
+            startMailTimer();
         });
 
     } catch (error) {

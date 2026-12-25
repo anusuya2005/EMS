@@ -23,4 +23,10 @@ router.patch("/new-joiners/:id/documents/:documentId", joiners.reviewDocument);
 router.post("/new-joiners/:id/remind", joiners.remind);
 router.post("/new-joiners/:id/account", joiners.createJoinerAccount);
 
+// automatic mail check
+router.get("/mail-check", joiners.getMailCheck);
+router.post("/mail-check", joiners.startMailCheck);
+router.get("/new-joiners/:id/unsorted/:fileId", joiners.viewUnsorted);
+router.patch("/new-joiners/:id/unsorted/:fileId", joiners.sortFile);
+
 module.exports = router;

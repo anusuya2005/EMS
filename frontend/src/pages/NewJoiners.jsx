@@ -28,6 +28,7 @@ function NewJoiners() {
     const [saving, setSaving] = useState(false);
     const [mail, setMail] = useState(null);
     const [filters, setFilters] = useState({ status: "", q: "" });
+    const [mailCheck, setMailCheck] = useState(null); // { running, text }
 
     const load = () => api("/admin/new-joiners")
         .then((data) => {
@@ -37,6 +38,24 @@ function NewJoiners() {
         .finally(() => setLoading(false));
 
     useEffect(() => { load(); }, []);
+    useEffect(() => { api("/admin/mail-check").then(setMailCheck).catch(() => {}); }, []);
+
+    // while the server is checking mail, ask every few seconds if it has finished
+    const checking = Boolean(mailCheck?.running);
+    useEffect(() => {
+        if (!checking) return;
+        const timer = setInterval(() => api("/admin/mail-check")
+            .then((state) => {
+                setMailCheck(state);
+                if (!state.running) load();
+            })
+            .catch(() => {}), 5000);
+        return () => clearInterval(timer);
+    }, [checking]);
+
+    const checkMail = () => api("/admin/mail-check", { method: "POST" })
+        .then(setMailCheck)
+        .catch((err) => setError(err.message));
 
     const update = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
 
@@ -85,10 +104,17 @@ function NewJoiners() {
                     <h1>New joiners</h1>
                     <p>Collect documents first. Create the account when everything is approved.</p>
                 </div>
-                {!form && <button type="button" className="primary-action" onClick={() => { setForm(emptyForm()); setMail(null); }}>Add new joiner</button>}
+                {!form && (
+                    <div className="onboarding-actions">
+                        <button type="button" className="secondary-action" onClick={checkMail} disabled={checking}>{checking ? "Checking mail..." : "Check mail"}</button>
+                        <button type="button" className="primary-action" onClick={() => { setForm(emptyForm()); setMail(null); }}>Add new joiner</button>
+                    </div>
+                )}
             </div>
 
             {error && <div className="onboarding-alert error">{error}</div>}
+            {mailCheck?.at && <p className="muted">{mailCheck.text}</p>}
+            {checking && <p className="muted">Gemma takes about a minute for each file. You can keep working.</p>}
             <MailResult mail={mail} onClose={() => setMail(null)} />
 
             {form && (
@@ -144,7 +170,7 @@ function NewJoiners() {
                                     <tr key={joiner._id}>
                                         <td><strong>{joiner.name}</strong><small>{joiner.personalEmail}</small></td>
                                         <td data-label="Experience">{joiner.experienceType}</td>
-                                        <td data-label="Documents">{joiner.employeeId ? "Moved to employee" : `${joiner.received} of ${joiner.asked}`}</td>
+                                        <td data-label="Documents">{joiner.employeeId ? "Moved to employee" : `${joiner.received} of ${joiner.asked}`}{joiner.toSort > 0 && <small>{joiner.toSort} to check</small>}</td>
                                         <td data-label="Due date">{niceDate(joiner.dueDate)}</td>
                                         <td data-label="Status"><StatusBadge joiner={joiner} /></td>
                                         <td><Link to={`/new-joiners/${joiner._id}`}>Open</Link></td>

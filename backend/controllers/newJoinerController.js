@@ -9,6 +9,7 @@ const { deleteStoredFile, sendStoredDocument } = require("../utils/documentFiles
 const { sendMail } = require("../utils/mailer");
 const { requestEmail, reminderEmail, accountEmail } = require("../utils/emails");
 const { createAccount, suggestCompanyEmail } = require("../utils/createAccount");
+const { checkMail, mailState } = require("../utils/mailCheck");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[0-9+\-\s()]{7,20}$/;
@@ -54,6 +55,7 @@ const summary = (joiner) => {
         late: (status === "Waiting" || status === "Correction needed") && joiner.dueDate < today(),
         received: joiner.askedDocuments.length - getPending(joiner).missing.length,
         asked: joiner.askedDocuments.length,
+        toSort: joiner.unsorted.length,
         lastEmailedAt: joiner.lastEmailedAt,
         employeeId: joiner.employeeId
     };
@@ -69,7 +71,9 @@ const full = (joiner) => ({
         const { storedName, ...safe } = doc.toObject();
         return safe;
     }),
-    details: joiner.details || {}
+    details: joiner.details || {},
+    mailNotes: joiner.mailNotes.map(({ at, text: note }) => ({ at, text: note })),
+    unsorted: joiner.unsorted.map((file) => ({ _id: file._id, originalName: file.originalName, mimeType: file.mimeType, note: file.note }))
 });
 
 // ---------- Details typed by HR ----------
@@ -313,6 +317,9 @@ const createJoinerAccount = withJoiner(async (req, res, joiner) => {
         documents: joiner.documents.map((doc) => doc.toObject())
     });
 
+    joiner.unsorted.forEach((file) => deleteStoredFile(file.storedName));
+    joiner.unsorted = [];
+
     // The files and details now belong to the employee record, so don't keep a second copy
     joiner.employeeId = employee._id;
     joiner.documents = [];
@@ -325,12 +332,48 @@ const createJoinerAccount = withJoiner(async (req, res, joiner) => {
 
 const cancelJoiner = withJoiner(async (req, res, joiner) => {
     // after the account is created the files belong to the employee, so keep them
-    if (!joiner.employeeId) joiner.documents.forEach((doc) => deleteStoredFile(doc.storedName));
+    if (!joiner.employeeId) [...joiner.documents, ...joiner.unsorted].forEach((doc) => deleteStoredFile(doc.storedName));
     await joiner.deleteOne();
     res.json({ message: "Removed." });
 }, { open: false });
 
+// ---------- Automatic mail check ----------
+const startMailCheck = (req, res) => {
+    if (!process.env.MAIL_USER || !process.env.MAIL_PASSWORD) return res.status(400).json({ message: "Email is not set up yet." });
+    if (!mailState.running) checkMail(); // it takes minutes, so do not wait for it
+    res.status(202).json({ running: true, text: "Checking mail..." });
+};
+
+const getMailCheck = (req, res) => res.json(mailState);
+
+const viewUnsorted = withJoiner(async (req, res, joiner) => {
+    const file = joiner.unsorted.id(req.params.fileId);
+    if (!file) return res.status(404).json({ message: "File not found." });
+    sendStoredDocument(res, file, false);
+});
+
+// HR says which document a waiting file is (or removes it, with no type)
+const sortFile = withJoiner(async (req, res, joiner) => {
+    const file = joiner.unsorted.id(req.params.fileId);
+    const type = text(req.body.type);
+    if (!file) return res.status(404).json({ message: "File not found." });
+    if (type && !joiner.askedDocuments.includes(type)) return res.status(400).json({ message: "Choose one of the requested documents." });
+
+    let replaced = [file.storedName];
+    if (type) {
+        replaced = joiner.documents.filter((doc) => doc.type === type).map((doc) => doc.storedName);
+        joiner.documents = joiner.documents.filter((doc) => doc.type !== type);
+        const { originalName, storedName, mimeType, size } = file;
+        joiner.documents.push({ type, originalName, storedName, mimeType, size });
+    }
+    joiner.unsorted.pull(file._id);
+    await joiner.save();
+    replaced.forEach(deleteStoredFile);
+    res.json({ joiner: full(joiner) });
+});
+
 module.exports = {
+    startMailCheck, getMailCheck, viewUnsorted, sortFile,
     listJoiners, createJoiner, getJoiner, saveDetails, uploadDocuments,
     reviewDocument, viewDocument, remind, createJoinerAccount, cancelJoiner
 };
